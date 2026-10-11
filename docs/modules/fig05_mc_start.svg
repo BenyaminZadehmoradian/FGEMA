@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="650" viewBox="0 0 1240 650" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+  <rect width="1240" height="650" fill="#ffffff"/>
+  <rect x="220" y="40" width="790" height="522" fill="none" stroke="#2e75b6" stroke-width="2.5"/>
+  <text x="230" y="62" font-size="15" font-weight="bold">mc_start (Staggered Start)</text>
+  <text x="1000" y="62" font-size="11" font-weight="bold" text-anchor="end" fill="#2e75b6">N = NC = 4 · STAGGER = 0 · rearm tied to 0 in mc_top</text>
+  <rect x="235" y="110" width="150" height="140" fill="#e9fbf7" stroke="#00b0a0" stroke-width="2"/>
+  <text x="310" y="130" font-size="13" font-weight="bold" text-anchor="middle">Trigger Chain</text>
+  <text x="310" y="148" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">(wiring, no logic)</text>
+  <text x="245" y="172" font-size="10" font-weight="bold">trigger[0] = input_ready</text>
+  <text x="245" y="190" font-size="10" font-weight="bold">trigger[1] = pip1[0]</text>
+  <text x="245" y="208" font-size="10" font-weight="bold">trigger[2] = pip1[1]</text>
+  <text x="245" y="226" font-size="10" font-weight="bold">trigger[3] = pip1[2]</text>
+  <text x="310" y="243" font-size="9" font-weight="bold" text-anchor="middle" fill="#a6a6a6">pip1[3] unused</text>
+  <rect x="458" y="82" width="465" height="300" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <rect x="452" y="88" width="465" height="300" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <rect x="446" y="94" width="465" height="300" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <rect x="440" y="100" width="465" height="300" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <text x="452" y="119" font-size="13" font-weight="bold">Release Slice, core i</text>
+  <text x="893" y="119" font-size="11" font-weight="bold" text-anchor="end" fill="#2e75b6">×N (one per core)</text>
+  <rect x="460" y="132" width="130" height="40" fill="#fff9c4" stroke="#c00000" stroke-width="2"/>
+  <text x="525" y="150" font-size="11" font-weight="bold" text-anchor="middle">pending  register</text>
+  <text x="525" y="164" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">reset 1</text>
+  <rect x="460" y="188" width="130" height="52" fill="#ffffff" stroke="#7030a0" stroke-width="1.5"/>
+  <text x="525" y="205" font-size="11" font-weight="bold" text-anchor="middle">hold_run  latch</text>
+  <text x="525" y="219" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">set on pending · trigger</text>
+  <text x="525" y="232" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">go = trigger | hold_run</text>
+  <rect x="460" y="262" width="130" height="52" fill="#fff2cc" stroke="#bf9000" stroke-width="1.5"/>
+  <text x="525" y="279" font-size="11" font-weight="bold" text-anchor="middle">hold[i]  countdown</text>
+  <text x="525" y="293" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">16 b, reset i · STAGGER</text>
+  <text x="525" y="306" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">−1 per cycle while go</text>
+  <polyline points="525,240 525,262" fill="none" stroke="#000" stroke-width="1.3"/>
+  <polygon points="525.0,262.0 522.3,256.0 527.7,256.0" fill="#000"/>
+  <text x="531" y="255" font-size="9" font-weight="bold">go</text>
+  <rect x="625" y="132" width="150" height="108" fill="#ffffff" stroke="#00b050" stroke-width="1.5"/>
+  <text x="700" y="152" font-size="11" font-weight="bold" text-anchor="middle">Release Condition</text>
+  <text x="700" y="172" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">pending</text>
+  <text x="700" y="186" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">· (trigger | hold_run)</text>
+  <text x="700" y="200" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">· (hold == 0)</text>
+  <text x="700" y="222" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">STAGGER = 0: hold is</text>
+  <text x="700" y="233" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">always 0 → go releases</text>
+  <rect x="645" y="272" width="70" height="28" fill="#ffffff" stroke="#bf9000" stroke-width="1.5"/>
+  <text x="680" y="290" font-size="10" font-weight="bold" text-anchor="middle">hold == 0</text>
+  <polyline points="590,286 645,286" fill="none" stroke="#000" stroke-width="1.3"/>
+  <polygon points="645.0,286.0 638.0,289.1 638.0,282.9" fill="#000"/>
+  <polyline points="680,272 680,240" fill="none" stroke="#000" stroke-width="1.3"/>
+  <polygon points="680.0,240.0 683.1,247.0 676.9,247.0" fill="#000"/>
+  <polyline points="590,146 625,146" fill="none" stroke="#000" stroke-width="1.3"/>
+  <polygon points="625.0,146.0 619.0,148.7 619.0,143.3" fill="#000"/>
+  <polyline points="625,161 590,161" fill="none" stroke="#000" stroke-width="1.3"/>
+  <polygon points="590.0,161.0 596.0,158.3 596.0,163.7" fill="#000"/>
+  <text x="607" y="141" font-size="8" font-weight="bold"></text>
+  <polyline points="590,212 625,212" fill="none" stroke="#000" stroke-width="1.3"/>
+  <polygon points="625.0,212.0 619.0,214.7 619.0,209.3" fill="#000"/>
+  <text x="607" y="207" font-size="8" font-weight="bold" text-anchor="middle">go</text>
+  <text x="607" y="180" font-size="8" font-weight="bold" text-anchor="middle" fill="#404040">clear</text>
+  <rect x="805" y="160" width="90" height="50" fill="#fff9c4" stroke="#c00000" stroke-width="2"/>
+  <text x="850" y="181" font-size="11" font-weight="bold" text-anchor="middle">start  reg</text>
+  <text x="850" y="196" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">one pulse</text>
+  <polyline points="775,185 805,185" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="805.0,185.0 798.0,188.2 798.0,181.8" fill="#000"/>
+  <text x="790" y="179" font-size="9" font-weight="bold" text-anchor="middle">1</text>
+  <rect x="460" y="338" width="130" height="44" fill="#ffffff" stroke="#a6a6a6" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="525" y="356" font-size="11" font-weight="bold" text-anchor="middle" fill="#a6a6a6">again  register</text>
+  <text x="525" y="371" font-size="9" font-weight="bold" text-anchor="middle" fill="#a6a6a6">set by rearm[i]</text>
+  <polyline points="590,360 840,360 840,210" fill="none" stroke="#a6a6a6" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <polygon points="840.0,210.0 843.1,217.0 836.9,217.0" fill="#a6a6a6"/>
+  <text x="700" y="354" font-size="9" font-weight="bold" text-anchor="middle" fill="#a6a6a6">again · ready[i] → start (repeat start)</text>
+  <polyline points="385,212 460,212" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polygon points="460.0,212.0 452.0,215.6 452.0,208.4" fill="#000"/>
+  <text x="412" y="205" font-size="9" font-weight="bold" text-anchor="middle">trigger[i]</text>
+  <rect x="245" y="425" width="740" height="120" rx="6" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="257" y="443" font-size="11" font-weight="bold" fill="#404040">Per-core release state (pending / again bits)</text>
+  <rect x="330" y="470" width="130" height="42" rx="10" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <text x="395.0" y="489" font-size="12" font-weight="bold" text-anchor="middle">PENDING</text>
+  <text x="395.0" y="503" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">pending = 1 (after reset)</text>
+  <rect x="590" y="470" width="130" height="42" rx="10" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <text x="655.0" y="489" font-size="12" font-weight="bold" text-anchor="middle">RUNNING</text>
+  <text x="655.0" y="503" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">pending = 0, again = 0</text>
+  <rect x="840" y="470" width="125" height="42" rx="10" fill="#ffffff" stroke="#a6a6a6" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="902.5" y="489" font-size="12" font-weight="bold" text-anchor="middle" fill="#a6a6a6">AGAIN</text>
+  <text x="902.5" y="503" font-size="9" font-weight="bold" text-anchor="middle" fill="#a6a6a6">again = 1</text>
+  <polyline points="268,491 330,491" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="330.0,491.0 323.0,494.1 323.0,487.9" fill="#000"/>
+  <text x="270" y="485" font-size="9" font-weight="bold">Reset</text>
+  <polyline points="460,491 590,491" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="590.0,491.0 582.0,494.6 582.0,487.4" fill="#000"/>
+  <text x="525" y="484" font-size="9" font-weight="bold" text-anchor="middle">go · hold == 0</text>
+  <text x="525" y="506" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">/ start = 1 (once)</text>
+  <polyline points="720,482 840,482" fill="none" stroke="#a6a6a6" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <polygon points="840.0,482.0 833.0,485.1 833.0,478.9" fill="#a6a6a6"/>
+  <text x="780" y="476" font-size="9" font-weight="bold" text-anchor="middle" fill="#a6a6a6">rearm (tied 0)</text>
+  <polyline points="840,502 720,502" fill="none" stroke="#a6a6a6" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <polygon points="720.0,502.0 727.0,498.9 727.0,505.1" fill="#a6a6a6"/>
+  <text x="780" y="518" font-size="9" font-weight="bold" text-anchor="middle" fill="#a6a6a6">ready / start = 1</text>
+  <polyline points="12,160 235,160" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polygon points="235.0,160.0 227.0,163.6 227.0,156.4" fill="#000"/>
+  <text x="14" y="155" font-size="10" font-weight="bold">input_ready</text>
+  <text x="14" y="172" font-size="9" font-weight="bold" fill="#404040">mc_buffer 0: ready (buf_ready[0])</text>
+  <polyline points="12,212 235,212" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polygon points="235.0,212.0 227.0,215.6 227.0,208.4" fill="#000"/>
+  <text x="14" y="207" font-size="10" font-weight="bold">pip1 [3:0]</text>
+  <text x="14" y="224" font-size="9" font-weight="bold" fill="#404040">GEMA cores: Pip1 (pipeline stage 1)</text>
+  <polyline points="12,350 440,350" fill="none" stroke="#a6a6a6" stroke-width="1.8" stroke-dasharray="4,3"/>
+  <polygon points="440.0,350.0 432.0,353.6 432.0,346.4" fill="#a6a6a6"/>
+  <text x="14" y="345" font-size="10" font-weight="bold" fill="#a6a6a6">rearm [3:0]</text>
+  <text x="14" y="362" font-size="9" font-weight="bold" fill="#a6a6a6">tied to 0 in mc_top</text>
+  <polyline points="12,388 440,388" fill="none" stroke="#a6a6a6" stroke-width="1.8" stroke-dasharray="4,3"/>
+  <polygon points="440.0,388.0 432.0,391.6 432.0,384.4" fill="#a6a6a6"/>
+  <text x="14" y="383" font-size="10" font-weight="bold" fill="#a6a6a6">ready [3:0]</text>
+  <text x="14" y="400" font-size="9" font-weight="bold" fill="#a6a6a6">mc_buffer ×4 ready (repeat path only)</text>
+  <polyline points="895,185 1185,185" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polygon points="1185.0,185.0 1177.0,188.6 1177.0,181.4" fill="#000"/>
+  <text x="1018" y="180" font-size="10" font-weight="bold">start [3:0]</text>
+  <text x="1018" y="197" font-size="9" font-weight="bold" fill="#404040">→ GEMA core i: Start</text>
+  <text x="1018" y="209" font-size="9" font-weight="bold" fill="#404040">(one pulse per core, ever)</text>
+  <polyline points="905,300 1185,300" fill="none" stroke="#a6a6a6" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <polygon points="1185.0,300.0 1177.0,303.6 1177.0,296.4" fill="#a6a6a6"/>
+  <text x="1018" y="295" font-size="10" font-weight="bold" fill="#a6a6a6">armed [3:0]</text>
+  <text x="1018" y="312" font-size="9" font-weight="bold" fill="#a6a6a6">= pending | again; unused</text>
+  <text x="620" y="592" font-size="14" text-anchor="middle" font-style="italic">Fig. 5.  Internal structure of the staggered start (mc_start).</text>
+  <text x="620" y="612" font-size="11" text-anchor="middle" fill="#404040" font-style="italic">Black: ports to other FGEMA modules and the GEMA cores (no port of mc_start reaches the pins); grey dashed: tied-off or unused paths.</text>
+  <text x="620" y="627" font-size="11" text-anchor="middle" fill="#404040" font-style="italic">Core 0 is released when buffer 0 holds a whole read; core i is released when core i−1 first reaches pipeline stage 1 (Pip1), so the cores enter memory spread out.</text>
+</svg>

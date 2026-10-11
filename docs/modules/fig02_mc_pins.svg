@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <rect x="250" y="40" width="710" height="600" fill="none" stroke="#2e75b6" stroke-width="2.5"/>
+  <text x="260" y="60" font-size="15" font-weight="bold">mc_pins (implementation top, impl/mc_pins.v)</text>
+  <text x="950" y="60" font-size="11" font-weight="bold" text-anchor="end" fill="#2e75b6">NC = 4, POOL = 1, FEEDW = 1</text>
+  <rect x="460" y="80" width="260" height="395" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="470" y="100" font-size="15" font-weight="bold">mc_top</text>
+  <text x="590.0" y="230" font-size="15" font-weight="bold" text-anchor="middle">FGEMA accelerator</text>
+  <text x="590.0" y="250" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">(Fig. 1)</text>
+  <text x="590.0" y="275" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">management layer + 4 GEMA cores</text>
+  <text x="590.0" y="291" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">+ shared layer memories</text>
+  <text x="590.0" y="307" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">+ channel pool / switches</text>
+  <text x="590.0" y="340" font-size="11" font-weight="bold" text-anchor="middle" fill="#2e75b6">every pin wired straight</text>
+  <text x="590.0" y="355" font-size="11" font-weight="bold" text-anchor="middle" fill="#2e75b6">to an mc_top port: no logic added</text>
+  <rect x="246" y="106" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="254,110 460,110" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="460.0,110.0 451.0,114.0 451.0,106.0" fill="#c00000"/>
+  <text x="264" y="105" font-size="10" font-weight="bold">Clk</text>
+  <rect x="246" y="136" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="254,140 460,140" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="460.0,140.0 451.0,144.0 451.0,136.0" fill="#c00000"/>
+  <text x="264" y="135" font-size="10" font-weight="bold">Reset</text>
+  <polyline points="242,102 236,102 236,148 242,148" fill="none" stroke="#7f7f7f" stroke-width="1.2"/>
+  <text x="230" y="121.0" font-size="11" font-weight="bold" text-anchor="end">Clock / reset</text>
+  <text x="230" y="135.0" font-size="11" font-weight="bold" text-anchor="end" fill="#c00000">2 pins</text>
+  <text x="216" y="176" font-size="9" font-weight="bold" text-anchor="end" fill="#404040">Clk: pin AD23</text>
+  <text x="216" y="187" font-size="9" font-weight="bold" text-anchor="end" fill="#404040">(IO_L12P_T1_MRCC_12),</text>
+  <text x="216" y="198" font-size="9" font-weight="bold" text-anchor="end" fill="#404040">10 ns PERIOD</text>
+  <rect x="246" y="251" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="254,255 460,255" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="460.0,255.0 451.0,259.0 451.0,251.0" fill="#c00000"/>
+  <text x="264" y="238" font-size="10" font-weight="bold">NumOfReads[32], NumOfChunks[8],</text>
+  <text x="264" y="250" font-size="10" font-weight="bold">NInvalidBits[5], cfg_valid, error_ack</text>
+  <rect x="246" y="281" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="460,285 254,285" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="254.0,285.0 263.0,281.0 263.0,289.0" fill="#c00000"/>
+  <text x="264" y="280" font-size="10" font-weight="bold">cfg_ready, config_error</text>
+  <polyline points="242,222 236,222 236,290 242,290" fill="none" stroke="#7f7f7f" stroke-width="1.2"/>
+  <text x="230" y="252.0" font-size="11" font-weight="bold" text-anchor="end">Configuration</text>
+  <text x="230" y="266.0" font-size="11" font-weight="bold" text-anchor="end" fill="#c00000">49 pins</text>
+  <text x="230" y="280.0" font-size="9" font-weight="bold" text-anchor="end" fill="#404040">47 in, 2 out</text>
+  <rect x="246" y="351" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="254,355 460,355" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="460.0,355.0 451.0,359.0 451.0,351.0" fill="#c00000"/>
+  <text x="264" y="350" font-size="10" font-weight="bold">fill_valid, fill_data[42]</text>
+  <rect x="246" y="381" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="460,385 254,385" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="254.0,385.0 263.0,381.0 263.0,389.0" fill="#c00000"/>
+  <text x="264" y="380" font-size="10" font-weight="bold">fill_ready</text>
+  <polyline points="242,342 236,342 236,390 242,390" fill="none" stroke="#7f7f7f" stroke-width="1.2"/>
+  <text x="230" y="362.0" font-size="11" font-weight="bold" text-anchor="end">Read feed</text>
+  <text x="230" y="376.0" font-size="11" font-weight="bold" text-anchor="end" fill="#c00000">44 pins</text>
+  <text x="230" y="390.0" font-size="9" font-weight="bold" text-anchor="end" fill="#404040">43 in, 1 out</text>
+  <rect x="268" y="405" width="122" height="32" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
+  <text x="329" y="419" font-size="11" font-weight="bold" text-anchor="middle">N = 24'd9,999,999</text>
+  <text x="329" y="431" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">index size (10M), constant</text>
+  <polyline points="390,420 460,420" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="460.0,420.0 451.0,424.0 451.0,416.0" fill="#000"/>
+  <text x="395" y="416" font-size="9" font-weight="bold">N[24]</text>
+  <rect x="268" y="443" width="122" height="32" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
+  <text x="329" y="457" font-size="11" font-weight="bold" text-anchor="middle">buf_ended = 4'b0000</text>
+  <text x="329" y="469" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">tied low, as the testbench</text>
+  <polyline points="390,458 460,458" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="460.0,458.0 451.0,462.0 451.0,454.0" fill="#000"/>
+  <text x="395" y="454" font-size="9" font-weight="bold">buf_ended[4]</text>
+  <rect x="956" y="128" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="720,132 956,132" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="956.0,132.0 947.0,136.0 947.0,128.0" fill="#c00000"/>
+  <text x="734" y="103" font-size="10" font-weight="bold">result_valid, result_id[16], result_core[3],</text>
+  <text x="734" y="115" font-size="10" font-weight="bold">result_chunks[8], result_low[24],</text>
+  <text x="734" y="127" font-size="10" font-weight="bold">result_high[24], result_true, result_false</text>
+  <rect x="956" y="148" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="956,152 720,152" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="720.0,152.0 729.0,148.0 729.0,156.0" fill="#c00000"/>
+  <text x="734" y="165" font-size="10" font-weight="bold">result_ready</text>
+  <polyline points="968,98 974,98 974,168 968,168" fill="none" stroke="#7f7f7f" stroke-width="1.2"/>
+  <text x="980" y="129.0" font-size="11" font-weight="bold">Results</text>
+  <text x="980" y="143.0" font-size="11" font-weight="bold" fill="#c00000">79 pins</text>
+  <text x="980" y="157.0" font-size="9" font-weight="bold" fill="#404040">78 out, 1 in</text>
+  <rect x="956" y="201" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="720,205 956,205" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="956.0,205.0 947.0,209.0 947.0,201.0" fill="#c00000"/>
+  <text x="734" y="200" font-size="10" font-weight="bold">gen_l_addr[25], gen_l_en</text>
+  <rect x="956" y="226" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="956,230 720,230" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="720.0,230.0 729.0,226.0 729.0,234.0" fill="#c00000"/>
+  <text x="734" y="225" font-size="10" font-weight="bold">gen_l_data[66], gen_l_ready</text>
+  <polyline points="968,193 974,193 974,234 968,234" fill="none" stroke="#7f7f7f" stroke-width="1.2"/>
+  <text x="980" y="209.5" font-size="11" font-weight="bold">Ch. 1 (gen_l)</text>
+  <text x="980" y="223.5" font-size="11" font-weight="bold" fill="#c00000">93 pins</text>
+  <rect x="956" y="266" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="720,270 956,270" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="956.0,270.0 947.0,274.0 947.0,266.0" fill="#c00000"/>
+  <text x="734" y="265" font-size="10" font-weight="bold">gen_h_addr[25], gen_h_en</text>
+  <rect x="956" y="291" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="956,295 720,295" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="720.0,295.0 729.0,291.0 729.0,299.0" fill="#c00000"/>
+  <text x="734" y="290" font-size="10" font-weight="bold">gen_h_data[66], gen_h_ready</text>
+  <polyline points="968,258 974,258 974,299 968,299" fill="none" stroke="#7f7f7f" stroke-width="1.2"/>
+  <text x="980" y="274.5" font-size="11" font-weight="bold">Ch. 2 (gen_h)</text>
+  <text x="980" y="288.5" font-size="11" font-weight="bold" fill="#c00000">93 pins</text>
+  <rect x="956" y="331" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="720,335 956,335" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="956.0,335.0 947.0,339.0 947.0,331.0" fill="#c00000"/>
+  <text x="734" y="330" font-size="10" font-weight="bold">ti_l_addr[24], ti_l_en</text>
+  <rect x="956" y="356" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="956,360 720,360" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="720.0,360.0 729.0,356.0 729.0,364.0" fill="#c00000"/>
+  <text x="734" y="355" font-size="10" font-weight="bold">ti_l_data[24], ti_l_ready</text>
+  <polyline points="968,323 974,323 974,364 968,364" fill="none" stroke="#7f7f7f" stroke-width="1.2"/>
+  <text x="980" y="339.5" font-size="11" font-weight="bold">Ch. 3 (ti_l)</text>
+  <text x="980" y="353.5" font-size="11" font-weight="bold" fill="#c00000">50 pins</text>
+  <rect x="956" y="396" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="720,400 956,400" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="956.0,400.0 947.0,404.0 947.0,396.0" fill="#c00000"/>
+  <text x="734" y="395" font-size="10" font-weight="bold">ti_h_addr[24], ti_h_en</text>
+  <rect x="956" y="421" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="956,425 720,425" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="720.0,425.0 729.0,421.0 729.0,429.0" fill="#c00000"/>
+  <text x="734" y="420" font-size="10" font-weight="bold">ti_h_data[24], ti_h_ready</text>
+  <polyline points="968,388 974,388 974,429 968,429" fill="none" stroke="#7f7f7f" stroke-width="1.2"/>
+  <text x="980" y="404.5" font-size="11" font-weight="bold">Ch. 4 (ti_h)</text>
+  <text x="980" y="418.5" font-size="11" font-weight="bold" fill="#c00000">50 pins</text>
+  <rect x="956" y="451" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
+  <polyline points="720,455 956,455" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="956.0,455.0 947.0,459.0 947.0,451.0" fill="#c00000"/>
+  <text x="734" y="450" font-size="10" font-weight="bold">Burst, BurstEnd, FirstWord (_L, _H)</text>
+  <polyline points="968,447 974,447 974,462 968,462" fill="none" stroke="#7f7f7f" stroke-width="1.2"/>
+  <text x="980" y="450.5" font-size="11" font-weight="bold">Burst sideband</text>
+  <text x="980" y="464.5" font-size="11" font-weight="bold" fill="#c00000">6 pins</text>
+  <text x="980" y="492" font-size="10" font-weight="bold" fill="#404040">Memory total: 292 pins</text>
+  <text x="980" y="505" font-size="9" font-weight="bold" fill="#404040">4 DRAM channels exactly as</text>
+  <text x="980" y="516" font-size="9" font-weight="bold" fill="#404040">mc_top drives them (no register,</text>
+  <text x="980" y="527" font-size="9" font-weight="bold" fill="#404040">no adapter, same signals)</text>
+  <polyline points="520,475 520,528" fill="none" stroke="#000" stroke-width="1.6"/>
+  <circle cx="520" cy="533" r="5" fill="#ffffff" stroke="#000" stroke-width="1.4"/>
+  <line x1="516.5" y1="529.5" x2="523.5" y2="536.5" stroke="#000" stroke-width="1.2"/><line x1="523.5" y1="529.5" x2="516.5" y2="536.5" stroke="#000" stroke-width="1.2"/>
+  <text x="526" y="500" font-size="10" font-weight="bold">observability outputs</text>
+  <rect x="275" y="548" width="345" height="62" fill="#f2f2f2" stroke="#7f7f7f" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="447" y="566" font-size="11" font-weight="bold" text-anchor="middle">Left unconnected (wires that drive nothing)</text>
+  <text x="447" y="582" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">buf_sel[4], config_error_code[2], error_valid,</text>
+  <text x="447" y="596" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">error_chunks[8], error_depth[8], error_result_count[32]</text>
+  <polyline points="680,475 680,545" fill="none" stroke="#7f7f7f" stroke-width="1.4" stroke-dasharray="5,3" opacity="0.7"/>
+  <polygon points="680.0,545.0 676.0,536.0 684.0,536.0" fill="#7f7f7f"/>
+  <text x="686" y="500" font-size="10" font-weight="bold" fill="#7f7f7f">debug vectors</text>
+  <rect x="640" y="548" width="305" height="62" fill="#ffffff" stroke="#a6a6a6" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="792" y="566" font-size="10" font-weight="bold" text-anchor="middle" fill="#7f7f7f">Per-core debug vectors (ChunkCounter_v, OutLow_v, ...)</text>
+  <text x="792" y="582" font-size="10" font-weight="bold" text-anchor="middle" fill="#7f7f7f">MCGEMA_NO_DEBUG_PORTS (set in the build):</text>
+  <text x="792" y="596" font-size="10" font-weight="bold" text-anchor="middle" fill="#7f7f7f">not ports at all; without it: unconnected, no pin</text>
+  <text x="600" y="678" font-size="14" text-anchor="middle">Fig. 2.  mc_top on package pins (mc_pins), the implementation top.</text>
+  <text x="600" y="699" font-size="11" text-anchor="middle" fill="#404040">Red: package pins (LVCMOS18 IOBs). 2 + 49 + 44 + 79 + 292 = 466 IOBs at FEEDW = 1 (466 of 500 bonded IOBs). Clk on the clock-capable pin AD23.</text>
+  <text x="600" y="714" font-size="11" text-anchor="middle" fill="#404040">N and buf_ended are constants inside the wrapper; error detail and debug outputs never reach a pin. No logic is added between pins and mc_top.</text>
+</svg>

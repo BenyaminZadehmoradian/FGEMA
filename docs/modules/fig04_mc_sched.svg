@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+  <rect width="1200" height="520" fill="#ffffff"/>
+  <rect x="220" y="40" width="760" height="400" fill="none" stroke="#2e75b6" stroke-width="2.5"/>
+  <text x="230" y="62" font-size="15" font-weight="bold">mc_sched (Write Scheduler)</text>
+  <text x="970" y="62" font-size="11" font-weight="bold" text-anchor="end" fill="#2e75b6">N = NC = 4 buffers · cur is SW = 3 b · combinational except cur</text>
+  <rect x="245" y="112" width="105" height="76" fill="#ece0f8" stroke="#7030a0" stroke-width="2"/>
+  <text x="297" y="136" font-size="12" font-weight="bold" text-anchor="middle">Usable Mask</text>
+  <text x="297" y="154" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">usable =</text>
+  <text x="297" y="168" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">wr_ready &amp; ~ended</text>
+  <rect x="385" y="112" width="125" height="76" fill="#e9fbf7" stroke="#00b0a0" stroke-width="2"/>
+  <text x="447" y="136" font-size="12" font-weight="bold" text-anchor="middle">Rotate by cur</text>
+  <text x="447" y="154" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">rot = {usable, usable}</text>
+  <text x="447" y="168" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">[cur +: N]</text>
+  <rect x="545" y="112" width="125" height="76" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <text x="607" y="136" font-size="12" font-weight="bold" text-anchor="middle">Priority Encoder</text>
+  <text x="607" y="154" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">lowest set bit of rot</text>
+  <text x="607" y="168" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">→ off, any</text>
+  <rect x="705" y="112" width="100" height="76" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
+  <text x="755" y="136" font-size="12" font-weight="bold" text-anchor="middle">Add + Wrap</text>
+  <text x="755" y="154" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">cur + off</text>
+  <text x="755" y="168" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">(− N if ≥ N)</text>
+  <rect x="840" y="112" width="95" height="76" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+  <text x="887" y="136" font-size="12" font-weight="bold" text-anchor="middle">One-Hot</text>
+  <text x="887" y="152" font-size="12" font-weight="bold" text-anchor="middle">Decoder</text>
+  <text x="887" y="170" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">any ? 1 &lt;&lt; choice : 0</text>
+  <polyline points="350,150 385,150" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="385.0,150.0 377.0,153.6 377.0,146.4" fill="#000"/>
+  <text x="367" y="144" font-size="9" font-weight="bold" text-anchor="middle">usable</text>
+  <polyline points="510,150 545,150" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="545.0,150.0 537.0,153.6 537.0,146.4" fill="#000"/>
+  <text x="527" y="144" font-size="9" font-weight="bold" text-anchor="middle">rot</text>
+  <polyline points="670,150 705,150" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="705.0,150.0 697.0,153.6 697.0,146.4" fill="#000"/>
+  <text x="687" y="144" font-size="9" font-weight="bold" text-anchor="middle">off</text>
+  <polyline points="805,150 840,150" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="840.0,150.0 832.0,153.6 832.0,146.4" fill="#000"/>
+  <text x="822" y="144" font-size="9" font-weight="bold" text-anchor="middle">choice</text>
+  <polyline points="607,112 607,90" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polyline points="607,90 980,90" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polyline points="887,90 887,112" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="887.0,112.0 883.9,105.0 890.1,105.0" fill="#000"/>
+  <circle cx="887" cy="90" r="2.6" fill="#000"/>
+  <text x="613" y="104" font-size="9" font-weight="bold">any</text>
+  <text x="893" y="104" font-size="9" font-weight="bold">any</text>
+  <rect x="385" y="300" width="125" height="56" fill="#fff9c4" stroke="#c00000" stroke-width="2"/>
+  <text x="447" y="322" font-size="12" font-weight="bold" text-anchor="middle">cur  register</text>
+  <text x="447" y="338" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">3 b, enable = any</text>
+  <text x="447" y="350" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">reset 0</text>
+  <polyline points="447,300 447,188" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="447.0,188.0 450.6,196.0 443.4,196.0" fill="#000"/>
+  <circle cx="447" cy="250" r="2.6" fill="#000"/>
+  <polyline points="447,250 740,250 740,188" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="740.0,188.0 743.6,196.0 736.4,196.0" fill="#000"/>
+  <text x="453" y="214" font-size="10" font-weight="bold">cur</text>
+  <text x="600" y="244" font-size="10" font-weight="bold" text-anchor="middle">cur</text>
+  <circle cx="822" cy="150" r="2.6" fill="#000"/>
+  <polyline points="822,150 822,352" fill="none" stroke="#000" stroke-width="1.6"/>
+  <circle cx="822" cy="316" r="2.6" fill="#000"/>
+  <polygon points="645,290 600,305 600,365 645,380" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <text x="624" y="339" font-size="9" font-weight="bold" text-anchor="middle">MUX</text>
+  <polyline points="822,316 645,316" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="645.0,316.0 653.0,312.4 653.0,319.6" fill="#000"/>
+  <text x="735" y="310" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">choice  (stay)</text>
+  <rect x="690" y="336" width="90" height="32" fill="#fff2cc" stroke="#bf9000" stroke-width="1.5"/>
+  <text x="735" y="351" font-size="10" font-weight="bold" text-anchor="middle">+1 mod N</text>
+  <text x="735" y="363" font-size="8" font-weight="bold" text-anchor="middle" fill="#404040">choice_next</text>
+  <polyline points="822,352 780,352" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="780.0,352.0 787.0,348.9 787.0,355.1" fill="#000"/>
+  <polyline points="690,352 645,352" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="645.0,352.0 652.0,348.9 652.0,355.1" fill="#000"/>
+  <polyline points="600,328 510,328" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="510.0,328.0 518.0,324.4 518.0,331.6" fill="#000"/>
+  <text x="555" y="322" font-size="9" font-weight="bold" text-anchor="middle">next cur</text>
+  <polyline points="12,408 622,408 622,372" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="622.0,372.0 625.6,380.0 618.4,380.0" fill="#000"/>
+  <text x="630" y="400" font-size="9" font-weight="bold" fill="#404040">advance ? choice_next : choice</text>
+  <circle cx="232" cy="172" r="2.6" fill="#c00000"/>
+  <polyline points="232,172 232,262" fill="none" stroke="#c00000" stroke-width="1.4"/>
+  <polyline points="232,262 245,262" fill="none" stroke="#c00000" stroke-width="1.4"/>
+  <polygon points="245.0,262.0 239.0,264.7 239.0,259.3" fill="#c00000"/>
+  <rect x="245" y="248" width="105" height="30" fill="#ffffff" stroke="#a6a6a6" stroke-width="1.5"/>
+  <text x="297" y="267" font-size="10" font-weight="bold" text-anchor="middle" fill="#a6a6a6">&amp;ended (AND-reduce)</text>
+  <polyline points="297,278 297,312" fill="none" stroke="#a6a6a6" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <polyline points="297,312 12,312" fill="none" stroke="#a6a6a6" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <polygon points="12.0,312.0 20.0,308.4 20.0,315.6" fill="#a6a6a6"/>
+  <polyline points="12,130 245,130" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polygon points="245.0,130.0 237.0,133.6 237.0,126.4" fill="#000"/>
+  <text x="14" y="125" font-size="10" font-weight="bold">wr_ready [3:0]</text>
+  <text x="14" y="142" font-size="9" font-weight="bold" fill="#404040">from mc_buffer ×4 (room for a chunk)</text>
+  <polyline points="12,172 245,172" fill="none" stroke="#c00000" stroke-width="1.8"/>
+  <polygon points="245.0,172.0 237.0,175.6 237.0,168.4" fill="#c00000"/>
+  <text x="14" y="167" font-size="10" font-weight="bold" fill="#c00000">ended [3:0]</text>
+  <text x="14" y="184" font-size="9" font-weight="bold" fill="#404040">buf_ended (pins): stream of buffer i over</text>
+  <text x="14" y="403" font-size="10" font-weight="bold">advance</text>
+  <text x="14" y="420" font-size="9" font-weight="bold" fill="#404040">|buf_wr_last (a buffer just took a whole read)</text>
+  <text x="14" y="307" font-size="10" font-weight="bold" fill="#a6a6a6">all_ended</text>
+  <text x="14" y="324" font-size="9" font-weight="bold" fill="#a6a6a6">unused in mc_top</text>
+  <text x="988" y="85" font-size="10" font-weight="bold" fill="#c00000">valid</text>
+  <text x="988" y="102" font-size="9" font-weight="bold" fill="#404040">fill_ready (pins)</text>
+  <polyline points="980,90 1185,90" fill="none" stroke="#c00000" stroke-width="1.8"/>
+  <polygon points="1185.0,90.0 1177.0,93.6 1177.0,86.4" fill="#c00000"/>
+  <polyline points="935,150 1185,150" fill="none" stroke="#c00000" stroke-width="1.8"/>
+  <polygon points="1185.0,150.0 1177.0,153.6 1177.0,146.4" fill="#c00000"/>
+  <text x="988" y="145" font-size="10" font-weight="bold" fill="#c00000">sel [3:0]  (one-hot)</text>
+  <text x="988" y="162" font-size="9" font-weight="bold" fill="#404040">buf_sel (pins)</text>
+  <circle cx="955" cy="150" r="2.6" fill="#000"/>
+  <polyline points="955,150 955,210 1185,210" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polygon points="1185.0,210.0 1177.0,213.6 1177.0,206.4" fill="#000"/>
+  <text x="988" y="205" font-size="10" font-weight="bold">sel [i]</text>
+  <text x="988" y="222" font-size="9" font-weight="bold" fill="#404040">→ mc_buffer i: wr_en = fill_valid · sel[i]</text>
+  <text x="600" y="472" font-size="14" text-anchor="middle" font-style="italic">Fig. 4.  Internal structure of the write scheduler (mc_sched).</text>
+  <text x="600" y="492" font-size="11" text-anchor="middle" fill="#404040" font-style="italic">Red: ports from/to the testbench / package pins (outside mc_top); black: ports to other FGEMA modules; grey dashed: unused output.</text>
+  <text x="600" y="507" font-size="11" text-anchor="middle" fill="#404040" font-style="italic">The feed stays on buffer cur while it has room; when that buffer takes the last chunk of a read (advance), the search restarts at the next buffer (round robin).</text>
+</svg>

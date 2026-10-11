@@ -1,14 +1,12 @@
-//============================================================================
-//  ReadChunkHandling.v  --  MCGEMA (multi-core)
-//
-//  Derived from the GEMA single-core source of the same name.
-//  Differences vs GEMA: 8 change block(s), 21 line(s) added/modified, 5 removed.
-//
-//  Every edit below is delimited by  'MCGEMA CHANGE #n START'  and
-//  'MCGEMA CHANGE #n END'  markers. Anything outside those markers is
-//  unchanged GEMA code. Whitespace-only differences are not marked.
-//============================================================================
-
+//===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
+// ReadChunkHandling.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
+// Every line outside the numbered change markers is GEMA's own ReadChunkHandling.v
+// (hardware/ise-projects/gema-singlecore) byte for byte, line endings normalized CRLF -> LF.
+// Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
+// lines an edit replaced or removed, so removing the new lines and un-commenting them gives
+// GEMA's file back exactly. Changes #2..#9 below.
+// The changes only reshape the interface (shared layer memories, stall and handshake ports).
+//===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
 
 
@@ -23,10 +21,9 @@ module ReadChunkHandling
 	  (input                 Clk,
 	   input                 Reset,
 	   input                 Start,
-//===== MCGEMA CHANGE #1 START : ADDED in MCGEMA (1 line(s)) =====
-//       note: stall input from CoresController: core waits here until the shared layer resource is granted
+//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (1 line(s)) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted =====
 	   input                 Interrupt_per,
-//===== MCGEMA CHANGE #1 END =====
+//===== MCGEMA CHANGE #2 END =====
 	   input                 InputDataReady,
 	   input                 Corrected,
 	   input                 MemoryRangeViolation,
@@ -57,12 +54,11 @@ module ReadChunkHandling
 	   output reg            False,
 	   output reg            Done,
 	   output                ZeroInvalidNTs,
-//===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (2 new line(s), replaces 1) =====
-//       note: stage-switch handshake (E-RMI <-> prefetching)
-//       - GEMA had: output                HLDataSel
+//===== MCGEMA CHANGE #3 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — stage-switch handshake (E-RMI <-> prefetching) =====
+//       - GEMA had: 	   output                HLDataSel
 	   output                HLDataSel,
 	   output reg Switch_start
-//===== MCGEMA CHANGE #2 END =====
+//===== MCGEMA CHANGE #3 END =====
 	   );
 
 reg             Load;
@@ -380,17 +376,15 @@ else
 
 end
 
-//===== MCGEMA CHANGE #3 START : MODIFIED vs GEMA (1 new line(s), replaces 1) =====
-//       note: stall input from CoresController: core waits here until the shared layer resource is granted
-//       - GEMA had: always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroReads, EqualR
+//===== MCGEMA CHANGE #4 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted =====
+//       - GEMA had: always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroReads, EqualRange, OneDifference, PredictionDone, InputDataReady) begin
 always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroReads, EqualRange, OneDifference, PredictionDone, InputDataReady, Interrupt_per) begin
-//===== MCGEMA CHANGE #3 END =====
-
-//===== MCGEMA CHANGE #4 START : MODIFIED vs GEMA (1 new line(s), replaces 1) =====
-//       note: stage-switch handshake (E-RMI <-> prefetching)
-//       - GEMA had: {StartProcess,Init,InputDataReceived,Finish,True,False,StartDataFetching,PredictionState,Don
-	{StartProcess,Init,InputDataReceived,Finish,True,False,StartDataFetching,PredictionState,Done,Load,LoadLHAD,LoadD,LoadInfo,DecC,Inc,DecR,NumSel,LoadOut,Switch_start} <= {19{1'b0}};
 //===== MCGEMA CHANGE #4 END =====
+
+//===== MCGEMA CHANGE #5 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stage-switch handshake (E-RMI <-> prefetching) =====
+//       - GEMA had: 	{StartProcess,Init,InputDataReceived,Finish,True,False,StartDataFetching,PredictionState,Done,Load,LoadLHAD,LoadD,LoadInfo,DecC,Inc,DecR,NumSel,LoadOut} <= {18{1'b0}};
+	{StartProcess,Init,InputDataReceived,Finish,True,False,StartDataFetching,PredictionState,Done,Load,LoadLHAD,LoadD,LoadInfo,DecC,Inc,DecR,NumSel,LoadOut,Switch_start} <= {19{1'b0}};
+//===== MCGEMA CHANGE #5 END =====
 
 	case(P_State)
 		4'b0000: begin
@@ -454,22 +448,20 @@ always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroR
 				N_State <= 4'b0001;
 			end
 			else if((OneDifference|EqualRange)&(~LastChunk)) begin
-//===== MCGEMA CHANGE #5 START : MODIFIED vs GEMA (3 new line(s), replaces 1) =====
-//       note: stage-switch handshake (E-RMI <-> prefetching)
-//       note: resource request raised toward the CoresController
-//       - GEMA had: StartDataFetching <= 1'b1;
+//===== MCGEMA CHANGE #6 START : MODIFIED vs GEMA (3 new line(s), replaces 1) — stage-switch handshake (E-RMI <-> prefetching); resource request raised toward the management layer (mc_top) =====
+//       - GEMA had: 				StartDataFetching <= 1'b1;
 				//Req_p <= 1'b1;
 				Switch_start      <= 1'b1;
 				//StartDataFetching <= 1'b1;
-//===== MCGEMA CHANGE #5 END =====
+//===== MCGEMA CHANGE #6 END =====
 				PredictionState   <= 1'b1;
 				Inc               <= 1'b1;
 				DecC              <= 1'b1;
-//===== MCGEMA CHANGE #6 START : MODIFIED vs GEMA (2 new line(s), replaces 1) =====
-//       - GEMA had: N_State           <= 4'b0111;
+//===== MCGEMA CHANGE #7 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — goes to the new wait state 4'b1001 (next change) instead of straight to 4'b0111, the prefetching state =====
+//       - GEMA had: 				N_State           <= 4'b0111;
 				//N_State           <= 4'b0111;
 				N_State           <= 4'b1001;
-//===== MCGEMA CHANGE #6 END =====
+//===== MCGEMA CHANGE #7 END =====
 			end
 			else if(LastChunk) begin
 				LoadOut <= 1'b1;
@@ -493,8 +485,7 @@ always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroR
 			DecC              <= 1'b1;
 			N_State           <= 4'b0011;
 		end
-//===== MCGEMA CHANGE #7 START : ADDED in MCGEMA (10 line(s)) =====
-//       note: stall input from CoresController: core waits here until the shared layer resource is granted
+//===== MCGEMA CHANGE #8 START : ADDED vs GEMA (10 line(s)) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted =====
 		///////////////////////////////////////
 		4'b1001: begin
 			if (Interrupt_per) begin
@@ -505,11 +496,11 @@ always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroR
 			end
 		end
 		///////////////////////////////////////
-//===== MCGEMA CHANGE #7 END =====
-		4'b0111: begin
-//===== MCGEMA CHANGE #8 START : ADDED in MCGEMA (1 line(s)) =====
-			
 //===== MCGEMA CHANGE #8 END =====
+		4'b0111: begin
+//===== MCGEMA CHANGE #9 START : ADDED vs GEMA (1 line(s)) — whitespace only: same code as GEMA, different spacing or blank lines =====
+			
+//===== MCGEMA CHANGE #9 END =====
 			PredictionState <= 1'b1;
 			if (PredictionDone) begin
 				DecR    <= 1'b1;

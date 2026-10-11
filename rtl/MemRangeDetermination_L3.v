@@ -1,13 +1,12 @@
-//============================================================================
-//  MemRangeDetermination_L3.v  --  MCGEMA (multi-core)
-//
-//  NO FUNCTIONAL CHANGE vs GEMA.
-//
-//  The only difference from the GEMA source is column alignment inside
-//  the 'assign MiddleI = ...' expression. The logic is identical, so no
-//  change markers are placed in this file.
-//============================================================================
-
+//===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
+// MemRangeDetermination_L3.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
+// Every line outside the numbered change markers is GEMA's own MemRangeDetermination_L3.v
+// (hardware/ise-projects/gema-singlecore) byte for byte, line endings normalized CRLF -> LF.
+// Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
+// lines an edit replaced or removed, so removing the new lines and un-commenting them gives
+// GEMA's file back exactly. Changes #2..#3 below.
+// The changes only reshape the interface (shared layer memories, stall and handshake ports).
+//===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
@@ -91,7 +90,7 @@ wire           SP;
 wire           S3;
 wire           B3;
 wire           S1;
-//===== MCGEMA CHANGE #51 START : ADDED in MCGEMA (4 line(s)) =====
+//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (8 line(s)) — IMP-IMPLICIT-01: declares nets that were already used without a declaration (1-bit wires, as inferred); no netlist change =====
 // IMP-IMPLICIT-01. B1 and B2 were driven by `assign` without ever being
 // declared, so Verilog created them implicitly. Their siblings S1/S2/S3/B3
 // three lines away ARE declared -- the two were simply missed. An implicit
@@ -100,7 +99,7 @@ wire           S1;
 // having to guess, and stop the next undeclared name from hiding among them.
 wire           B1;
 wire           B2;
-//===== MCGEMA CHANGE #51 END =====
+//===== MCGEMA CHANGE #2 END =====
 wire           S2;
 wire           H1;
 wire           H2;
@@ -152,7 +151,10 @@ assign B2 = (Range2Data<InputData)  ? 1'b1 : 1'b0;
 assign Low_B      = B3 ? (SP ? ((B1&B2) ? (LB1)        : ((S1&B2)?LB2        :LB        )) : Prediction   ):(S3 ? (SP ? {MIW{1'b0}}  :((S1&S2)?Prediction   :((B1&S2)?HB1       :HB2       ))) : (SP ? ((B1&B2)? LB1       :((S1&B2)?LB2       :LB        )) : ((S1&S2)? Prediction   :((B1&S2)?HB1       :HB2       ))));
 assign High_B     = B3 ? (SP ? ((B1&B2) ? (Prediction) : ((S1&B2)?LB1        :LB2       )) : N            ):(S3 ? (SP ? Prediction   :((S1&S2)?HB1          :((B1&S2)?HB2       :HB        ))) : (SP ? ((B1&B2)? Prediction:((S1&B2)?LB1       :LB2       )) : ((S1&S2)? HB1          :((B1&S2)?HB2       :HB        ))));
 assign MiddleData = B3 ? (SP ? ((B1&B2) ? (Range1Data) : ((S1&B2)?Range2Data :Range2Data)) : PredictedData):(S3 ? (SP ? PredictedData:((S1&S2)?PredictedData:((B1&S2)?Range1Data:Range2Data))) : (SP ? ((B1&B2)? Range1Data:((S1&B2)?Range2Data:Range2Data)) : ((S1&S2)? PredictedData:((B1&S2)?Range1Data:Range2Data))));
+//===== MCGEMA CHANGE #3 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — whitespace only: same code as GEMA, different spacing or blank lines =====
+//       - GEMA had: assign MiddleI    = B3 ? (SP ? ((B1&B2) ? (StartReg)     : ((S1&B2)?StartReg     :EndReg      )) : StartReg       ):(S3 ? (SP ? EndReg         :((S1&S2)?StartReg       :((B1&S2)?StartReg    :StartReg    ))) : (SP ? ((B1&B2)? StartReg    :((S1&B2)?StartReg    :EndReg      )) : ((S1&S2)? StartReg       :((B1&S2)?StartReg    :StartReg    ))));
 assign MiddleI    = B3 ? (SP ? ((B1&B2) ? (StartReg)   : ((S1&B2)?StartReg   :EndReg    )) : StartReg     ):(S3 ? (SP ? EndReg       :((S1&S2)?StartReg     :((B1&S2)?StartReg  :StartReg  ))) : (SP ? ((B1&B2)? StartReg  :((S1&B2)?StartReg  :EndReg    )) : ((S1&S2)? StartReg     :((B1&S2)?StartReg  :StartReg  ))));
+//===== MCGEMA CHANGE #3 END =====
 
 assign CorrectPr         = (&(PredictedData~^InputData));
 //assign CorrectPrediction =  CorrectPr;

@@ -1,14 +1,12 @@
-//============================================================================
-//  PredictionCorrection_L3.v  --  MCGEMA (multi-core)
-//
-//  Derived from the GEMA single-core source of the same name.
-//  Differences vs GEMA: 3 change block(s), 4 line(s) added/modified, 2 removed.
-//
-//  Every edit below is delimited by  'MCGEMA CHANGE #n START'  and
-//  'MCGEMA CHANGE #n END'  markers. Anything outside those markers is
-//  unchanged GEMA code. Whitespace-only differences are not marked.
-//============================================================================
-
+//===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
+// PredictionCorrection_L3.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
+// Every line outside the numbered change markers is GEMA's own PredictionCorrection_L3.v
+// (hardware/ise-projects/gema-singlecore) byte for byte, line endings normalized CRLF -> LF.
+// Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
+// lines an edit replaced or removed, so removing the new lines and un-commenting them gives
+// GEMA's file back exactly. Changes #2..#4 below.
+// The changes only reshape the interface (shared layer memories, stall and handshake ports).
+//===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
@@ -57,12 +55,11 @@ module PredictionCorrection_L3 #(parameter ADW = 66, parameter DW = 42, paramete
 	 output reg [MIW-1:0] CorrectedPrediction,
 	 output reg [ADW-1:0] CorrectedArrayData,
 	 output reg           RangeViolation,
-//===== MCGEMA CHANGE #1 START : MODIFIED vs GEMA (2 new line(s), replaces 1) =====
-//       note: stage start/end handshake reported to the CoresController
-//       - GEMA had: output reg           Corrected
+//===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — stage start/end handshake reported to the management layer (mc_top) =====
+//       - GEMA had: 	 output reg           Corrected
 	 output reg           Corrected,
 	 output reg ip_end
-//===== MCGEMA CHANGE #1 END =====
+//===== MCGEMA CHANGE #2 END =====
     );
 
 
@@ -235,11 +232,10 @@ end
 
 always @ (P_State, Start, ArrayReady, RangeReady, StopSearch, CorrectPr, RangeVio, P_RangeVio) begin
 
-//===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (1 new line(s), replaces 1) =====
-//       note: stage start/end handshake reported to the CoresController
-//       - GEMA had: {ArrayReadEn,Search,RangeSel,LoadRange,EnableRL,LoadOut,ArrayDataSel,MemBurstReadEn,Correcte
+//===== MCGEMA CHANGE #3 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stage start/end handshake reported to the management layer (mc_top) =====
+//       - GEMA had: 	{ArrayReadEn,Search,RangeSel,LoadRange,EnableRL,LoadOut,ArrayDataSel,MemBurstReadEn,Corrected,RangeViolation,LoadArrayData} <= {11{1'b0}};
 	{ArrayReadEn,Search,RangeSel,LoadRange,EnableRL,LoadOut,ArrayDataSel,MemBurstReadEn,Corrected,RangeViolation,LoadArrayData,ip_end} <= {12{1'b0}};
-//===== MCGEMA CHANGE #2 END =====
+//===== MCGEMA CHANGE #3 END =====
 	
 	case(P_State)
 		3'b000: begin
@@ -303,10 +299,9 @@ always @ (P_State, Start, ArrayReady, RangeReady, StopSearch, CorrectPr, RangeVi
 			end
 		end
 		3'b111: begin
-//===== MCGEMA CHANGE #3 START : ADDED in MCGEMA (1 line(s)) =====
-//       note: stage start/end handshake reported to the CoresController
+//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (1 line(s)) — stage start/end handshake reported to the management layer (mc_top) =====
 			ip_end <= 1'b1;
-//===== MCGEMA CHANGE #3 END =====
+//===== MCGEMA CHANGE #4 END =====
 			Corrected <= 1'b1;
 			N_State   <= 3'b000;
 		end

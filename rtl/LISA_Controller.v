@@ -1,12 +1,12 @@
-//============================================================================
-//  LISA_Controller.v  --  MCGEMA (multi-core)
-//
-//  byte-identical to the GEMA version - reused unchanged.
-//
-//  Kept here only so the multi-core project is self-contained;
-//  no MCGEMA change markers appear below.
-//============================================================================
-
+//===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
+// LISA_Controller.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
+// Every line outside the numbered change markers is GEMA's own LISA_Controller.v
+// (hardware/ise-projects/gema-singlecore) byte for byte, line endings normalized CRLF -> LF.
+// Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
+// lines an edit replaced or removed, so removing the new lines and un-commenting them gives
+// GEMA's file back exactly. No other change: the code is GEMA's.
+// The code below this header is identical to GEMA.
+//===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 

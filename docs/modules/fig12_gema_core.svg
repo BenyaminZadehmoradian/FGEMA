@@ -1,0 +1,263 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="915" viewBox="0 0 1290 915" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+  <rect width="1290" height="915" fill="#ffffff"/>
+  <rect x="340" y="12" width="436" height="90" fill="#d9f6f2" stroke="#00b0a0" stroke-width="2"/>
+  <text x="350" y="30" font-size="12.5" font-weight="bold" text-anchor="start" fill="#000">Shared Layer Memories (in mc_top, one copy for all cores)</text>
+  <text x="350" y="44" font-size="9.5" font-weight="bold" text-anchor="start" fill="#404040">time-shared through mc_layer_arb + mc_mux</text>
+  <rect x="353" y="52" width="116" height="40" fill="#ffffff" stroke="#7030a0" stroke-width="1.6"/>
+  <text x="411" y="68" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Layer 0</text>
+  <text x="411" y="83" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">PEC_DS + MC_DS</text>
+  <rect x="499" y="52" width="116" height="40" fill="#ffffff" stroke="#7030a0" stroke-width="1.6"/>
+  <text x="557" y="68" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Layer 1</text>
+  <text x="557" y="83" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">PEC_DS + MC_DS</text>
+  <rect x="645" y="52" width="116" height="40" fill="#ffffff" stroke="#7030a0" stroke-width="1.6"/>
+  <text x="703" y="68" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Layer 2</text>
+  <text x="703" y="83" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">PEC_DS + MC_DS</text>
+  <rect x="320" y="140" width="640" height="665" fill="#dde9f6" stroke="#2e75b6" stroke-width="2.5"/>
+  <text x="870" y="161" font-size="14" font-weight="bold" text-anchor="end" fill="#000">GEMA Core (LISA.v)</text>
+  <text x="950" y="161" font-size="11" font-weight="bold" text-anchor="end" fill="#2e75b6">one of NC</text>
+  <rect x="335" y="175" width="610" height="245" fill="#ece0f8" stroke="#7030a0" stroke-width="2"/>
+  <text x="935" y="193" font-size="13" font-weight="bold" text-anchor="end" fill="#000">E-RMI Block (LISA_Datapath)</text>
+  <rect x="345" y="205" width="132" height="205" fill="#dde9f6" stroke="#2e75b6" stroke-width="1.8"/>
+  <rect x="353" y="215" width="116" height="40" fill="#fff4ec" stroke="#ed7d31" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text x="411" y="232" font-size="10" font-weight="bold" text-anchor="middle" fill="#ed7d31">MC_DS + PEC_DS</text>
+  <text x="411" y="247" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">moved out to ports</text>
+  <rect x="353" y="268" width="54" height="24" fill="#ffffff" stroke="#00b050" stroke-width="1.4"/>
+  <text x="380" y="284" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">MIC L</text>
+  <rect x="415" y="268" width="54" height="24" fill="#ffffff" stroke="#00b050" stroke-width="1.4"/>
+  <text x="442" y="284" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">MIC H</text>
+  <rect x="353" y="304" width="54" height="24" fill="#ffffff" stroke="#c0006a" stroke-width="1.4"/>
+  <text x="380" y="320" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">PEC L</text>
+  <rect x="415" y="304" width="54" height="24" fill="#ffffff" stroke="#c0006a" stroke-width="1.4"/>
+  <text x="442" y="320" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">PEC H</text>
+  <text x="411" y="358" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">PMM · Layer 0</text>
+  <text x="411" y="374" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">(Layer0.v)</text>
+  <text x="411" y="396" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">stall in · ip_start/end out</text>
+  <polyline points="385,215 385,93" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="385.0,93.0 389.0,102.0 381.0,102.0" fill="#ed7d31"/>
+  <polyline points="437,93 437,215" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="437.0,215.0 433.0,206.0 441.0,206.0" fill="#ed7d31"/>
+  <text x="381" y="122" font-size="9" font-weight="bold" text-anchor="end" fill="#ed7d31">addr</text>
+  <text x="441" y="122" font-size="9" font-weight="bold" text-anchor="start" fill="#ed7d31">data</text>
+  <rect x="491" y="205" width="132" height="205" fill="#dde9f6" stroke="#2e75b6" stroke-width="1.8"/>
+  <rect x="499" y="215" width="116" height="40" fill="#fff4ec" stroke="#ed7d31" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text x="557" y="232" font-size="10" font-weight="bold" text-anchor="middle" fill="#ed7d31">MC_DS + PEC_DS</text>
+  <text x="557" y="247" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">moved out to ports</text>
+  <rect x="499" y="268" width="54" height="24" fill="#ffffff" stroke="#00b050" stroke-width="1.4"/>
+  <text x="526" y="284" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">MIC L</text>
+  <rect x="561" y="268" width="54" height="24" fill="#ffffff" stroke="#00b050" stroke-width="1.4"/>
+  <text x="588" y="284" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">MIC H</text>
+  <rect x="499" y="304" width="54" height="24" fill="#ffffff" stroke="#c0006a" stroke-width="1.4"/>
+  <text x="526" y="320" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">PEC L</text>
+  <rect x="561" y="304" width="54" height="24" fill="#ffffff" stroke="#c0006a" stroke-width="1.4"/>
+  <text x="588" y="320" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">PEC H</text>
+  <text x="557" y="358" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">PMM · Layer 1</text>
+  <text x="557" y="374" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">(Layer1.v)</text>
+  <text x="557" y="396" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">stall in · ip_*, Pip1 out</text>
+  <polyline points="531,215 531,93" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="531.0,93.0 535.0,102.0 527.0,102.0" fill="#ed7d31"/>
+  <polyline points="583,93 583,215" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="583.0,215.0 579.0,206.0 587.0,206.0" fill="#ed7d31"/>
+  <text x="527" y="122" font-size="9" font-weight="bold" text-anchor="end" fill="#ed7d31">addr</text>
+  <text x="587" y="122" font-size="9" font-weight="bold" text-anchor="start" fill="#ed7d31">data</text>
+  <rect x="637" y="205" width="132" height="205" fill="#dde9f6" stroke="#2e75b6" stroke-width="1.8"/>
+  <rect x="645" y="215" width="116" height="40" fill="#fff4ec" stroke="#ed7d31" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text x="703" y="232" font-size="10" font-weight="bold" text-anchor="middle" fill="#ed7d31">MC_DS + PEC_DS</text>
+  <text x="703" y="247" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">moved out to ports</text>
+  <rect x="645" y="268" width="54" height="24" fill="#ffffff" stroke="#00b050" stroke-width="1.4"/>
+  <text x="672" y="284" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">MIC L</text>
+  <rect x="707" y="268" width="54" height="24" fill="#ffffff" stroke="#00b050" stroke-width="1.4"/>
+  <text x="734" y="284" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">MIC H</text>
+  <rect x="645" y="304" width="54" height="24" fill="#ffffff" stroke="#c0006a" stroke-width="1.4"/>
+  <text x="672" y="320" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">PEC L</text>
+  <rect x="707" y="304" width="54" height="24" fill="#ffffff" stroke="#c0006a" stroke-width="1.4"/>
+  <text x="734" y="320" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">PEC H</text>
+  <text x="703" y="358" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">PMM · Layer 2</text>
+  <text x="703" y="374" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">(Layer2.v)</text>
+  <text x="703" y="396" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">stall in · ip_start/end out</text>
+  <polyline points="677,215 677,93" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="677.0,93.0 681.0,102.0 673.0,102.0" fill="#ed7d31"/>
+  <polyline points="729,93 729,215" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="729.0,215.0 725.0,206.0 733.0,206.0" fill="#ed7d31"/>
+  <text x="673" y="122" font-size="9" font-weight="bold" text-anchor="end" fill="#ed7d31">addr</text>
+  <text x="733" y="122" font-size="9" font-weight="bold" text-anchor="start" fill="#ed7d31">data</text>
+  <rect x="783" y="205" width="140" height="205" fill="#dde9f6" stroke="#2e75b6" stroke-width="1.8"/>
+  <rect x="791" y="215" width="124" height="40" fill="#fde4ef" stroke="#c0006a" stroke-width="1.6"/>
+  <text x="853" y="232" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">MemoryController</text>
+  <text x="853" y="247" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#404040">PEC data: DRAM bursts</text>
+  <rect x="791" y="268" width="58" height="24" fill="#ffffff" stroke="#00b050" stroke-width="1.4"/>
+  <text x="820" y="284" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">MIC L</text>
+  <rect x="857" y="268" width="58" height="24" fill="#ffffff" stroke="#00b050" stroke-width="1.4"/>
+  <text x="886" y="284" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">MIC H</text>
+  <rect x="791" y="304" width="58" height="24" fill="#ffffff" stroke="#c0006a" stroke-width="1.4"/>
+  <text x="820" y="320" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">PEC L</text>
+  <rect x="857" y="304" width="58" height="24" fill="#ffffff" stroke="#c0006a" stroke-width="1.4"/>
+  <text x="886" y="320" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">PEC H</text>
+  <text x="853" y="358" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">PML · Layer 3</text>
+  <text x="853" y="374" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">(Layer3.v)</text>
+  <text x="853" y="396" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">stall in · ip_*, Pip2 out</text>
+  <polyline points="477,316 491,316" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="491.0,316.0 482.0,320.0 482.0,312.0" fill="#000"/>
+  <polyline points="623,316 637,316" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="637.0,316.0 628.0,320.0 628.0,312.0" fill="#000"/>
+  <polyline points="769,316 783,316" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="783.0,316.0 774.0,320.0 774.0,312.0" fill="#000"/>
+  <rect x="345" y="450" width="112" height="60" fill="#fff9c4" stroke="#c00000" stroke-width="2"/>
+  <text x="401" y="476" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Controller</text>
+  <text x="401" y="492" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">(LISA_Controller)</text>
+  <polyline points="412,422 412,448" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="412.0,448.0 408.0,439.0 416.0,439.0" fill="#000"/>
+  <polygon points="412.0,422.0 416.0,431.0 408.0,431.0" fill="#000"/>
+  <text x="407" y="433" font-size="9" font-weight="bold" text-anchor="end" fill="#000">Start_Lk</text>
+  <text x="407" y="445" font-size="9" font-weight="bold" text-anchor="end" fill="#000">Corrected_Lk</text>
+  <rect x="345" y="560" width="160" height="210" fill="#fff9c4" stroke="#c00000" stroke-width="2"/>
+  <text x="425" y="598" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">ReadChunk</text>
+  <text x="425" y="614" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Handling</text>
+  <text x="425" y="630" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">(ReadChunkHandling.v)</text>
+  <text x="425" y="650" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">+ Interrupt_per in,</text>
+  <text x="425" y="662" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">Switch_start out</text>
+  <rect x="355" y="690" width="140" height="66" fill="#fff4ec" stroke="#ed7d31" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text x="425" y="708" font-size="10" font-weight="bold" text-anchor="middle" fill="#ed7d31">new wait state 4'b1001</text>
+  <text x="425" y="724" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">before prefetching:</text>
+  <text x="425" y="737" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">holds while</text>
+  <text x="425" y="749" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">Interrupt_per = 1</text>
+  <polyline points="395,558 395,512" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="395.0,512.0 399.0,521.0 391.0,521.0" fill="#000"/>
+  <polyline points="430,512 430,558" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="430.0,558.0 426.0,549.0 434.0,549.0" fill="#000"/>
+  <text x="391" y="539" font-size="9" font-weight="bold" text-anchor="end" fill="#000">StartProcess</text>
+  <text x="436" y="539" font-size="9" font-weight="bold" text-anchor="start" fill="#000">Corrected</text>
+  <polyline points="485,558 485,422" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="485.0,422.0 489.0,431.0 481.0,431.0" fill="#000"/>
+  <polyline points="500,422 500,558" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="500.0,558.0 496.0,549.0 504.0,549.0" fill="#000"/>
+  <text x="506" y="445" font-size="9" font-weight="bold" text-anchor="start" fill="#000">InputData_L/H</text>
+  <text x="506" y="458" font-size="9" font-weight="bold" text-anchor="start" fill="#000">Next_Low/High</text>
+  <rect x="590" y="470" width="210" height="290" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <text x="695" y="493" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Prefetching Block</text>
+  <text x="695" y="508" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">(Prediction.v)</text>
+  <rect x="602" y="525" width="90" height="75" fill="#ffffff" stroke="#00b050" stroke-width="1.4"/>
+  <text x="647" y="552" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#000">PredictionBlock</text>
+  <text x="647" y="567" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#000">L lane</text>
+  <text x="647" y="586" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#404040">IC · CM · CC</text>
+  <rect x="700" y="525" width="90" height="75" fill="#ffffff" stroke="#00b050" stroke-width="1.4"/>
+  <text x="745" y="552" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#000">PredictionBlock</text>
+  <text x="745" y="567" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#000">H lane</text>
+  <text x="745" y="586" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#404040">IC · CM · CC</text>
+  <text x="695" y="700" font-size="10" font-weight="bold" text-anchor="middle" fill="#ed7d31">+ Switch_end, Req_p out</text>
+  <text x="695" y="714" font-size="9" font-weight="bold" text-anchor="middle" fill="#ed7d31">(stage-switch handshake)</text>
+  <polyline points="505,610 588,610" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="588.0,610.0 579.0,614.0 579.0,606.0" fill="#000"/>
+  <text x="509" y="604" font-size="8.5" font-weight="bold" text-anchor="start" fill="#000">StartDataFetching</text>
+  <polyline points="590,645 507,645" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="507.0,645.0 516.0,641.0 516.0,649.0" fill="#000"/>
+  <text x="509" y="639" font-size="8.5" font-weight="bold" text-anchor="start" fill="#000">PredictionDone</text>
+  <polygon points="870,470 905,490 905,600 870,620" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+  <text x="891" y="545" font-size="12" font-weight="bold" text-anchor="middle" fill="#000" transform="rotate(-90 891 545)">Mux</text>
+  <polyline points="887,410 887,478" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="887.0,478.0 883.0,469.0 891.0,469.0" fill="#000"/>
+  <text x="892" y="445" font-size="9" font-weight="bold" text-anchor="start" fill="#000">Address_L/H</text>
+  <text x="865" y="461" font-size="9" font-weight="bold" text-anchor="end" fill="#404040">sel: PredictionState</text>
+  <polyline points="800,545 869,545" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="869.0,545.0 860.0,549.0 860.0,541.0" fill="#000"/>
+  <text x="803" y="539" font-size="8.5" font-weight="bold" text-anchor="start" fill="#000">Pred. Addr L/H</text>
+  <rect x="1100" y="480" width="170" height="60" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+  <text x="1185" y="506" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">DRAM Ch. 1</text>
+  <text x="1185" y="523" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">IP-BWT / CPO (L)</text>
+  <polyline points="905,498 1098,498" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="1098.0,498.0 1089.0,502.0 1089.0,494.0" fill="#000"/>
+  <text x="968" y="493" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">Address_L</text>
+  <polyline points="1100,525 962,525" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="962.0,525.0 971.0,521.0 971.0,529.0" fill="#000"/>
+  <text x="968" y="520" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">MemData_L</text>
+  <rect x="1100" y="560" width="170" height="60" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+  <text x="1185" y="586" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">DRAM Ch. 2</text>
+  <text x="1185" y="603" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">IP-BWT / CPO (H)</text>
+  <polyline points="905,578 1098,578" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="1098.0,578.0 1089.0,582.0 1089.0,574.0" fill="#000"/>
+  <text x="968" y="573" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">Address_H</text>
+  <polyline points="1100,605 962,605" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="962.0,605.0 971.0,601.0 971.0,609.0" fill="#000"/>
+  <text x="968" y="600" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">MemData_H</text>
+  <rect x="1100" y="642" width="170" height="60" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+  <text x="1185" y="668" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">DRAM Ch. 3</text>
+  <text x="1185" y="685" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">IIT (L)</text>
+  <polyline points="800,660 1098,660" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="1098.0,660.0 1089.0,664.0 1089.0,656.0" fill="#000"/>
+  <text x="968" y="655" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">TIAddressReg_L</text>
+  <polyline points="1100,687 962,687" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="962.0,687.0 971.0,683.0 971.0,691.0" fill="#000"/>
+  <text x="968" y="682" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">TransformedIndex_L</text>
+  <rect x="1100" y="712" width="170" height="60" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+  <text x="1185" y="738" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">DRAM Ch. 4</text>
+  <text x="1185" y="755" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">IIT (H)</text>
+  <polyline points="800,730 1098,730" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="1098.0,730.0 1089.0,734.0 1089.0,726.0" fill="#000"/>
+  <text x="968" y="725" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">TIAddressReg_H</text>
+  <polyline points="1100,757 962,757" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="962.0,757.0 971.0,753.0 971.0,761.0" fill="#000"/>
+  <text x="968" y="752" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">TransformedIndex_H</text>
+  <text x="1185" y="790" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">GEMA's four channels;</text>
+  <text x="1185" y="803" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">shared by all cores outside</text>
+  <text x="1185" y="816" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">the core (mc_portpool, mc_port)</text>
+  <rect x="20" y="190" width="180" height="140" fill="#ffffff" stroke="#00b0a0" stroke-width="2"/>
+  <text x="110" y="258.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">Layer Arbiters</text>
+  <text x="110" y="274.0" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(mc_layer_arb, one per layer)</text>
+  <polyline points="200,212 318,212" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="318.0,212.0 309.0,216.0 309.0,208.0" fill="#ed7d31"/>
+  <text x="206" y="207" font-size="10" font-weight="bold" text-anchor="start" fill="#ed7d31">Interrupt_L0..L3</text>
+  <polyline points="320,248 202,248" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="202.0,248.0 211.0,244.0 211.0,252.0" fill="#ed7d31"/>
+  <text x="206" y="243" font-size="10" font-weight="bold" text-anchor="start" fill="#ed7d31">ip_start / ip_end</text>
+  <text x="206" y="260" font-size="8.5" font-weight="bold" text-anchor="start" fill="#ed7d31">per layer, L and H lane</text>
+  <polyline points="200,285 318,285" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="318.0,285.0 309.0,289.0 309.0,281.0" fill="#ed7d31"/>
+  <text x="206" y="280" font-size="10" font-weight="bold" text-anchor="start" fill="#ed7d31">Interrupt_per</text>
+  <text x="206" y="297" font-size="8.5" font-weight="bold" text-anchor="start" fill="#ed7d31">= layer-3 token</text>
+  <polyline points="320,318 202,318" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="202.0,318.0 211.0,314.0 211.0,322.0" fill="#ed7d31"/>
+  <text x="206" y="313" font-size="10" font-weight="bold" text-anchor="start" fill="#ed7d31">Switch_start / _end</text>
+  <rect x="20" y="380" width="180" height="50" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="110" y="401" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">mc_top outputs</text>
+  <text x="110" y="416" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">(not used inside mc_top)</text>
+  <polyline points="320,405 202,405" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="202.0,405.0 211.0,401.0 211.0,409.0" fill="#ed7d31"/>
+  <text x="206" y="400" font-size="10" font-weight="bold" text-anchor="start" fill="#ed7d31">Pip2, Req, Req_p</text>
+  <rect x="20" y="560" width="180" height="70" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
+  <text x="110" y="593.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">Staggered Start</text>
+  <text x="110" y="609.0" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(mc_start)</text>
+  <polyline points="200,580 318,580" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="318.0,580.0 309.0,584.0 309.0,576.0" fill="#000"/>
+  <text x="206" y="575" font-size="10" font-weight="bold" text-anchor="start" fill="#000">Start</text>
+  <polyline points="320,614 202,614" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="202.0,614.0 211.0,610.0 211.0,618.0" fill="#ed7d31"/>
+  <text x="206" y="609" font-size="10" font-weight="bold" text-anchor="start" fill="#ed7d31">Pip1</text>
+  <rect x="20" y="645" width="180" height="65" fill="#e9fbf7" stroke="#00b0a0" stroke-width="2"/>
+  <text x="110" y="675.5" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">Read Buffer</text>
+  <text x="110" y="691.5" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(mc_buffer)</text>
+  <polyline points="200,663 318,663" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="318.0,663.0 309.0,667.0 309.0,659.0" fill="#ed7d31"/>
+  <text x="206" y="658" font-size="10" font-weight="bold" text-anchor="start" fill="#ed7d31">InputData, ..Ready</text>
+  <polyline points="320,695 202,695" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="202.0,695.0 211.0,691.0 211.0,699.0" fill="#ed7d31"/>
+  <text x="206" y="690" font-size="10" font-weight="bold" text-anchor="start" fill="#ed7d31">InputDataReceived</text>
+  <rect x="20" y="722" width="180" height="70" fill="#ddebf7" stroke="#2e75b6" stroke-width="2"/>
+  <text x="110" y="755.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">Result Collector</text>
+  <text x="110" y="771.0" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(mc_result)</text>
+  <polyline points="320,742 202,742" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="202.0,742.0 211.0,738.0 211.0,746.0" fill="#ed7d31"/>
+  <text x="206" y="737" font-size="10" font-weight="bold" text-anchor="start" fill="#ed7d31">Finish, True, False</text>
+  <polyline points="320,778 202,778" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="202.0,778.0 211.0,774.0 211.0,782.0" fill="#ed7d31"/>
+  <text x="206" y="773" font-size="10" font-weight="bold" text-anchor="start" fill="#ed7d31">OutLow, OutHigh</text>
+  <polyline points="330,838 370,838" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="370.0,838.0 361.0,842.0 361.0,834.0" fill="#000"/>
+  <text x="376" y="842" font-size="11" font-weight="bold" text-anchor="start" fill="#000">GEMA as published</text>
+  <polyline points="510,838 550,838" fill="none" stroke="#ed7d31" stroke-width="1.6"/>
+  <polygon points="550.0,838.0 541.0,842.0 541.0,834.0" fill="#ed7d31"/>
+  <text x="556" y="842" font-size="11" font-weight="bold" text-anchor="start" fill="#ed7d31">changed vs GEMA (marked as CHANGE blocks in the RTL)</text>
+  <rect x="905" y="830" width="22" height="14" fill="#fff4ec" stroke="#ed7d31" stroke-width="1.4" stroke-dasharray="4,2"/>
+  <text x="933" y="842" font-size="11" font-weight="bold" text-anchor="start" fill="#ed7d31">removed from the core</text>
+  <text x="645" y="875" font-size="14" font-style="italic" text-anchor="middle" fill="#000">Fig. 12.  The GEMA core as used in FGEMA (one of NC).</text>
+  <text x="645" y="895" font-size="10.5" font-style="italic" text-anchor="middle" fill="#404040">Datapath, controller, prefetching and the DRAM/IIT interface are GEMA's; the layer memories of layers 0–2 now sit outside the core as one shared copy,</text>
+  <text x="645" y="909" font-size="10.5" font-style="italic" text-anchor="middle" fill="#404040">reached through new ports; the arrows to the management layer carry GEMA's port names except where drawn orange.</text>
+</svg>

@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="700" viewBox="0 0 1260 700" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+  <rect width="1260" height="700" fill="#ffffff"/>
+  <rect x="720" y="30" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="798.0" y="49" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">LISA</text>
+  <text x="798.0" y="64" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">12 changes · 4 whitespace</text>
+  <rect x="764.0" y="71" width="14" height="14" fill="#00b0a0" stroke="#00b0a0" stroke-width="1"/>
+  <text x="771.0" y="82" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+  <rect x="782.0" y="71" width="14" height="14" fill="#c00000" stroke="#c00000" stroke-width="1"/>
+  <text x="789.0" y="82" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text>
+  <rect x="800.0" y="71" width="14" height="14" fill="#ed7d31" stroke="#ed7d31" stroke-width="1"/>
+  <text x="807.0" y="82" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+  <rect x="818.0" y="71" width="14" height="14" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="825.0" y="82" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <rect x="380" y="150" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="458.0" y="169" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">LISA_Datapath</text>
+  <text x="458.0" y="184" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">10 changes · 4 whitespace</text>
+  <rect x="424.0" y="191" width="14" height="14" fill="#00b0a0" stroke="#00b0a0" stroke-width="1"/>
+  <text x="431.0" y="202" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+  <rect x="442.0" y="191" width="14" height="14" fill="#c00000" stroke="#c00000" stroke-width="1"/>
+  <text x="449.0" y="202" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text>
+  <rect x="460.0" y="191" width="14" height="14" fill="#ed7d31" stroke="#ed7d31" stroke-width="1"/>
+  <text x="467.0" y="202" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+  <rect x="478.0" y="191" width="14" height="14" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="485.0" y="202" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <rect x="720" y="150" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="798.0" y="169" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">ReadChunkHandling</text>
+  <text x="798.0" y="184" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">8 changes · 1 whitespace</text>
+  <rect x="764.0" y="191" width="14" height="14" fill="#c00000" stroke="#c00000" stroke-width="1"/>
+  <text x="771.0" y="202" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text>
+  <rect x="782.0" y="191" width="14" height="14" fill="#ed7d31" stroke="#ed7d31" stroke-width="1"/>
+  <text x="789.0" y="202" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+  <rect x="800.0" y="191" width="14" height="14" fill="#00b050" stroke="#00b050" stroke-width="1"/>
+  <text x="807.0" y="202" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">4</text>
+  <rect x="818.0" y="191" width="14" height="14" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="825.0" y="202" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <rect x="890" y="150" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="968.0" y="169" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">Prediction</text>
+  <text x="968.0" y="184" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">21 changes</text>
+  <rect x="952.0" y="191" width="14" height="14" fill="#ed7d31" stroke="#ed7d31" stroke-width="1"/>
+  <text x="959.0" y="202" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+  <rect x="970.0" y="191" width="14" height="14" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="977.0" y="202" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <rect x="1060" y="150" width="156" height="64" fill="#f2f2f2" stroke="#a6a6a6" stroke-width="1.6"/>
+  <text x="1138.0" y="176" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#7f7f7f">LISA_Controller</text>
+  <text x="1138.0" y="194" font-size="10" font-weight="bold" text-anchor="middle" fill="#7f7f7f">unchanged</text>
+  <polyline points="798.0,94 798.0,120" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="458.0,120 1138.0,120" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="458.0,120 458.0,149" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="458.0,149.0 454.0,140.0 462.0,140.0" fill="#000"/>
+  <polyline points="798.0,120 798.0,149" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="798.0,149.0 794.0,140.0 802.0,140.0" fill="#000"/>
+  <polyline points="968.0,120 968.0,149" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="968.0,149.0 964.0,140.0 972.0,140.0" fill="#000"/>
+  <polyline points="1138.0,120 1138.0,149" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="1138.0,149.0 1134.0,140.0 1142.0,140.0" fill="#000"/>
+  <rect x="40" y="275" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="118.0" y="294" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">Layer0</text>
+  <text x="118.0" y="309" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">13 changes · 2 whitespace</text>
+  <rect x="84.0" y="316" width="14" height="14" fill="#00b0a0" stroke="#00b0a0" stroke-width="1"/>
+  <text x="91.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+  <rect x="102.0" y="316" width="14" height="14" fill="#c00000" stroke="#c00000" stroke-width="1"/>
+  <text x="109.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text>
+  <rect x="120.0" y="316" width="14" height="14" fill="#ed7d31" stroke="#ed7d31" stroke-width="1"/>
+  <text x="127.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+  <rect x="138.0" y="316" width="14" height="14" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="145.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <rect x="210" y="275" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="288.0" y="294" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">Layer1</text>
+  <text x="288.0" y="309" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">16 changes · 1 whitespace</text>
+  <rect x="254.0" y="316" width="14" height="14" fill="#00b0a0" stroke="#00b0a0" stroke-width="1"/>
+  <text x="261.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+  <rect x="272.0" y="316" width="14" height="14" fill="#c00000" stroke="#c00000" stroke-width="1"/>
+  <text x="279.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text>
+  <rect x="290.0" y="316" width="14" height="14" fill="#ed7d31" stroke="#ed7d31" stroke-width="1"/>
+  <text x="297.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+  <rect x="308.0" y="316" width="14" height="14" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="315.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <rect x="380" y="275" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="458.0" y="294" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">Layer2</text>
+  <text x="458.0" y="309" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">12 changes · 1 whitespace</text>
+  <rect x="424.0" y="316" width="14" height="14" fill="#00b0a0" stroke="#00b0a0" stroke-width="1"/>
+  <text x="431.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+  <rect x="442.0" y="316" width="14" height="14" fill="#c00000" stroke="#c00000" stroke-width="1"/>
+  <text x="449.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text>
+  <rect x="460.0" y="316" width="14" height="14" fill="#ed7d31" stroke="#ed7d31" stroke-width="1"/>
+  <text x="467.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+  <rect x="478.0" y="316" width="14" height="14" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="485.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <rect x="550" y="275" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="628.0" y="294" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">Layer3</text>
+  <text x="628.0" y="309" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">9 changes</text>
+  <rect x="603.0" y="316" width="14" height="14" fill="#c00000" stroke="#c00000" stroke-width="1"/>
+  <text x="610.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text>
+  <rect x="621.0" y="316" width="14" height="14" fill="#ed7d31" stroke="#ed7d31" stroke-width="1"/>
+  <text x="628.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+  <rect x="639.0" y="316" width="14" height="14" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="646.0" y="327" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <rect x="720" y="275" width="156" height="64" fill="#f2f2f2" stroke="#a6a6a6" stroke-width="1.6"/>
+  <text x="798.0" y="301" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#7f7f7f">MemoryController</text>
+  <text x="798.0" y="319" font-size="10" font-weight="bold" text-anchor="middle" fill="#7f7f7f">unchanged</text>
+  <rect x="890" y="275" width="156" height="64" fill="#f2f2f2" stroke="#a6a6a6" stroke-width="1.6"/>
+  <text x="968.0" y="301" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#7f7f7f">PredictionBlock</text>
+  <text x="968.0" y="319" font-size="10" font-weight="bold" text-anchor="middle" fill="#7f7f7f">unchanged · ×2 (L, H)</text>
+  <polyline points="458.0,214 458.0,245" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="118.0,245 798.0,245" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="118.0,245 118.0,274" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="118.0,274.0 114.0,265.0 122.0,265.0" fill="#000"/>
+  <polyline points="288.0,245 288.0,274" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="288.0,274.0 284.0,265.0 292.0,265.0" fill="#000"/>
+  <polyline points="458.0,245 458.0,274" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="458.0,274.0 454.0,265.0 462.0,265.0" fill="#000"/>
+  <polyline points="628.0,245 628.0,274" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="628.0,274.0 624.0,265.0 632.0,265.0" fill="#000"/>
+  <polyline points="798.0,245 798.0,274" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="798.0,274.0 794.0,265.0 802.0,265.0" fill="#000"/>
+  <polyline points="968.0,214 968.0,274" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="968.0,274.0 964.0,265.0 972.0,265.0" fill="#000"/>
+  <rect x="210" y="400" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="288.0" y="419" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">PredictionCorrection</text>
+  <text x="288.0" y="434" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">6 changes · 1 whitespace</text>
+  <rect x="272.0" y="441" width="14" height="14" fill="#ed7d31" stroke="#ed7d31" stroke-width="1"/>
+  <text x="279.0" y="452" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+  <rect x="290.0" y="441" width="14" height="14" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="297.0" y="452" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <rect x="550" y="400" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="628.0" y="419" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">PredictionCorrection_L3</text>
+  <text x="628.0" y="434" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">3 changes</text>
+  <rect x="621.0" y="441" width="14" height="14" fill="#ed7d31" stroke="#ed7d31" stroke-width="1"/>
+  <text x="628.0" y="452" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+  <polyline points="118.0,339 118.0,372" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="288.0,339 288.0,372" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="458.0,339 458.0,372" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="118.0,372 458.0,372" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="288.0,372 288.0,399" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="288.0,399.0 284.0,390.0 292.0,390.0" fill="#000"/>
+  <text x="294.0" y="388" font-size="9.5" font-weight="bold" text-anchor="start" fill="#404040">×2 in each of Layer0–2 (L, H)</text>
+  <polyline points="628.0,339 628.0,399" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="628.0,399.0 624.0,390.0 632.0,390.0" fill="#000"/>
+  <text x="634.0" y="388" font-size="9.5" font-weight="bold" text-anchor="start" fill="#404040">×2 (L, H)</text>
+  <rect x="40" y="520" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="118.0" y="539" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">MemRangeDetrmination</text>
+  <text x="118.0" y="554" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">1 change</text>
+  <rect x="111.0" y="561" width="14" height="14" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="118.0" y="572" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <rect x="295" y="520" width="156" height="64" fill="#f2f2f2" stroke="#a6a6a6" stroke-width="1.6"/>
+  <text x="373.0" y="546" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#7f7f7f">RightMost</text>
+  <text x="373.0" y="564" font-size="10" font-weight="bold" text-anchor="middle" fill="#7f7f7f">unchanged</text>
+  <rect x="550" y="520" width="156" height="64" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="628.0" y="539" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">MemRangeDetermination_L3</text>
+  <text x="628.0" y="554" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">2 changes · 1 whitespace</text>
+  <rect x="621.0" y="561" width="14" height="14" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="628.0" y="572" font-size="10" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <polyline points="288.0,464 288.0,495" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="118.0,495 355,495" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="118.0,495 118.0,519" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="118.0,519.0 114.0,510.0 122.0,510.0" fill="#000"/>
+  <polyline points="355,495 355,519" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="355.0,519.0 351.0,510.0 359.0,510.0" fill="#000"/>
+  <polyline points="628.0,464 628.0,500" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="415,500 628.0,500" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polyline points="415,500 415,519" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="415.0,519.0 411.0,510.0 419.0,510.0" fill="#000"/>
+  <polyline points="628.0,500 628.0,519" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="628.0,519.0 624.0,510.0 632.0,510.0" fill="#000"/>
+  <rect x="790" y="355" width="440" height="255" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="804" y="377" font-size="12" font-weight="bold" text-anchor="start" fill="#000">Kinds of change (a file shows each kind it contains)</text>
+  <rect x="806" y="395" width="16" height="16" fill="#00b0a0" stroke="#00b0a0" stroke-width="1"/>
+  <text x="814" y="407.5" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+  <text x="832" y="407" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000">Layer memories moved out to ports</text>
+  <text x="832" y="421" font-size="9.5" font-weight="bold" text-anchor="start" fill="#404040">(one shared copy of MC_DS / PEC_DS in mc_top)</text>
+  <rect x="806" y="433" width="16" height="16" fill="#c00000" stroke="#c00000" stroke-width="1"/>
+  <text x="814" y="445.5" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text>
+  <text x="832" y="445" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000">Stall inputs</text>
+  <text x="832" y="459" font-size="9.5" font-weight="bold" text-anchor="start" fill="#404040">(Interrupt_L0..L3, Interrupt_per)</text>
+  <rect x="806" y="471" width="16" height="16" fill="#ed7d31" stroke="#ed7d31" stroke-width="1"/>
+  <text x="814" y="483.5" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+  <text x="832" y="483" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000">Handshakes to the management layer</text>
+  <text x="832" y="497" font-size="9.5" font-weight="bold" text-anchor="start" fill="#404040">(ip_start/ip_end, Switch_start/_end, Req, Req_p, Pip1, Pip2)</text>
+  <rect x="806" y="509" width="16" height="16" fill="#00b050" stroke="#00b050" stroke-width="1"/>
+  <text x="814" y="521.5" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">4</text>
+  <text x="832" y="521" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000">One extra wait state 4'b1001</text>
+  <text x="832" y="535" font-size="9.5" font-weight="bold" text-anchor="start" fill="#404040">(ReadChunkHandling, before prefetching)</text>
+  <rect x="806" y="547" width="16" height="16" fill="#a6a6a6" stroke="#a6a6a6" stroke-width="1"/>
+  <text x="814" y="559.5" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">5</text>
+  <text x="832" y="559" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000">Declarations / begin-end / whitespace</text>
+  <text x="832" y="573" font-size="9.5" font-weight="bold" text-anchor="start" fill="#404040">(no effect on the netlist)</text>
+  <text x="804" y="599" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Total: 113 marked changes in 12 files (15 whitespace-only).</text>
+  <rect x="40" y="612" width="22" height="14" fill="#f2f2f2" stroke="#a6a6a6" stroke-width="1.4"/>
+  <text x="68" y="624" font-size="11" font-weight="bold" text-anchor="start" fill="#7f7f7f">grey = file identical to GEMA (only the header comment added)</text>
+  <text x="630" y="660" font-size="14" font-style="italic" text-anchor="middle" fill="#000">Fig. 13.  Where the GEMA core was changed for FGEMA.</text>
+  <text x="630" y="680" font-size="10.5" font-style="italic" text-anchor="middle" fill="#404040">Counts are the '//===== MCGEMA CHANGE #n' blocks per file, without the file-header block; every change keeps GEMA's lines as '- GEMA had:' comments.</text>
+</svg>

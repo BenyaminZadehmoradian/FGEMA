@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+  <rect width="1180" height="640" fill="#ffffff"/>
+  <rect x="230" y="45" width="710" height="470" fill="none" stroke="#2e75b6" stroke-width="2.5"/>
+  <text x="240" y="65" font-size="15" font-weight="bold">mc_result (Result Collector)</text>
+  <text x="930" y="65" font-size="11" font-weight="bold" text-anchor="end" fill="#2e75b6">N = 4, RW = 74, IDW = 3</text>
+  <rect x="340" y="92" width="160" height="154" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <text x="420.0" y="109" font-size="13" font-weight="bold" text-anchor="middle">Payload Hold</text>
+  <rect x="352" y="118" width="136" height="22" fill="#ffffff" stroke="#00b050" stroke-width="1.2"/>
+  <text x="360" y="133" font-size="11" font-weight="bold">hold[0]</text>
+  <text x="480" y="133" font-size="10" font-weight="bold" text-anchor="end" fill="#404040">74 b</text>
+  <rect x="352" y="146" width="136" height="22" fill="#ffffff" stroke="#00b050" stroke-width="1.2"/>
+  <text x="360" y="161" font-size="11" font-weight="bold">hold[1]</text>
+  <text x="480" y="161" font-size="10" font-weight="bold" text-anchor="end" fill="#404040">74 b</text>
+  <rect x="352" y="174" width="136" height="22" fill="#ffffff" stroke="#00b050" stroke-width="1.2"/>
+  <text x="360" y="189" font-size="11" font-weight="bold">hold[2]</text>
+  <text x="480" y="189" font-size="10" font-weight="bold" text-anchor="end" fill="#404040">74 b</text>
+  <rect x="352" y="202" width="136" height="22" fill="#ffffff" stroke="#00b050" stroke-width="1.2"/>
+  <text x="360" y="217" font-size="11" font-weight="bold">hold[3]</text>
+  <text x="480" y="217" font-size="10" font-weight="bold" text-anchor="end" fill="#404040">74 b</text>
+  <rect x="340" y="266" width="160" height="110" fill="#e9fbf7" stroke="#00b0a0" stroke-width="2"/>
+  <text x="420.0" y="306" font-size="14" font-weight="bold" text-anchor="middle">Order Queue</text>
+  <text x="420.0" y="323" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">(mc_queue, N = 4)</text>
+  <text x="420.0" y="339" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">one place per core,</text>
+  <text x="420.0" y="352" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">finish order (Fig. 7)</text>
+  <rect x="330" y="412" width="130" height="46" fill="#ddebf7" stroke="#2e75b6" stroke-width="2"/>
+  <text x="395" y="431" font-size="12" font-weight="bold" text-anchor="middle">pos[i] ≠ 0</text>
+  <text x="395" y="447" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">4 × 3-bit compare</text>
+  <polyline points="420,376 420,412" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="420.0,412.0 416.0,403.0 424.0,403.0" fill="#000"/>
+  <text x="426" y="398" font-size="10" font-weight="bold">pos[4×3]</text>
+  <polyline points="395,458 395,518" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="395.0,518.0 391.0,509.0 399.0,509.0" fill="#000"/>
+  <text x="401" y="492" font-size="10" font-weight="bold">queued[4]</text>
+  <polyline points="20,140 340,140" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="340.0,140.0 331.0,144.0 331.0,136.0" fill="#000"/>
+  <text x="238" y="135" font-size="10" font-weight="bold">payload[4×74]</text>
+  <text x="20" y="101" font-size="10" font-weight="bold" fill="#404040">from the 4 GEMA cores, packed</text>
+  <text x="20" y="113" font-size="10" font-weight="bold" fill="#404040">per core in mc_top:</text>
+  <text x="20" y="125" font-size="10" font-weight="bold" fill="#404040">{read ID[16], ChunkCounter[8],</text>
+  <text x="20" y="158" font-size="9" font-weight="bold" fill="#404040">OutLow[24], OutHigh[24], True, False}</text>
+  <text x="20" y="170" font-size="9" font-weight="bold" fill="#404040">read ID from that core's mc_buffer</text>
+  <polyline points="20,282 340,282" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="340.0,282.0 331.0,286.0 331.0,278.0" fill="#000"/>
+  <text x="278" y="277" font-size="10" font-weight="bold">finish[4]</text>
+  <text x="20" y="300" font-size="10" font-weight="bold" fill="#404040">Finish_v of the 4 GEMA cores</text>
+  <text x="20" y="312" font-size="10" font-weight="bold" fill="#404040">(PIPEFIN = 0: no register)</text>
+  <circle cx="272" cy="282" r="2.8" fill="#000"/>
+  <polyline points="272,282 272,236 340,236" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="340.0,236.0 331.0,240.0 331.0,232.0" fill="#000"/>
+  <text x="278" y="231" font-size="9" font-weight="bold">we = finish[i]</text>
+  <text x="344" y="286" font-size="9" font-weight="bold" fill="#404040">enq</text>
+  <polygon points="610,96 650,116 650,214 610,234" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+  <text x="630" y="86" font-size="11" font-weight="bold" text-anchor="middle">head-select mux</text>
+  <polyline points="500,129 610,129" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="610.0,129.0 601.0,133.0 601.0,125.0" fill="#000"/>
+  <text x="614" y="133" font-size="9" font-weight="bold" fill="#404040">0</text>
+  <polyline points="500,157 610,157" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="610.0,157.0 601.0,161.0 601.0,153.0" fill="#000"/>
+  <text x="614" y="161" font-size="9" font-weight="bold" fill="#404040">1</text>
+  <polyline points="500,185 610,185" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="610.0,185.0 601.0,189.0 601.0,181.0" fill="#000"/>
+  <text x="614" y="189" font-size="9" font-weight="bold" fill="#404040">2</text>
+  <polyline points="500,213 610,213" fill="none" stroke="#000" stroke-width="1.4"/>
+  <polygon points="610.0,213.0 601.0,217.0 601.0,209.0" fill="#000"/>
+  <text x="614" y="217" font-size="9" font-weight="bold" fill="#404040">3</text>
+  <polyline points="650,165 940,165" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="940.0,165.0 931.0,169.0 931.0,161.0" fill="#c00000"/>
+  <text x="660" y="160" font-size="10" font-weight="bold">result[74]</text>
+  <polyline points="500,285 720,285" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="720.0,285.0 711.0,289.0 711.0,281.0" fill="#000"/>
+  <text x="508" y="280" font-size="10" font-weight="bold">head (one-hot)</text>
+  <circle cx="630" cy="285" r="2.8" fill="#000"/>
+  <polyline points="630,285 630,225" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="630.0,225.0 634.0,234.0 626.0,234.0" fill="#000"/>
+  <text x="636" y="252" font-size="9" font-weight="bold" fill="#404040">sel</text>
+  <rect x="720" y="262" width="130" height="48" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
+  <text x="785" y="281" font-size="12" font-weight="bold" text-anchor="middle">Priority Encoder</text>
+  <text x="785" y="298" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">id = i + 1 (0 = none)</text>
+  <polyline points="850,285 940,285" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="940.0,285.0 931.0,289.0 931.0,281.0" fill="#c00000"/>
+  <text x="856" y="280" font-size="10" font-weight="bold">core_id[3]</text>
+  <polyline points="500,345 540,345" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="540.0,345.0 531.0,349.0 531.0,341.0" fill="#000"/>
+  <text x="508" y="340" font-size="10" font-weight="bold">empty</text>
+  <rect x="540" y="333" width="44" height="24" fill="#ffffff" stroke="#000" stroke-width="1.5"/>
+  <text x="562" y="349" font-size="10" font-weight="bold" text-anchor="middle">NOT</text>
+  <path d="M584,345 L654,345 A6,6 0 0 1 666,345 L936,345" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="940.0,345.0 931.0,349.0 931.0,341.0" fill="#c00000"/>
+  <text x="870" y="340" font-size="10" font-weight="bold">valid</text>
+  <rect x="640" y="385" width="70" height="50" fill="#fff9c4" stroke="#c00000" stroke-width="2"/>
+  <text x="675.0" y="415" font-size="13" font-weight="bold" text-anchor="middle">AND</text>
+  <circle cx="660" cy="285" r="2.8" fill="#000"/>
+  <polyline points="660,285 660,385" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="660.0,385.0 656.0,376.0 664.0,376.0" fill="#000"/>
+  <circle cx="690" cy="345" r="2.8" fill="#000"/>
+  <polyline points="690,345 690,385" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="690.0,385.0 686.0,376.0 694.0,376.0" fill="#000"/>
+  <text x="664" y="376" font-size="9" font-weight="bold">head</text>
+  <text x="694" y="376" font-size="9" font-weight="bold">valid</text>
+  <polyline points="940,410 710,410" fill="none" stroke="#c00000" stroke-width="1.6"/>
+  <polygon points="710.0,410.0 719.0,406.0 719.0,414.0" fill="#c00000"/>
+  <text x="870" y="405" font-size="10" font-weight="bold">ready</text>
+  <polyline points="640,410 480,410 480,376" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="480.0,376.0 484.0,385.0 476.0,385.0" fill="#000"/>
+  <text x="488" y="404" font-size="9" font-weight="bold">deq[4]: one clock per transfer</text>
+  <text x="675.0" y="450" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">head &amp; valid &amp; ready</text>
+  <rect x="735" y="455" width="195" height="48" fill="#ffffff" stroke="#a6a6a6" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="832" y="472" font-size="10" font-weight="bold" text-anchor="middle" fill="#7f7f7f">simulation-only tripwire:</text>
+  <text x="832" y="486" font-size="10" font-weight="bold" text-anchor="middle" fill="#7f7f7f">finish[i] while still queued</text>
+  <text x="832" y="498" font-size="10" font-weight="bold" text-anchor="middle" fill="#7f7f7f">→ FATAL (translate_off)</text>
+  <text x="952" y="146" font-size="10" font-weight="bold">result_id, result_chunks,</text>
+  <text x="952" y="158" font-size="10" font-weight="bold" fill="#404040">result_low, result_high,</text>
+  <text x="952" y="170" font-size="10" font-weight="bold" fill="#404040">result_true, result_false</text>
+  <text x="952" y="182" font-size="10" font-weight="bold" fill="#404040">→ package pins / testbench</text>
+  <text x="952" y="278" font-size="10" font-weight="bold">result_core[3]</text>
+  <text x="952" y="290" font-size="10" font-weight="bold" fill="#404040">→ pins / testbench</text>
+  <text x="952" y="338" font-size="10" font-weight="bold">result_valid</text>
+  <text x="952" y="350" font-size="10" font-weight="bold" fill="#404040">→ pins; also holds cfg_ready</text>
+  <text x="952" y="362" font-size="10" font-weight="bold" fill="#404040">low (no reconfig in flight)</text>
+  <text x="952" y="404" font-size="10" font-weight="bold">result_ready</text>
+  <text x="952" y="416" font-size="10" font-weight="bold" fill="#404040">← pins / testbench</text>
+  <text x="401" y="533" font-size="10" font-weight="bold" fill="#404040">→ mc_top feed: core i gets no new read while queued[i] (IMP-OUT-01)</text>
+  <text x="590" y="578" font-size="14" text-anchor="middle">Fig. 6.  Internal structure of the result collector (mc_result).</text>
+  <text x="590" y="598" font-size="11" text-anchor="middle" fill="#404040">A core's 74-bit result is latched when it finishes; the order queue remembers finish order and the head is held on the output until it is taken (valid &amp; ready).</text>
+  <text x="590" y="613" font-size="11" text-anchor="middle" fill="#404040">Red: to/from package pins (testbench). Black: other FGEMA modules / GEMA cores.</text>
+</svg>

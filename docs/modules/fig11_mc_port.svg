@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="750" viewBox="0 0 1260 750" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+  <rect width="1260" height="750" fill="#ffffff"/>
+  <rect x="32" y="98" width="90" height="530" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <rect x="26" y="104" width="90" height="530" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <rect x="20" y="110" width="90" height="530" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+  <text x="65" y="290" font-size="12" font-weight="bold" text-anchor="middle">Requester r</text>
+  <text x="65" y="306" font-size="11" font-weight="bold" text-anchor="middle" fill="#2e75b6">×N</text>
+  <text x="65" y="330" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">IIT: core r</text>
+  <text x="65" y="343" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(N = NC = 4)</text>
+  <text x="65" y="369" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">pool: lane r</text>
+  <text x="65" y="382" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(N = 2·NC = 8)</text>
+  <rect x="135" y="40" width="865" height="625" fill="none" stroke="#2e75b6" stroke-width="2.5"/>
+  <text x="145" y="60" font-size="15" font-weight="bold" text-anchor="start">mc_port  (tagged memory port, g_tagged)</text>
+  <text x="990" y="60" font-size="10" font-weight="bold" text-anchor="end" fill="#2e75b6">IIT: N = 4, AW = DW = 24, HAS_BURST = 0   |   pool: N = 8, AW = 25, DW = 66</text>
+  <text x="145" y="136" font-size="10" font-weight="bold" text-anchor="start">requests ×N</text>
+  <text x="145" y="148" font-size="9" font-weight="bold" text-anchor="start" fill="#404040">c_addr, c_read,</text>
+  <text x="145" y="160" font-size="9" font-weight="bold" text-anchor="start" fill="#404040">c_burst, c_bend, c_first</text>
+  <line x1="110" y1="165" x2="328" y2="165" stroke="#000" stroke-width="1.6"/>
+  <polygon points="328.0,165.0 319.0,169.0 319.0,161.0" fill="#000"/>
+  <circle cx="300" cy="165" r="2.8" fill="#000"/>
+  <polyline points="300,165 300,70 850,70 850,88" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="850.0,88.0 846.0,79.0 854.0,79.0" fill="#000"/>
+  <text x="420" y="64" font-size="9.5" font-weight="bold" text-anchor="start">live request c_* (sent on its own edge when granted)</text>
+  <polyline points="300,165 300,355 328,355" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="328.0,355.0 319.0,359.0 319.0,351.0" fill="#000"/>
+  <text x="296" y="275" font-size="9.5" font-weight="bold" text-anchor="end">c_read</text>
+  <rect x="330" y="90" width="180" height="150" fill="#e9fbf7" stroke="#00b0a0" stroke-width="2"/>
+  <text x="420" y="112" font-size="13" font-weight="bold" text-anchor="middle">Replay Latches ×N</text>
+  <text x="420" y="130" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">pending[r], issued[r]</text>
+  <text x="420" y="144" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">p_addr, p_burst,</text>
+  <text x="420" y="158" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">p_bend, p_first</text>
+  <text x="420" y="184" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">a strobe not granted</text>
+  <text x="420" y="197" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">on its edge is latched</text>
+  <text x="420" y="210" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">and replayed later</text>
+  <text x="420" y="228" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(PREEMPT = 1)</text>
+  <line x1="510" y1="130" x2="788" y2="130" stroke="#000" stroke-width="1.6"/>
+  <polygon points="788.0,130.0 779.0,134.0 779.0,126.0" fill="#000"/>
+  <text x="520" y="124" font-size="9.5" font-weight="bold" text-anchor="start">p_* (replay of a latched strobe)</text>
+  <rect x="600" y="165" width="140" height="70" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="670" y="184" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">Burst Lock</text>
+  <text x="670" y="199" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">disabled: LOCK = 0</text>
+  <text x="670" y="212" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(PORT_LOCK default)</text>
+  <text x="670" y="225" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">mask = all ones</text>
+  <rect x="330" y="290" width="180" height="130" fill="#fff9c4" stroke="#c00000" stroke-width="2"/>
+  <text x="420" y="310" font-size="13" font-weight="bold" text-anchor="middle">Eligibility</text>
+  <text x="420" y="330" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">busy = pending &amp; ~freeing</text>
+  <text x="420" y="344" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">want = (c_read &amp; ~busy)</text>
+  <text x="420" y="358" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">| (pending &amp; ~issued</text>
+  <text x="420" y="372" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">&amp; ~freeing)</text>
+  <text x="420" y="392" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">room = nout &lt; MAXOUT (= 1)</text>
+  <text x="420" y="406" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">elig = want &amp; room</text>
+  <line x1="420" y1="240" x2="420" y2="288" stroke="#000" stroke-width="1.6"/>
+  <polygon points="420.0,288.0 416.0,279.0 424.0,279.0" fill="#000"/>
+  <text x="426" y="268" font-size="9.5" font-weight="bold" text-anchor="start">pending, issued</text>
+  <rect x="560" y="290" width="180" height="130" fill="#fff9c4" stroke="#c00000" stroke-width="2"/>
+  <text x="650" y="310" font-size="13" font-weight="bold" text-anchor="middle">Round-Robin Grant</text>
+  <text x="650" y="330" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">rotate elig by pointer cur</text>
+  <text x="650" y="344" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">priority encode → choice</text>
+  <text x="650" y="358" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">grant = one-hot(choice)</text>
+  <text x="650" y="372" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">fire = |grant</text>
+  <text x="650" y="386" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">cur ← choice + 1 on fire</text>
+  <text x="650" y="408" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">(no RANDFIRST / BANKAWARE)</text>
+  <line x1="510" y1="355" x2="558" y2="355" stroke="#000" stroke-width="1.6"/>
+  <polygon points="558.0,355.0 549.0,359.0 549.0,351.0" fill="#000"/>
+  <text x="534" y="349" font-size="9.5" font-weight="bold" text-anchor="middle">elig</text>
+  <polyline points="575,290 575,215 512,215" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="512.0,215.0 521.0,211.0 521.0,219.0" fill="#000"/>
+  <text x="543" y="209" font-size="9.5" font-weight="bold" text-anchor="middle">grant</text>
+  <polyline points="650,290 650,262 820,262 820,242" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="820.0,242.0 824.0,251.0 816.0,251.0" fill="#000"/>
+  <text x="660" y="256" font-size="9.5" font-weight="bold" text-anchor="start">grant (one-hot), fire</text>
+  <rect x="790" y="90" width="180" height="150" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+  <text x="880" y="112" font-size="13" font-weight="bold" text-anchor="middle">Memory Request Mux</text>
+  <text x="880" y="132" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">sel = grant &amp; busy ?</text>
+  <text x="880" y="145" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">p_* (replay) : c_* (live)</text>
+  <text x="880" y="166" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">m_addr = fire ? sel</text>
+  <text x="880" y="179" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">: head_addr</text>
+  <text x="880" y="196" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(address held for the</text>
+  <text x="880" y="209" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">whole transaction)</text>
+  <text x="880" y="228" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">m_read = fire</text>
+  <rect x="790" y="290" width="180" height="130" fill="#e9fbf7" stroke="#00b0a0" stroke-width="2"/>
+  <text x="880" y="310" font-size="13" font-weight="bold" text-anchor="middle">In-Flight Tag FIFO</text>
+  <text x="880" y="330" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">fifo[0..N-1] = requester id</text>
+  <text x="880" y="344" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">nout = entries in flight</text>
+  <text x="880" y="358" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">push choice on fire</text>
+  <text x="880" y="372" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">pop head on answer</text>
+  <text x="880" y="400" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#00806f">≤ MAXOUT = 1 in flight</text>
+  <line x1="740" y1="380" x2="788" y2="380" stroke="#000" stroke-width="1.6"/>
+  <polygon points="788.0,380.0 779.0,384.0 779.0,376.0" fill="#000"/>
+  <text x="764" y="374" font-size="9.5" font-weight="bold" text-anchor="middle">choice</text>
+  <line x1="950" y1="290" x2="950" y2="242" stroke="#000" stroke-width="1.6"/>
+  <polygon points="950.0,242.0 954.0,251.0 946.0,251.0" fill="#000"/>
+  <text x="946" y="270" font-size="9.5" font-weight="bold" text-anchor="end">head_addr</text>
+  <rect x="790" y="470" width="180" height="120" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+  <text x="880" y="490" font-size="13" font-weight="bold" text-anchor="middle">Answer Router</text>
+  <text x="880" y="508" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">pop = m_ready &amp; nout ≠ 0</text>
+  <text x="880" y="522" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">c_ready = one-hot(fifo[0])</text>
+  <text x="880" y="536" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">&amp; pop</text>
+  <text x="880" y="550" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">ans_addr = head_addr</text>
+  <text x="880" y="564" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">= p_addr[fifo[0]]</text>
+  <line x1="830" y1="420" x2="830" y2="468" stroke="#000" stroke-width="1.6"/>
+  <polygon points="830.0,468.0 826.0,459.0 834.0,459.0" fill="#000"/>
+  <text x="836" y="450" font-size="9.5" font-weight="bold" text-anchor="start">fifo[0], nout</text>
+  <line x1="940" y1="470" x2="940" y2="422" stroke="#000" stroke-width="1.6"/>
+  <polygon points="940.0,422.0 944.0,431.0 936.0,431.0" fill="#000"/>
+  <text x="946" y="450" font-size="9.5" font-weight="bold" text-anchor="start">pop</text>
+  <polyline points="800,470 800,445 420,445 420,422" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="420.0,422.0 424.0,431.0 416.0,431.0" fill="#000"/>
+  <text x="440" y="439" font-size="9.5" font-weight="bold" text-anchor="start">freeing (requester answered this edge may strobe again)</text>
+  <rect x="560" y="470" width="180" height="95" fill="#e9fbf7" stroke="#00b0a0" stroke-width="2"/>
+  <text x="650" y="490" font-size="13" font-weight="bold" text-anchor="middle">Answer Word Hold ×N</text>
+  <text x="650" y="508" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">hold[r] ← m_data on pop</text>
+  <text x="650" y="522" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">c_data[r] = c_ready[r] ?</text>
+  <text x="650" y="536" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">m_data : hold[r]</text>
+  <text x="650" y="550" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(word stays until next Ready)</text>
+  <line x1="790" y1="515" x2="742" y2="515" stroke="#000" stroke-width="1.6"/>
+  <polygon points="742.0,515.0 751.0,511.0 751.0,519.0" fill="#000"/>
+  <text x="766" y="508" font-size="9" font-weight="bold" text-anchor="middle">c_ready</text>
+  <text x="766" y="529" font-size="9" font-weight="bold" text-anchor="middle">m_data</text>
+  <line x1="560" y1="515" x2="112" y2="515" stroke="#000" stroke-width="1.6"/>
+  <polygon points="112.0,515.0 121.0,511.0 121.0,519.0" fill="#000"/>
+  <text x="145" y="509" font-size="10" font-weight="bold" text-anchor="start">answers ×N:  c_ready, c_data</text>
+  <polyline points="880,590 880,625 112,625" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="112.0,625.0 121.0,621.0 121.0,629.0" fill="#000"/>
+  <text x="145" y="619" font-size="10" font-weight="bold" text-anchor="start">ans_addr  (read by the pool's Answer Match; unused for IIT)</text>
+  <text x="145" y="655" font-size="9.5" font-weight="bold" text-anchor="start" fill="#404040">Also: no_token, cand_o, grant_o (diagnostic), idle = 0; the layer token input own is ignored in the tagged mode.</text>
+  <line x1="970" y1="105" x2="1178" y2="105" stroke="#c00000" stroke-width="1.8"/>
+  <polygon points="1178.0,105.0 1169.0,109.0 1169.0,101.0" fill="#c00000"/>
+  <text x="1006" y="101" font-size="10" font-weight="bold" text-anchor="start" fill="#c00000">m_addr [AW-1:0]</text>
+  <line x1="970" y1="135" x2="1178" y2="135" stroke="#c00000" stroke-width="1.8"/>
+  <polygon points="1178.0,135.0 1169.0,139.0 1169.0,131.0" fill="#c00000"/>
+  <text x="1006" y="131" font-size="10" font-weight="bold" text-anchor="start" fill="#c00000">m_read (strobe)</text>
+  <line x1="970" y1="165" x2="1178" y2="165" stroke="#c00000" stroke-width="1.8"/>
+  <polygon points="1178.0,165.0 1169.0,169.0 1169.0,161.0" fill="#c00000"/>
+  <text x="1006" y="161" font-size="10" font-weight="bold" text-anchor="start" fill="#c00000">m_burst</text>
+  <line x1="970" y1="195" x2="1178" y2="195" stroke="#c00000" stroke-width="1.8"/>
+  <polygon points="1178.0,195.0 1169.0,199.0 1169.0,191.0" fill="#c00000"/>
+  <text x="1006" y="191" font-size="10" font-weight="bold" text-anchor="start" fill="#c00000">m_bend (BurstEnd)</text>
+  <line x1="970" y1="225" x2="1178" y2="225" stroke="#c00000" stroke-width="1.8"/>
+  <polygon points="1178.0,225.0 1169.0,229.0 1169.0,221.0" fill="#c00000"/>
+  <text x="1006" y="221" font-size="10" font-weight="bold" text-anchor="start" fill="#c00000">m_first (= 0)</text>
+  <line x1="1180" y1="510" x2="972" y2="510" stroke="#c00000" stroke-width="1.8"/>
+  <polygon points="972.0,510.0 981.0,506.0 981.0,514.0" fill="#c00000"/>
+  <text x="1006" y="506" font-size="10" font-weight="bold" text-anchor="start" fill="#c00000">m_ready</text>
+  <line x1="1180" y1="560" x2="972" y2="560" stroke="#c00000" stroke-width="1.8"/>
+  <polygon points="972.0,560.0 981.0,556.0 981.0,564.0" fill="#c00000"/>
+  <text x="1006" y="556" font-size="10" font-weight="bold" text-anchor="start" fill="#c00000">m_data [DW-1:0]</text>
+  <rect x="1180" y="90" width="52" height="500" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+  <text transform="translate(1202,340) rotate(90)" font-size="11" font-weight="bold" text-anchor="middle">DRAM Channel (GEMA interface, unchanged)</text>
+  <text transform="translate(1217,340) rotate(90)" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">IIT: Ch. 3 / 4 direct  ·  pool: Ch. 1 / 2 via a_* / b_*</text>
+  <text x="630" y="697" font-size="14" text-anchor="middle">Fig. 11.  Internal structure of the tagged memory port (mc_port), used for the IIT channels and inside the pool.</text>
+  <text x="630" y="717" font-size="11" text-anchor="middle" fill="#404040">Built with TAGGED = 1, PREEMPT = 1, MAXOUT = 1, LOCK = 0, PAIR = 0, RANDFIRST = 0, BANKAWARE = 0, GRANTDUP = 0, BENDINJ = 0; the untagged g_plain / g_preempt branches</text>
+  <text x="630" y="732" font-size="11" text-anchor="middle" fill="#404040">are not built. IIT ports tie c_burst = 0, c_bend = 1, c_first = 0 and leave m_burst / m_bend / m_first unconnected. Red: to the DRAM model. Black: to cores / the pool.</text>
+</svg>

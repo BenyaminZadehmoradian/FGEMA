@@ -1,14 +1,12 @@
-//============================================================================
-//  Prediction.v  --  MCGEMA (multi-core)
-//
-//  Derived from the GEMA single-core source of the same name.
-//  Differences vs GEMA: 21 change block(s), 30 line(s) added/modified, 17 removed.
-//
-//  Every edit below is delimited by  'MCGEMA CHANGE #n START'  and
-//  'MCGEMA CHANGE #n END'  markers. Anything outside those markers is
-//  unchanged GEMA code. Whitespace-only differences are not marked.
-//============================================================================
-
+//===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
+// Prediction.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
+// Every line outside the numbered change markers is GEMA's own Prediction.v
+// (hardware/ise-projects/gema-singlecore) byte for byte, line endings normalized CRLF -> LF.
+// Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
+// lines an edit replaced or removed, so removing the new lines and un-commenting them gives
+// GEMA's file back exactly. Changes #2..#22 below.
+// The changes only reshape the interface (shared layer memories, stall and handshake ports).
+//===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
 
 
@@ -58,14 +56,12 @@ module Prediction
 	  output reg            PredictionDone,
 	  output reg            True,
 	  output reg            False,
-//===== MCGEMA CHANGE #1 START : MODIFIED vs GEMA (3 new line(s), replaces 1) =====
-//       note: stage-switch handshake (E-RMI <-> prefetching)
-//       note: resource request raised toward the CoresController
-//       - GEMA had: output reg            Finish
+//===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (3 new line(s), replaces 1) — stage-switch handshake (E-RMI <-> prefetching); resource request raised toward the management layer (mc_top) =====
+//       - GEMA had: 	  output reg            Finish
 	  output reg            Finish,
 	  output reg            Switch_end,
 	  output reg Req_p
-//===== MCGEMA CHANGE #1 END =====
+//===== MCGEMA CHANGE #2 END =====
 	 );
 
 
@@ -253,12 +249,10 @@ end
 
 always @ (P_State,StartDataFetching,InputDataReady,InputDataReceived_L,InputDataReceived_H,PredictionDone_L,PredictionDone_H,ReadyToFetch_L,ReadyToFetch_H,EB,FalseReg_H,FalseReg_L,TrueReg_H,TrueReg_L) begin
 
-//===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (1 new line(s), replaces 1) =====
-//       note: stage-switch handshake (E-RMI <-> prefetching)
-//       note: resource request raised toward the CoresController
-//       - GEMA had: {InputDataReceived, PredictionDone, LoadOut, True, False, Finish, LoadL, LoadH, InputDataRea
+//===== MCGEMA CHANGE #3 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stage-switch handshake (E-RMI <-> prefetching); resource request raised toward the management layer (mc_top) =====
+//       - GEMA had: 	{InputDataReceived, PredictionDone, LoadOut, True, False, Finish, LoadL, LoadH, InputDataReady_L, InputDataReady_H, LoadTF_L, LoadTF_H} <= {12{1'b0}};
 	{InputDataReceived, PredictionDone, LoadOut, True, False, Finish, LoadL, LoadH, InputDataReady_L, InputDataReady_H, LoadTF_L, LoadTF_H, Switch_end, Req_p} <= {14{1'b0}};
-//===== MCGEMA CHANGE #2 END =====
+//===== MCGEMA CHANGE #3 END =====
 	
 	case(P_State)
 		4'b0000: begin
@@ -276,39 +270,36 @@ always @ (P_State,StartDataFetching,InputDataReady,InputDataReceived_L,InputData
 					LoadH    <= 1'b1;
 					LoadTF_H <= 1'b1;
 					N_State  <= 4'b1100;
-//===== MCGEMA CHANGE #3 START : MODIFIED vs GEMA (1 new line(s), replaces 2) =====
-//       - GEMA had: end
-//       - GEMA had: else if(PredictionDone_L&(~PredictionDone_H)) begin
+//===== MCGEMA CHANGE #4 START : MODIFIED vs GEMA (1 new line(s), replaces 2) — begin/end added around the branch (made for a request line that is commented out); behaviour unchanged =====
+//       - GEMA had: 				end
+//       - GEMA had: 				else if(PredictionDone_L&(~PredictionDone_H)) begin
 				end else if(PredictionDone_L&(~PredictionDone_H)) begin
-//===== MCGEMA CHANGE #3 END =====
+//===== MCGEMA CHANGE #4 END =====
 					LoadL             <= 1'b1;
 					LoadTF_L          <= 1'b1;
 					InputDataReceived <= 1'b1;
 					N_State           <= 4'b1010;
-//===== MCGEMA CHANGE #4 START : MODIFIED vs GEMA (2 new line(s), replaces 2) =====
-//       note: resource request raised toward the CoresController
-//       - GEMA had: end
-//       - GEMA had: else if((~PredictionDone_L)&PredictionDone_H) begin
+//===== MCGEMA CHANGE #5 START : MODIFIED vs GEMA (2 new line(s), replaces 2) — resource request raised toward the management layer (mc_top) =====
+//       - GEMA had: 				end
+//       - GEMA had: 				else if((~PredictionDone_L)&PredictionDone_H) begin
 					Req_p <= 1'b1;
 				end else if((~PredictionDone_L)&PredictionDone_H) begin
-//===== MCGEMA CHANGE #4 END =====
+//===== MCGEMA CHANGE #5 END =====
 					LoadH             <= 1'b1;
 					LoadTF_H          <= 1'b1;
 					InputDataReceived <= 1'b1;
 					N_State           <= 4'b1000;
-//===== MCGEMA CHANGE #5 START : MODIFIED vs GEMA (2 new line(s), replaces 2) =====
-//       note: resource request raised toward the CoresController
-//       - GEMA had: end
-//       - GEMA had: else begin
+//===== MCGEMA CHANGE #6 START : MODIFIED vs GEMA (2 new line(s), replaces 2) — resource request raised toward the management layer (mc_top) =====
+//       - GEMA had: 				end
+//       - GEMA had: 				else begin
 					Req_p <= 1'b1;
 				end else begin
-//===== MCGEMA CHANGE #5 END =====
+//===== MCGEMA CHANGE #6 END =====
 					InputDataReceived <= 1'b1;
 					N_State           <= 4'b0010;
-//===== MCGEMA CHANGE #6 START : ADDED in MCGEMA (1 line(s)) =====
-//       note: resource request raised toward the CoresController
+//===== MCGEMA CHANGE #7 START : ADDED vs GEMA (1 line(s)) — resource request raised toward the management layer (mc_top) =====
 					Req_p <= 1'b1;
-//===== MCGEMA CHANGE #6 END =====
+//===== MCGEMA CHANGE #7 END =====
 				end
 			end
 			else if(InputDataReceived_L&(~InputDataReceived_H)) begin
@@ -347,76 +338,70 @@ always @ (P_State,StartDataFetching,InputDataReady,InputDataReceived_L,InputData
 					LoadL    <= 1'b1;
 					LoadTF_L <= 1'b1;
 					N_State  <= 4'b1010;
-//===== MCGEMA CHANGE #7 START : MODIFIED vs GEMA (2 new line(s), replaces 2) =====
-//       note: resource request raised toward the CoresController
-//       - GEMA had: end
-//       - GEMA had: else if(PredictionDone_H) begin
+//===== MCGEMA CHANGE #8 START : MODIFIED vs GEMA (2 new line(s), replaces 2) — resource request raised toward the management layer (mc_top) =====
+//       - GEMA had: 				end
+//       - GEMA had: 				else if(PredictionDone_H) begin
 					//Req_p <= 1'b1;
 				end else if(PredictionDone_H) begin
-//===== MCGEMA CHANGE #7 END =====
+//===== MCGEMA CHANGE #8 END =====
 					LoadH    <= 1'b1;
 					LoadTF_H <= 1'b1;
 					N_State  <= 4'b1000;
-//===== MCGEMA CHANGE #8 START : MODIFIED vs GEMA (2 new line(s), replaces 2) =====
-//       note: resource request raised toward the CoresController
-//       - GEMA had: end
-//       - GEMA had: else begin
+//===== MCGEMA CHANGE #9 START : MODIFIED vs GEMA (2 new line(s), replaces 2) — resource request raised toward the management layer (mc_top) =====
+//       - GEMA had: 				end
+//       - GEMA had: 				else begin
 					//Req_p <= 1'b1;
 				end else begin
-//===== MCGEMA CHANGE #8 END =====
-					N_State <= 4'b0010;
-//===== MCGEMA CHANGE #9 START : ADDED in MCGEMA (1 line(s)) =====
-//       note: resource request raised toward the CoresController
-					//Req_p <= 1'b1;
 //===== MCGEMA CHANGE #9 END =====
+					N_State <= 4'b0010;
+//===== MCGEMA CHANGE #10 START : ADDED vs GEMA (1 line(s)) — resource request raised toward the management layer (mc_top) =====
+					//Req_p <= 1'b1;
+//===== MCGEMA CHANGE #10 END =====
 				end
 			InputDataReceived <= 1'b1;
-//===== MCGEMA CHANGE #10 START : ADDED in MCGEMA (1 line(s)) =====
-//       note: resource request raised toward the CoresController
+//===== MCGEMA CHANGE #11 START : ADDED vs GEMA (1 line(s)) — resource request raised toward the management layer (mc_top) =====
 			Req_p <= 1'b1;
-//===== MCGEMA CHANGE #10 END =====
+//===== MCGEMA CHANGE #11 END =====
 			end
 			else
 				N_State <= 4'b0011;
 		end
 		4'b0100: begin
-//===== MCGEMA CHANGE #11 START : MODIFIED vs GEMA (1 new line(s), replaces 1) =====
-//       - GEMA had: if(ReadyToFetch_L&ReadyToFetch_H)
+//===== MCGEMA CHANGE #12 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — begin/end added around the branch (made for a request line that is commented out); behaviour unchanged =====
+//       - GEMA had: 			if(ReadyToFetch_L&ReadyToFetch_H)
 			if(ReadyToFetch_L&ReadyToFetch_H) begin
-//===== MCGEMA CHANGE #11 END =====
+//===== MCGEMA CHANGE #12 END =====
 				N_State <= 4'b0010;
-//===== MCGEMA CHANGE #12 START : MODIFIED vs GEMA (2 new line(s), replaces 1) =====
-//       note: resource request raised toward the CoresController
-//       - GEMA had: else if(ReadyToFetch_L^ReadyToFetch_H)
+//===== MCGEMA CHANGE #13 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — resource request raised toward the management layer (mc_top) =====
+//       - GEMA had: 			else if(ReadyToFetch_L^ReadyToFetch_H)
 				//Req_p <= 1'b1;
 			end else if(ReadyToFetch_L^ReadyToFetch_H) begin
-//===== MCGEMA CHANGE #12 END =====
-				N_State <= 4'b0101;
-//===== MCGEMA CHANGE #13 START : MODIFIED vs GEMA (1 new line(s), replaces 1) =====
-//       - GEMA had: else
-			end else begin
 //===== MCGEMA CHANGE #13 END =====
-				N_State <= 4'b0100;
-			end
-//===== MCGEMA CHANGE #14 START : ADDED in MCGEMA (1 line(s)) =====
-		end
+				N_State <= 4'b0101;
+//===== MCGEMA CHANGE #14 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — begin/end added around the branch (made for a request line that is commented out); behaviour unchanged =====
+//       - GEMA had: 			else
+			end else begin
 //===== MCGEMA CHANGE #14 END =====
-		4'b0101: begin
-//===== MCGEMA CHANGE #15 START : MODIFIED vs GEMA (1 new line(s), replaces 1) =====
-//       - GEMA had: if(ReadyToFetch_L^ReadyToFetch_H)
-			if(ReadyToFetch_L^ReadyToFetch_H) begin
+				N_State <= 4'b0100;
+//===== MCGEMA CHANGE #15 START : ADDED vs GEMA (1 line(s)) — begin/end added around the branch (made for a request line that is commented out); behaviour unchanged =====
+			end
 //===== MCGEMA CHANGE #15 END =====
+		end
+		4'b0101: begin
+//===== MCGEMA CHANGE #16 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — begin/end added around the branch (made for a request line that is commented out); behaviour unchanged =====
+//       - GEMA had: 			if(ReadyToFetch_L^ReadyToFetch_H)
+			if(ReadyToFetch_L^ReadyToFetch_H) begin
+//===== MCGEMA CHANGE #16 END =====
 				N_State <= 4'b0010;
-//===== MCGEMA CHANGE #16 START : MODIFIED vs GEMA (2 new line(s), replaces 1) =====
-//       note: resource request raised toward the CoresController
-//       - GEMA had: else
+//===== MCGEMA CHANGE #17 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — resource request raised toward the management layer (mc_top) =====
+//       - GEMA had: 			else
 				//Req_p <= 1'b1;
 			end else begin
-//===== MCGEMA CHANGE #16 END =====
-				N_State <= 4'b0101;
-//===== MCGEMA CHANGE #17 START : ADDED in MCGEMA (1 line(s)) =====
-			end
 //===== MCGEMA CHANGE #17 END =====
+				N_State <= 4'b0101;
+//===== MCGEMA CHANGE #18 START : ADDED vs GEMA (1 line(s)) — begin/end added around the branch (made for a request line that is commented out); behaviour unchanged =====
+			end
+//===== MCGEMA CHANGE #18 END =====
 		end
 		4'b0111: begin
 			if(InputDataReceived_L) begin
@@ -428,10 +413,9 @@ always @ (P_State,StartDataFetching,InputDataReady,InputDataReceived_L,InputData
 				else begin
 					InputDataReceived <= 1'b1;
 					N_State           <= 4'b1000;
-//===== MCGEMA CHANGE #18 START : ADDED in MCGEMA (1 line(s)) =====
-//       note: resource request raised toward the CoresController
+//===== MCGEMA CHANGE #19 START : ADDED vs GEMA (1 line(s)) — resource request raised toward the management layer (mc_top) =====
 					Req_p <= 1'b1;
-//===== MCGEMA CHANGE #18 END =====
+//===== MCGEMA CHANGE #19 END =====
 				end
 			end
 			else
@@ -455,10 +439,9 @@ always @ (P_State,StartDataFetching,InputDataReady,InputDataReceived_L,InputData
 				else begin
 					InputDataReceived <= 1'b1;
 					N_State           <= 4'b1010;
-//===== MCGEMA CHANGE #19 START : ADDED in MCGEMA (1 line(s)) =====
-//       note: resource request raised toward the CoresController
+//===== MCGEMA CHANGE #20 START : ADDED vs GEMA (1 line(s)) — resource request raised toward the management layer (mc_top) =====
 					Req_p <= 1'b1;
-//===== MCGEMA CHANGE #19 END =====
+//===== MCGEMA CHANGE #20 END =====
 				end
 			end
 			else
@@ -486,16 +469,14 @@ always @ (P_State,StartDataFetching,InputDataReady,InputDataReceived_L,InputData
 			else begin
 				True <= 1'b1;
 			end
-//===== MCGEMA CHANGE #20 START : ADDED in MCGEMA (2 line(s)) =====
-//       note: stage-switch handshake (E-RMI <-> prefetching)
+//===== MCGEMA CHANGE #21 START : ADDED vs GEMA (2 line(s)) — stage-switch handshake (E-RMI <-> prefetching) =====
 	
 			Switch_end        <= 1'b1;
-//===== MCGEMA CHANGE #20 END =====
-			InputDataReceived <= 1'b1;
-//===== MCGEMA CHANGE #21 START : ADDED in MCGEMA (1 line(s)) =====
-//       note: resource request raised toward the CoresController
-			Req_p <= 1'b1;
 //===== MCGEMA CHANGE #21 END =====
+			InputDataReceived <= 1'b1;
+//===== MCGEMA CHANGE #22 START : ADDED vs GEMA (1 line(s)) — resource request raised toward the management layer (mc_top) =====
+			Req_p <= 1'b1;
+//===== MCGEMA CHANGE #22 END =====
 			Finish            <= 1'b1;
 			PredictionDone    <= 1'b1;
 			N_State           <= 4'b0000;

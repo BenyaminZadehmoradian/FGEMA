@@ -69,7 +69,7 @@
     <line x1="584" y1="252" x2="584" y2="288" stroke="#000" stroke-width="1.4"/><polygon points="584.0,288.0 588.0,279.0 580.0,279.0" fill="#000"/>
     <text x="589" y="274" font-size="9" font-weight="bold">Low/High</text>
 
-    <text x="530" y="392" font-size="11" font-weight="bold" text-anchor="middle" fill="#2e75b6">LISA.v — GEMA RTL, unmodified</text>
+    <text x="530" y="392" font-size="11" font-weight="bold" text-anchor="middle" fill="#2e75b6">LISA.v — GEMA core, unchanged by FGEMA</text>
     <text x="530" y="408" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">same core ×NC, each with its own buffer</text>
 
     <!-- management <-> cores -->
@@ -94,7 +94,7 @@
     <text x="555" y="593" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(mc_layer_arb, mc_mux, one per layer)</text>
     <g font-weight="bold" text-anchor="middle">
       <rect x="410" y="615" width="66" height="45" fill="#ffffff" stroke="#7030a0" stroke-width="1.6"/>
-      <text x="443" y="634" font-size="12">L0</text><text x="443" y="650" font-size="9" fill="#404040">MC/PEC DS</text>
+      <text x="443" y="634" font-size="12">L0</text><text x="443" y="650" font-size="9" fill="#404040">PEC DS</text>
       <rect x="484" y="615" width="66" height="45" fill="#ffffff" stroke="#7030a0" stroke-width="1.6"/>
       <text x="517" y="634" font-size="12">L1</text><text x="517" y="650" font-size="9" fill="#404040">MC/PEC DS</text>
       <rect x="558" y="615" width="66" height="45" fill="#ffffff" stroke="#7030a0" stroke-width="1.6"/>
@@ -206,6 +206,6 @@
 
   <!-- caption, paper style -->
   <text x="550" y="722" font-size="14" text-anchor="middle">Fig. 1.  The general architecture of the FGEMA accelerator (NC = 4).</text>
-  <text x="550" y="744" font-size="11" text-anchor="middle" fill="#404040">Blue: unmodified GEMA cores (LISA.v). Dashed: FGEMA management layer. Layer memories are one shared copy (BRAM equal to GEMA);</text>
+  <text x="550" y="744" font-size="11" text-anchor="middle" fill="#404040">Blue: GEMA cores (LISA.v; interface adapted for shared memories, computation as GEMA). Dashed: FGEMA management layer. Layer memories are one shared copy (BRAM equal to GEMA);</text>
   <text x="550" y="759" font-size="11" text-anchor="middle" fill="#404040">the four DRAM channels and their interface are GEMA's own, unchanged; all cores share them through the pool and the switches.</text>
 </svg>

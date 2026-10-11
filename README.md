@@ -1,4 +1,4 @@
-# FGEMA: four unmodified GEMA cores at 100 MHz
+# FGEMA: four GEMA cores at 100 MHz
 
 **FGEMA** runs several **unmodified** GEMA cores in parallel on one FPGA.
 GEMA is an exact genome read mapper built on a learned index: a four-layer
@@ -6,7 +6,13 @@ prediction model (E-RMI) followed by a correction step and a prefetching block
 that compares the rest of the read with the reference. FGEMA adds a management
 layer around the GEMA cores (read buffers, write scheduler, staggered start,
 result collector, shared layer memories, shared memory ports and a channel pool).
-**No line of the GEMA core is changed.**
+
+The reference is GEMA's original source. To run several cores, the GEMA core needed a
+few changes, all in its interface: the layer memories are moved out of the core so
+that one copy can be shared, the core gets stall inputs and start/end handshakes, and
+it waits in one extra state before prefetching. What the core computes is GEMA's, and
+every result is identical to GEMA's. Every change against GEMA is marked inside the
+file it is in, the same way as the testbench (see "The GEMA core files" below).
 
 This package holds exactly one configuration, the one that reaches 100 MHz:
 **4 cores** on a Xilinx Kintex-7 `xc7k410t-3-fbg900`, ISE 14.7. Every file in it
@@ -43,7 +49,8 @@ rtl/        the design: 27 files
                            channels 3-4), mc_queue
             LISA*.v, Layer0-3.v, Prediction*.v, MemRange*.v, MemoryController.v,
             ReadChunkHandling.v, RightMost.v
-                           the GEMA core, unmodified
+                           the GEMA core; every difference from GEMA's source is a
+                           numbered marker inside the file
 sim/        behavioural simulation (ISim)
             tb_fgema.v     GEMA's own testbench adapted to mc_top (26 numbered changes)
             fgema.prj      fuse project
@@ -59,7 +66,11 @@ impl/       implementation on package pins
             ip/            netlists (.ngc) of the 11 layer-memory IP cores
 data/       inputs, xz-compressed (genome, transformed index, 21 prediction tables,
             the read set), sha256 lists and unpack.sh
-docs/       fgema_architecture.svg
+docs/       fgema_architecture.svg/.png (Fig. 1) and modules/: one figure per block, SVG + PNG
+            fig02 mc_pins, fig03 mc_buffer, fig04 mc_sched, fig05 mc_start, fig06 mc_result,
+            fig07 mc_queue, fig08 shared layer memories, fig09 mc_layer_arb/lane_join/mux,
+            fig10 mc_portpool, fig11 mc_port, fig12 the GEMA core in FGEMA (changes vs GEMA
+            in orange), fig13 where the GEMA core was changed
 ```
 
 `sim/ip/*.v` serve both flows: ISim simulates them, XST reads only their module
@@ -134,18 +145,54 @@ per-core debug outputs from mc_top's port list; the testbench does not use them.
 
 ### How the cycle count is measured
 
-The count is GEMA's own testbench clock counter `ccc`, unchanged from GEMA:
-`ccc = ccc + 1` on **every rising clock edge from simulation time 0**. The
-testbench prints it when the **500th result** has been written. It therefore
-covers the whole batch:
+No formula: the number is read directly from GEMA's own testbench clock counter,
+unchanged from GEMA (`LISA_TB.v`, line 270):
 
-1. reset (high from 5 ns to 35 ns, three clocks);
-2. the configuration handshake (`NumOfReads = 500`, `NumOfChunks = 49`);
-3. filling the read buffers;
-4. mapping all 500 reads on the four cores;
-5. the last result leaving the result collector.
+```verilog
+reg [31:0] ccc = 0;
+always @ (posedge Clk) ccc = ccc+1;      // every rising edge, from time 0
+```
 
-Nothing is subtracted. The simulation stops at 496,130 ns, so 49,614 cycles × 10 ns = 496.1 µs.
+The clock period is 10 ns. The clock is set to 1 at time 0, which the simulator
+counts as a rising edge, so the first count is at 0 ns.
+
+**Where counting starts and where it stops:**
+
+| Time | What happens | `ccc` |
+|---|---|---|
+| 0 ns | first rising edge; `Reset` is not set yet | 1 |
+| 5 ns | `Reset` goes to 1 | |
+| 10, 20, 30 ns | three edges with `Reset` = 1; the design is held in reset | 2, 3, 4 |
+| 35 ns | `Reset` goes to 0 | |
+| **40 ns** | **first edge out of reset**: the testbench raises `cfg_valid` (it sends nothing while `Reset` is 1) | 5 |
+| 50 ns on | configuration taken (`NumOfReads = 500`, `NumOfChunks = 49`), then the read feed fills the buffers, the cores start one after another and map the reads | 6 … |
+| 496,130 ns | the edge on which `result_valid` carries the **500th result**: the result writer prints `ccc` and stops the simulation | **49,614** |
+
+The stop is in the result writer, on the same rising edge:
+
+```verilog
+always @ (posedge Clk) if (Finish)       // Finish = mc_top result_valid
+  ... produced = produced + 1;
+  if (produced >= NReads) begin           // NReads = 500
+     $display("ALL PASS  (%0d results, %0d clocks)", produced, ccc); $stop;
+```
+
+So the count runs from the edge at 0 ns to the edge that takes the 500th result,
+both included: 496,130 ns / 10 ns + 1 = 49,614. Nothing is subtracted.
+
+* 4 of these cycles come before the design leaves reset (0, 10, 20, 30 ns).
+  Counted from the first edge out of reset, the batch takes 49,610 cycles (0.008 %
+  less).
+* GEMA's own testbench uses the same reset (5 ns to 35 ns) and the same counter,
+  so GEMA's number (162,578) contains the same 4 cycles. That number was not printed
+  by `ccc`: the MCGEMA tools derived it from GEMA's stop time with the same rule,
+  stop time / 10 ns + 1.
+* `ccc` and the result writer both run on the same edge, and Verilog does not fix
+  the order of two `always` blocks on one edge. ISim runs the counter first, so the
+  last edge is counted; another simulator may print one less. This is GEMA's
+  testbench as written.
+* Run time at 100 MHz: 49,614 × 10 ns = 496.1 µs. The testbench clock is always
+  10 ns, so the cycle count does not depend on the clock the build reaches.
 
 ## 2. Implementation
 
@@ -209,8 +256,8 @@ together, 393 + 86 = 479):
 
 | Block | Slices | Registers | LUTs | LUTRAM | BRAM | DSP |
 |---|---|---|---|---|---|---|
-| GEMA cores, 4 × (unmodified) | 10,855 | 21,680 | 31,556 | 0 | 8 | 544 |
-| Layer memories L0-L2, one shared copy | 4,110 | 60 | 10,075 | 0 | 471 | 0 |
+| GEMA cores, 4 × | 10,855 | 21,680 | 31,556 | 0 | 8 | 544 |
+| Shared model memories (groups L0-L2), one copy | 4,110 | 60 | 10,075 | 0 | 471 | 0 |
 | Layer arbiters, lane joins, muxes | 159 | 60 | 552 | 0 | 0 | 0 |
 | Read buffers, 4 × | 624 | 280 | 2,425 | 1,696 | 0 | 0 |
 | Channel pool (channels 1-2) | 663 | 1,256 | 1,837 | 0 | 0 | 0 |
@@ -221,9 +268,11 @@ together, 393 + 86 = 479):
 What the numbers say:
 * **DSP48E1 (544)** are all inside the GEMA cores, 136 per core: the multipliers of
   the linear models in each core's model-index units. They grow linearly with NC.
-* **BRAM (479)**: 471 hold the model of layers 0 to 2 (coefficients and
-  prediction-error tables). It is **one copy**, shared by all cores through the layer
-  arbiters, so it is the BRAM of a single GEMA. The other 8 are 2 per core:
+* **BRAM (479)**: 471 hold the model: the prediction-error (PEC) tables of layers 0-2
+  and the coefficients (MC) of layers 1-3. They are grouped by the layer stage that
+  reads them: the "L2" group is layer 2's PEC table plus layer 3's coefficients. It is
+  **one copy**, shared by all cores through the layer arbiters, so it is the BRAM of a
+  single GEMA. The other 8 are 2 per core:
   `Layer3_DS_L/H`, working buffers without initial contents that hold the data each
   core fetches from DRAM for layer 3.
 * **LUTs** of the layer memories (10,075) are the output multiplexers of the large
@@ -234,6 +283,120 @@ What the numbers say:
   debug outputs would not fit, which is why the macro removes them.
 * The **management layer** (everything except the cores and the layer memories) is
   about 2,100 slices, 12 % of the design.
+
+### Critical path (seed 3)
+
+TRCE, slow corner: the worst path has **0.000 ns slack** at 10 ns. It is 9.767 ns of
+data path (11 logic levels) plus 0.198 ns clock skew and 0.035 ns clock uncertainty.
+Only **1.43 ns (14.7 %) is logic; 8.34 ns (85.3 %) is wiring.**
+
+```
+core 0: ReadChunkManager/InputData_H_7           the read-chunk register of core 0 (fanout 41)
+  -> core 0: Layer 2, PredictionCorrection_L2_H   22-bit compare (carry chain) of the read chunk
+                                                  with the predicted data -> CorrectPrediction (fanout 104)
+  -> core 0: corrected-prediction mux             next model index of layer 2, high lane
+  -> mc_top: mx_NextMB_Index_H_L2                 the shared-memory mux: picks the core that holds layer 2
+  -> NextMB_Index_H_L2 bit 12 (fanout 25)         address bit to the shared memory of layer 3's
+                                                  coefficients (L2_B_Mem = Layer3_Coeff_B, read in layer 2)
+  -> L2_B_Mem: CoreGen address decoder            selects one RAMB36 of the cascade
+  -> RAMB36 enable (L2_B_Mem ramloop[29])         setup at the block RAM
+```
+
+The next path (slack 0.001 ns) has the same shape and ends on an address pin of the
+layer-2 prediction-error table (`L2_DS`). It runs from core 0's read chunk, through
+layer 2's correction, to the shared address mux `mx_ArrayAddress_L_L2`. One address bit
+then fans out to 276 BRAM pins, with a single 3.15 ns wire from core 0 to the memory.
+
+What sets the clock:
+
+1. **Inside one clock cycle, a GEMA core computes a layer-2 memory address from the
+   read chunk and sends it to the memory.** This is GEMA's own datapath; there is no
+   register between the comparison and the BRAM.
+2. **FGEMA adds one mux on that path** (the shared-memory mux in mc_top), so all four
+   cores can use the one copy of the layer-2 memory.
+3. **The memories layer 2 reads are large**: 423 block RAMs (`L2_DS` 138 for its PEC
+   table, `L2_M_Mem` 207 and `L2_B_Mem` 78 for layer 3's coefficients), spread over
+   the chip. Wherever a core is placed, some of these
+   BRAMs are far away, so the address and enable wires are long. That is the 85 %
+   route share.
+
+The other seeds miss 100 MHz by 0.10 to 0.14 ns:
+* Seeds 1 and 4 fail on the same kind of path: a core's read chunk -> layer 2 -> shared
+  layer-2 memory (`L2_M_Mem`).
+* Seed 2's worst path runs from the channel pool (`chan_b`) into a read buffer (-0.140 ns).
+
+Cutting the core-to-memory path needs a register between the core's address and the memory, which
+changes when the core sees its data (a GEMA core change, outside FGEMA), or a second
+copy of these memories, which the rule "model memory BRAM = GEMA's" excludes.
+
+## The GEMA core files
+
+Each of the 16 GEMA core files in `rtl/` is marked against GEMA's original source
+(`hardware/ise-projects/gema-singlecore`) in the testbench style:
+
+```
+//===== MCGEMA CHANGE #n START : MODIFIED vs GEMA (k new line(s), replaces m) — reason =====
+//       - GEMA had: <the GEMA line it replaces>
+<new lines>
+//===== MCGEMA CHANGE #n END =====
+```
+
+* Change #1 is the file header.
+* Every other change carries its reason, and every GEMA line it replaced or removed is
+  quoted in full. Whitespace-only differences are marked too, as "whitespace only".
+* If you delete the new lines and un-comment the `- GEMA had:` lines, you get GEMA's
+  file back byte for byte (line endings normalized CRLF -> LF). This was checked for all
+  16 files.
+
+| File | Changes | of which whitespace only |
+|---|---|---|
+| LISA.v | 12 | 4 |
+| LISA_Datapath.v | 10 | 4 |
+| Layer0.v | 13 | 2 |
+| Layer1.v | 16 | 1 |
+| Layer2.v | 12 | 1 |
+| Layer3.v | 9 | 0 |
+| Prediction.v | 21 | 0 |
+| PredictionCorrection.v | 6 | 1 |
+| PredictionCorrection_L3.v | 3 | 0 |
+| ReadChunkHandling.v | 8 | 1 |
+| MemRangeDetrmination.v | 1 | 0 |
+| MemRangeDetermination_L3.v | 2 | 1 |
+| LISA_Controller.v, PredictionBlock.v, MemoryController.v, RightMost.v | 0 | - |
+| **total** | **113** | **15** |
+
+What the changes do, in groups:
+
+1. **Shared layer memories.** In GEMA each layer instantiates its own memories. Here
+   the memory instances and their wires are removed from Layer0-2, and the address,
+   data and read-enable signals become module ports (Layer0-2, LISA_Datapath, LISA).
+   mc_top then connects one copy of the memories to all cores through the layer
+   arbiters and muxes.
+2. **Stall inputs.** `Interrupt_L0..L3` hold a layer's state machine in its current
+   state until the shared memory is granted. `Interrupt_per` does the same before
+   prefetching. In this configuration the memory ports are tagged and
+   `Interrupt_L3`/`Interrupt_per` are tied low.
+3. **Handshakes to the management layer.**
+   * `ip_start/ip_end` per layer and lane replace GEMA's `Search` ports and per-layer
+     `End` strobes.
+   * `Switch_start/Switch_end` mark the change from E-RMI to prefetching.
+   * `Req` raises a resource request.
+   * `Pip1` tells the staggered start that layer 1 has started.
+4. **One extra state.** `ReadChunkHandling` waits in a new state `4'b1001` before it
+   starts prefetching (it leaves when `Interrupt_per` is low), instead of going straight
+   to `4'b0111`. This costs one clock per switch to prefetching.
+5. **Declarations only** (IMP-IMPLICIT-01). Nets that GEMA used without declaring them
+   are declared, as the 1-bit wires Verilog already inferred.
+6. `begin/end` added around branches, and commented-out GEMA lines removed. No effect.
+
+The management layer files (`mc_*.v`) and `impl/mc_pins.v` are new; GEMA has no
+counterpart of them.
+
+The CoreGen IP cores are the following:
+* **Wrappers (`sim/ip/*.v`) and ROM contents (`*.mif`):** byte-identical to GEMA's.
+* **Netlists (`impl/ip/*.ngc`):** regenerated from GEMA's CoreGen settings (`.xco`). The one exception is in `Layer3_Array_L`: three
+  power-estimation fields (`port_b_clock`, `port_b_enable_rate`, `port_b_write_rate`),
+  which change neither function nor size.
 
 ## The testbench: GEMA's LISA_TB.v and its 26 numbered changes
 
@@ -292,5 +455,7 @@ edges only and adds no hand-tuned delays.
 * `mc_top.v` is produced by the FGEMA generator. In this copy three defaults are set
   to the reported configuration (`POOLHOLDFIX = 1`, `PIPEFEED = 1`,
   `POOLLOOKAHEAD = 1`); everything else is the generator's default.
-* Every RTL file, IP wrapper, netlist and `.mif` in this package is byte-identical to
-  the sources of the reported 100 MHz run.
+* The IP wrappers, netlists and `.mif` files are byte-identical to the sources of the
+  reported 100 MHz run. The RTL differs from those sources only in comments: the change
+  markers against GEMA. Rebuilding with `impl/build.sh 3` after the markers were added
+  gives the same result again: 100.000 MHz, 0 timing errors, same resources.
