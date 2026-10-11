@@ -44,8 +44,8 @@ module mc_top #(
     parameter POOLMERGE  = 2,   // 1 = standalone reads only, 2 = burst words too
     parameter POOLANSCHK = 1,   // 0 = drop the answer address compare (WORK-POOLPATH-01)
     parameter POOLREG    = 0,   // 1 = register the pool request inputs (WORK-POOLREG-01)
-    parameter POOLLOOKAHEAD = 0,// 1 = grant from valid bits only, H lane from a register (WORK-LOOKAHEAD-01)
-    parameter POOLHOLDFIX = 0,  // 1 = high-lane word held until its next Ready (WORK-HOLDFIX-01)
+    parameter POOLLOOKAHEAD = 1,// 1 = grant from valid bits only, H lane from a register (WORK-LOOKAHEAD-01)
+    parameter POOLHOLDFIX = 1,  // 1 = high-lane word held until its next Ready (WORK-HOLDFIX-01)
     parameter POOLGRANTDUP = 0, // extra grant-decode copies in the pool ports (WORK-GRANTDUP-01)
     parameter PORTRANDFIRST = 0,// 1 = random reads win arbitration over burst (N1)
     parameter STAGGER    = 0,   // >0 = hold core i's repeat start i*STAGGER cycles (N2)
@@ -56,8 +56,10 @@ module mc_top #(
     parameter BENDINJ    = 0,   // BurstEnd injection on genome ports (WORK-BENDINJ-01)
     parameter BANKAWARE  = 0,   // row-hit arbitration tie-break in the pool ports (WORK-BANKAWARE-01)
     parameter LAYERREP   = 1,   // R copies of the layer-0 ROMs, one per core group of NC/R (WORK-LVTBRAM-01)
+    parameter L1REP      = 1,   // R copies of the layer-1 ROMs, one per core group of NC/R (WORK-L1REP-01)
     parameter PIPEANS    = 0,   // 1 = register the memory answers into the cores (WORK-FLOORPIPE-01)
-    parameter PIPEFEED   = 0,   // 1 = register the chunk feed into the cores (WORK-FLOORPIPE-01)
+    parameter PIPEFEED   = 1,   // 1 = register the chunk feed into the cores (WORK-FLOORPIPE-01)
+    parameter PIPEFIN    = 0,   // 1 = register the result path into mc_result (WORK-PIPEFIN-01), 2 = also the buffer release (WORK-PIPEFIN-02)
     parameter Precision  = 6,
     parameter ADW        = 66,
     parameter DW         = 42,
@@ -99,6 +101,7 @@ module mc_top #(
     input       [NBDW-1:0]  NInvalidBits,
 
     // ---- per core, packed; slice with [i*W +: W] ----
+`ifndef MCGEMA_NO_DEBUG_PORTS
     output  [NC*(NBNC)-1:0]        ChunkCounter_v,
     output  [NC*(MIW)-1:0]         OutLow_v,
     output  [NC*(MIW)-1:0]         OutHigh_v,
@@ -138,6 +141,7 @@ module mc_top #(
     output  [NC-1:0]               ip_start_L3_v,
     output  [NC-1:0]               ip_end_L_L3_v,
     output  [NC-1:0]               ip_end_H_L3_v,
+`endif
 
     // ---- the read feed: chunks in, one buffer at a time ----,
     input                   fill_valid,
@@ -213,6 +217,49 @@ module mc_top #(
     input                   ti_h_ready
 );
 
+`ifdef MCGEMA_NO_DEBUG_PORTS
+    // WORK-NODBG-01: the debug vectors as internal wires, same names
+    wire [NC*(NBNC)-1:0]        ChunkCounter_v;
+    wire [NC*(MIW)-1:0]         OutLow_v;
+    wire [NC*(MIW)-1:0]         OutHigh_v;
+    wire [NC-1:0]               InputDataReceived_v;
+    wire [NC-1:0]               Burst_L_v;
+    wire [NC-1:0]               Burst_H_v;
+    wire [NC-1:0]               FirstWord_L_v;
+    wire [NC-1:0]               FirstWord_H_v;
+    wire [NC-1:0]               BurstEnd_L_v;
+    wire [NC-1:0]               BurstEnd_H_v;
+    wire [NC-1:0]               CorrectedChunk_v;
+    wire [NC-1:0]               Finish_v;
+    wire [NC-1:0]               True_v;
+    wire [NC-1:0]               False_v;
+    wire [NC-1:0]               Done_v;
+    wire [NC-1:0]               Pip1_v;
+    wire [NC-1:0]               Pip2_v;
+    wire [NC-1:0]               ip_start_L_L0_v;
+    wire [NC-1:0]               ip_end_L_L0_v;
+    wire [NC-1:0]               ip_start_H_L0_v;
+    wire [NC-1:0]               ip_end_H_L0_v;
+    wire [NC-1:0]               ip_start_L_L1_v;
+    wire [NC-1:0]               ip_end_L_L1_v;
+    wire [NC-1:0]               ip_start_H_L1_v;
+    wire [NC-1:0]               ip_end_H_L1_v;
+    wire [NC-1:0]               ip_start_L_L2_v;
+    wire [NC-1:0]               ip_end_L_L2_v;
+    wire [NC-1:0]               ip_start_H_L2_v;
+    wire [NC-1:0]               ip_end_H_L2_v;
+    wire [NC-1:0]               ip_start_L0_v;
+    wire [NC-1:0]               ip_start_L1_v;
+    wire [NC-1:0]               ip_start_L2_v;
+    wire [NC-1:0]               Req_v;
+    wire [NC-1:0]               Switch_start_v;
+    wire [NC-1:0]               Switch_end_v;
+    wire [NC-1:0]               Req_p_v;
+    wire [NC-1:0]               ip_start_L3_v;
+    wire [NC-1:0]               ip_end_L_L3_v;
+    wire [NC-1:0]               ip_end_H_L3_v;
+`endif
+
     // Q-NMAX-01 / IMP-NMAX-01: MAX_NC is ENFORCED, not assumed. The RIDW
     // formula above and several per-core structures were only ever reasoned
     // about to eight cores (product <=4, stress to 8), so an NC outside
@@ -230,6 +277,18 @@ module mc_top #(
     generate
         if (LAYERREP < 1 || LAYERREP > NC || (NC % LAYERREP) != 0) begin : g_bad_layerrep
             mc_top_PARAM_ERROR_LAYERREP_must_divide_NC guard();
+        end
+    endgenerate
+
+    // WORK-L1REP-01: same rule for the layer-1 copies; the copies read the ROM
+    // directly, so ARRAYREG (a register on the shared layer-1 read) excludes it.
+    localparam L1GS = (L1REP < 1) ? NC : NC / L1REP;
+    generate
+        if (L1REP < 1 || L1REP > NC || (NC % L1REP) != 0) begin : g_bad_l1rep
+            mc_top_PARAM_ERROR_L1REP_must_divide_NC guard();
+        end
+        if (L1REP > 1 && ARRAYREG != 0) begin : g_bad_l1rep_arrayreg
+            mc_top_PARAM_ERROR_L1REP_excludes_ARRAYREG guard();
         end
     endgenerate
 
@@ -255,17 +314,23 @@ module mc_top #(
     wire                  ReadNextMB_L_L0;
     wire                  ReadNextMB_H_L0;
     wire [ADW-1:0]        ArrayData_L_L1;
+    wire [NC*(ADW)-1:0]   ArrayData_L_L1_rep;
     wire [ADW-1:0]        ArrayData_L_L1_dup;
     wire [ADW-1:0]        ArrayData_L_L1_raw;
     wire [AIW_L1-1:0]     ArrayAddress_L_L1;
     wire [ADW-1:0]        ArrayData_H_L1;
+    wire [NC*(ADW)-1:0]   ArrayData_H_L1_rep;
     wire [ADW-1:0]        ArrayData_H_L1_dup;
     wire [ADW-1:0]        ArrayData_H_L1_raw;
     wire [AIW_L1-1:0]     ArrayAddress_H_L1;
     wire [MW_out_L1-1:0]  NextLayer_M_L_L1;
+    wire [NC*(MW_out_L1)-1:0] NextLayer_M_L_L1_rep;
     wire [BW_out_L1-1:0]  NextLayer_B_L_L1;
+    wire [NC*(BW_out_L1)-1:0] NextLayer_B_L_L1_rep;
     wire [MW_out_L1-1:0]  NextLayer_M_H_L1;
+    wire [NC*(MW_out_L1)-1:0] NextLayer_M_H_L1_rep;
     wire [BW_out_L1-1:0]  NextLayer_B_H_L1;
+    wire [NC*(BW_out_L1)-1:0] NextLayer_B_H_L1_rep;
     wire [AIW_L1-1:0]     NextMB_Index_L_L1;
     wire [AIW_L1-1:0]     NextMB_Index_H_L1;
     wire                  MemReadEn_L_L1;
@@ -347,6 +412,7 @@ module mc_top #(
     // alike, and the MAX_NC guard's own check was passing for the wrong
     // reason while this stood.
     wire [NC-1:0] result_queued;
+    wire [NC-1:0] finish_q;   // WORK-PIPEFIN-01, driven by the result path below
     wire [NC-1:0] buf_wr_ready;
     wire [NC-1:0] buf_wr_last;
     wire [NC*RDIW-1:0] buf_rd_id;
@@ -404,7 +470,12 @@ module mc_top #(
     // core cannot begin the next read, so it cannot finish twice. A consumer
     // that always takes the result clears `queued` within N clocks, which is
     // inside the wrap-up the core does after Finish anyway.
-    assign InputDataReady_v = buf_valid_c & ~result_queued;
+    // WORK-PIPEFIN-01: with the result path registered, a finished core's
+    // result reaches the queue one clock later, so `queued` rises one clock
+    // later too; finish_q covers that clock (0 when PIPEFIN=0).
+    assign InputDataReady_v = buf_valid_c & ~(result_queued | finish_q);
+    // WORK-PIPEFIN-02: the buffer release, raw or registered
+    wire [NC-1:0] release_v = (PIPEFIN >= 2) ? finish_q : Finish_v;
 
     // `advance`: only the selected buffer is written, so the OR of the
     // per-buffer wr_last pulses is that buffer's "a whole read is in" --
@@ -585,7 +656,7 @@ module mc_top #(
                 // abandoned chunks sitting in the buffer for the next read to
                 // consume as its own - 443 results, all of them wrong, and no
                 // stall to point at the cause.
-                .release_read (Finish_v[bi]),
+                .release_read (release_v[bi]),
                 .ready      (buf_ready[bi]));
         end
     endgenerate
@@ -622,11 +693,35 @@ module mc_top #(
         end
     endgenerate
 
+    // WORK-PIPEFIN-01: optional register between the cores and the queue.
+    // The payload is captured on the same edge as Finish, so the read id is
+    // the one the buffer held when the core finished (release_read moves the
+    // buffer on only after that edge).
+    wire [NC*RW-1:0] result_payload_c;
+    wire [NC-1:0]    finish_c;
+    generate
+        if (PIPEFIN) begin : g_pipefin
+            reg [NC*RW-1:0] pay_q;
+            reg [NC-1:0]    fin_q;
+            always @(posedge Clk) begin
+                pay_q <= result_payload;
+                if (Reset) fin_q <= {NC{1'b0}}; else fin_q <= Finish_v;
+            end
+            assign result_payload_c = pay_q;
+            assign finish_c         = fin_q;
+            assign finish_q         = fin_q;
+        end else begin : g_nopipefin
+            assign result_payload_c = result_payload;
+            assign finish_c         = Finish_v;
+            assign finish_q         = {NC{1'b0}};
+        end
+    endgenerate
+
     wire [RW-1:0]    result_word;
     mc_result #(.N(NC), .RW(RW)) results (
         .Clk(Clk), .Reset(Reset),
-        .finish  (Finish_v),
-        .payload (result_payload),
+        .finish  (finish_c),
+        .payload (result_payload_c),
         .core_id (result_core),
         .result  (result_word),
         .valid   (result_valid),
@@ -683,15 +778,19 @@ module mc_top #(
         .end_h (ip_end_H_L1_v),
         .both  (rel_L1));
 
+    wire [NC-1:0] own_L1_sh, stall_L1_sh;   // the single shared copy's arbiter
+    wire [NC-1:0] own_L1_rep, stall_L1_rep; // WORK-L1REP-01 group arbiters
     mc_layer_arb #(.N(NC)) arb_L1 (
         .Clk(Clk), .Reset(Reset),
         .req   (ip_start_L1_v),
         .rel   (rel_L1),
         .port_idle (1'b0),
-        .own   (own_L1),
-        .stall (Interrupt_L1_v),
+        .own   (own_L1_sh),
+        .stall (stall_L1_sh),
         .busy  (),
         .rotated ());
+    assign own_L1          = (L1REP > 1) ? own_L1_rep   : own_L1_sh;
+    assign Interrupt_L1_v  = (L1REP > 1) ? stall_L1_rep : stall_L1_sh;
 
     // ---- layer 2 ----------------------------------------------------------
     wire [NC-1:0] own_L2;
@@ -1029,21 +1128,21 @@ module mc_top #(
     mc_mux #(.N(NC), .W(1)) mx_ReadNextMB_H_L0 (
         .sel(own_L0_sh), .din(ReadNextMB_H_L0_v), .dout(ReadNextMB_H_L0));
     mc_mux #(.N(NC), .W(AIW_L1)) mx_ArrayAddress_L_L1 (
-        .sel(own_L1), .din(ArrayAddress_L_L1_v), .dout(ArrayAddress_L_L1));
+        .sel(own_L1_sh), .din(ArrayAddress_L_L1_v), .dout(ArrayAddress_L_L1));
     mc_mux #(.N(NC), .W(AIW_L1)) mx_ArrayAddress_H_L1 (
-        .sel(own_L1), .din(ArrayAddress_H_L1_v), .dout(ArrayAddress_H_L1));
+        .sel(own_L1_sh), .din(ArrayAddress_H_L1_v), .dout(ArrayAddress_H_L1));
     mc_mux #(.N(NC), .W(AIW_L1)) mx_NextMB_Index_L_L1 (
-        .sel(own_L1), .din(NextMB_Index_L_L1_v), .dout(NextMB_Index_L_L1));
+        .sel(own_L1_sh), .din(NextMB_Index_L_L1_v), .dout(NextMB_Index_L_L1));
     mc_mux #(.N(NC), .W(AIW_L1)) mx_NextMB_Index_H_L1 (
-        .sel(own_L1), .din(NextMB_Index_H_L1_v), .dout(NextMB_Index_H_L1));
+        .sel(own_L1_sh), .din(NextMB_Index_H_L1_v), .dout(NextMB_Index_H_L1));
     mc_mux #(.N(NC), .W(1)) mx_MemReadEn_L_L1 (
-        .sel(own_L1), .din(MemReadEn_L_L1_v), .dout(MemReadEn_L_L1));
+        .sel(own_L1_sh), .din(MemReadEn_L_L1_v), .dout(MemReadEn_L_L1));
     mc_mux #(.N(NC), .W(1)) mx_MemReadEn_H_L1 (
-        .sel(own_L1), .din(MemReadEn_H_L1_v), .dout(MemReadEn_H_L1));
+        .sel(own_L1_sh), .din(MemReadEn_H_L1_v), .dout(MemReadEn_H_L1));
     mc_mux #(.N(NC), .W(1)) mx_ReadNextMB_L_L1 (
-        .sel(own_L1), .din(ReadNextMB_L_L1_v), .dout(ReadNextMB_L_L1));
+        .sel(own_L1_sh), .din(ReadNextMB_L_L1_v), .dout(ReadNextMB_L_L1));
     mc_mux #(.N(NC), .W(1)) mx_ReadNextMB_H_L1 (
-        .sel(own_L1), .din(ReadNextMB_H_L1_v), .dout(ReadNextMB_H_L1));
+        .sel(own_L1_sh), .din(ReadNextMB_H_L1_v), .dout(ReadNextMB_H_L1));
     mc_mux #(.N(NC), .W(AIW_L2)) mx_ArrayAddress_L_L2 (
         .sel(own_L2), .din(ArrayAddress_L_L2_v), .dout(ArrayAddress_L_L2));
     mc_mux #(.N(NC), .W(AIW_L2)) mx_ArrayAddress_H_L2 (
@@ -1157,6 +1256,8 @@ module mc_top #(
         .clkb (Clk), .enb (ReadNextMB_H_L2_q), .addrb (NextMB_Index_H_L2_q),
         .doutb (NextLayer_B_H_L2_raw));
 
+    genvar rg, rj;
+
     // ---- WORK-LVTBRAM-01: replicated read-only layer-0 tables ------------
     // LAYERREP=1: nothing below is built; the cores read the shared copy.
     // LAYERREP=R>1: R groups of L0GS = NC/R contiguous cores. Group g has its
@@ -1165,7 +1266,6 @@ module mc_top #(
     // L0GS cores only. Same ROM contents, same one-clock latency, same stall
     // protocol -- only the number of cores that can be in layer 0 at once
     // changes (1 -> R).
-    genvar rg, rj;
     generate
         if (LAYERREP > 1) begin : g_l0rep
             for (rg = 0; rg < LAYERREP; rg = rg + 1) begin : grp
@@ -1244,6 +1344,95 @@ module mc_top #(
             assign NextLayer_B_L_L0_rep = {NC*(BW_out_L0){1'b0}};
             assign NextLayer_M_H_L0_rep = {NC*(MW_out_L0){1'b0}};
             assign NextLayer_B_H_L0_rep = {NC*(BW_out_L0){1'b0}};
+        end
+    endgenerate
+
+    // ---- WORK-L1REP-01: replicated read-only layer-1 tables ------------
+    // L1REP=1: nothing below is built; the cores read the shared copy.
+    // L1REP=R>1: R groups of L1GS = NC/R contiguous cores. Group g has its
+    // own FIFO arbiter (same mc_layer_arb, N = L1GS), its own owner muxes and
+    // its own copy of the three layer-1 ROMs; its answer is broadcast to its
+    // L1GS cores only. Same ROM contents, same one-clock latency, same stall
+    // protocol -- only the number of cores that can be in layer 1 at once
+    // changes (1 -> R).
+    generate
+        if (L1REP > 1) begin : g_l1rep
+            for (rg = 0; rg < L1REP; rg = rg + 1) begin : grp
+                wire [L1GS-1:0] own, stall;
+                mc_layer_arb #(.N(L1GS)) arb (
+                    .Clk(Clk), .Reset(Reset),
+                    .req   (ip_start_L1_v[rg*L1GS +: L1GS]),
+                    .rel   (rel_L1[rg*L1GS +: L1GS]),
+                    .port_idle (1'b0),
+                    .own   (own),
+                    .stall (stall),
+                    .busy  (),
+                    .rotated ());
+                assign own_L1_rep[rg*L1GS +: L1GS]   = own;
+                assign stall_L1_rep[rg*L1GS +: L1GS] = stall;
+                wire [AIW_L1-1:0] r_ArrayAddress_L_L1;
+                wire [AIW_L1-1:0] r_ArrayAddress_H_L1;
+                wire [AIW_L1-1:0] r_NextMB_Index_L_L1;
+                wire [AIW_L1-1:0] r_NextMB_Index_H_L1;
+                wire [1-1:0] r_MemReadEn_L_L1;
+                wire [1-1:0] r_MemReadEn_H_L1;
+                wire [1-1:0] r_ReadNextMB_L_L1;
+                wire [1-1:0] r_ReadNextMB_H_L1;
+                wire [ADW-1:0] r_ArrayData_L_L1;
+                wire [ADW-1:0] r_ArrayData_H_L1;
+                wire [MW_out_L1-1:0] r_NextLayer_M_L_L1;
+                wire [BW_out_L1-1:0] r_NextLayer_B_L_L1;
+                wire [MW_out_L1-1:0] r_NextLayer_M_H_L1;
+                wire [BW_out_L1-1:0] r_NextLayer_B_H_L1;
+                mc_mux #(.N(L1GS), .W(AIW_L1)) mx_ArrayAddress_L_L1 (
+                    .sel(own), .din(ArrayAddress_L_L1_v[rg*L1GS*(AIW_L1) +: L1GS*(AIW_L1)]), .dout(r_ArrayAddress_L_L1));
+                mc_mux #(.N(L1GS), .W(AIW_L1)) mx_ArrayAddress_H_L1 (
+                    .sel(own), .din(ArrayAddress_H_L1_v[rg*L1GS*(AIW_L1) +: L1GS*(AIW_L1)]), .dout(r_ArrayAddress_H_L1));
+                mc_mux #(.N(L1GS), .W(AIW_L1)) mx_NextMB_Index_L_L1 (
+                    .sel(own), .din(NextMB_Index_L_L1_v[rg*L1GS*(AIW_L1) +: L1GS*(AIW_L1)]), .dout(r_NextMB_Index_L_L1));
+                mc_mux #(.N(L1GS), .W(AIW_L1)) mx_NextMB_Index_H_L1 (
+                    .sel(own), .din(NextMB_Index_H_L1_v[rg*L1GS*(AIW_L1) +: L1GS*(AIW_L1)]), .dout(r_NextMB_Index_H_L1));
+                mc_mux #(.N(L1GS), .W(1)) mx_MemReadEn_L_L1 (
+                    .sel(own), .din(MemReadEn_L_L1_v[rg*L1GS*(1) +: L1GS*(1)]), .dout(r_MemReadEn_L_L1));
+                mc_mux #(.N(L1GS), .W(1)) mx_MemReadEn_H_L1 (
+                    .sel(own), .din(MemReadEn_H_L1_v[rg*L1GS*(1) +: L1GS*(1)]), .dout(r_MemReadEn_H_L1));
+                mc_mux #(.N(L1GS), .W(1)) mx_ReadNextMB_L_L1 (
+                    .sel(own), .din(ReadNextMB_L_L1_v[rg*L1GS*(1) +: L1GS*(1)]), .dout(r_ReadNextMB_L_L1));
+                mc_mux #(.N(L1GS), .W(1)) mx_ReadNextMB_H_L1 (
+                    .sel(own), .din(ReadNextMB_H_L1_v[rg*L1GS*(1) +: L1GS*(1)]), .dout(r_ReadNextMB_H_L1));
+                Layer1_DataStructure ds (
+                    .clka (Clk), .ena (r_MemReadEn_L_L1), .addra (r_ArrayAddress_L_L1),
+                    .douta (r_ArrayData_L_L1),
+                    .clkb (Clk), .enb (r_MemReadEn_H_L1), .addrb (r_ArrayAddress_H_L1),
+                    .doutb (r_ArrayData_H_L1));
+                Layer2_Coeff_M cm (
+                    .clka (Clk), .ena (r_ReadNextMB_L_L1), .addra (r_NextMB_Index_L_L1),
+                    .douta (r_NextLayer_M_L_L1),
+                    .clkb (Clk), .enb (r_ReadNextMB_H_L1), .addrb (r_NextMB_Index_H_L1),
+                    .doutb (r_NextLayer_M_H_L1));
+                Layer2_Coeff_B cb (
+                    .clka (Clk), .ena (r_ReadNextMB_L_L1), .addra (r_NextMB_Index_L_L1),
+                    .douta (r_NextLayer_B_L_L1),
+                    .clkb (Clk), .enb (r_ReadNextMB_H_L1), .addrb (r_NextMB_Index_H_L1),
+                    .doutb (r_NextLayer_B_H_L1));
+                for (rj = 0; rj < L1GS; rj = rj + 1) begin : fan
+                    assign ArrayData_L_L1_rep[(rg*L1GS+rj)*(ADW) +: (ADW)] = r_ArrayData_L_L1;
+                    assign ArrayData_H_L1_rep[(rg*L1GS+rj)*(ADW) +: (ADW)] = r_ArrayData_H_L1;
+                    assign NextLayer_M_L_L1_rep[(rg*L1GS+rj)*(MW_out_L1) +: (MW_out_L1)] = r_NextLayer_M_L_L1;
+                    assign NextLayer_B_L_L1_rep[(rg*L1GS+rj)*(BW_out_L1) +: (BW_out_L1)] = r_NextLayer_B_L_L1;
+                    assign NextLayer_M_H_L1_rep[(rg*L1GS+rj)*(MW_out_L1) +: (MW_out_L1)] = r_NextLayer_M_H_L1;
+                    assign NextLayer_B_H_L1_rep[(rg*L1GS+rj)*(BW_out_L1) +: (BW_out_L1)] = r_NextLayer_B_H_L1;
+                end
+            end
+        end else begin : g_nol1rep
+            assign own_L1_rep   = {NC{1'b0}};
+            assign stall_L1_rep = {NC{1'b0}};
+            assign ArrayData_L_L1_rep = {NC*(ADW){1'b0}};
+            assign ArrayData_H_L1_rep = {NC*(ADW){1'b0}};
+            assign NextLayer_M_L_L1_rep = {NC*(MW_out_L1){1'b0}};
+            assign NextLayer_B_L_L1_rep = {NC*(BW_out_L1){1'b0}};
+            assign NextLayer_M_H_L1_rep = {NC*(MW_out_L1){1'b0}};
+            assign NextLayer_B_H_L1_rep = {NC*(BW_out_L1){1'b0}};
         end
     endgenerate
 
@@ -1395,16 +1584,22 @@ module mc_top #(
                 .MemReadEn_H_L0       (MemReadEn_H_L0_v[gi]),
                 .ReadNextMB_L_L0      (ReadNextMB_L_L0_v[gi]),
                 .ReadNextMB_H_L0      (ReadNextMB_H_L0_v[gi]),
-                .ArrayData_L_L1       ((ARRAYDUP != 0 && gi >= (NC+1)/2)
+                .ArrayData_L_L1       ((L1REP > 1) ? ArrayData_L_L1_rep[gi*(ADW) +: (ADW)]
+                                       : (ARRAYDUP != 0 && gi >= (NC+1)/2)
                                        ? ArrayData_L_L1_dup : ArrayData_L_L1),
                 .ArrayAddress_L_L1    (ArrayAddress_L_L1_v[gi*(AIW_L1) +: (AIW_L1)]),
-                .ArrayData_H_L1       ((ARRAYDUP != 0 && gi >= (NC+1)/2)
+                .ArrayData_H_L1       ((L1REP > 1) ? ArrayData_H_L1_rep[gi*(ADW) +: (ADW)]
+                                       : (ARRAYDUP != 0 && gi >= (NC+1)/2)
                                        ? ArrayData_H_L1_dup : ArrayData_H_L1),
                 .ArrayAddress_H_L1    (ArrayAddress_H_L1_v[gi*(AIW_L1) +: (AIW_L1)]),
-                .NextLayer_M_L_L1     (NextLayer_M_L_L1),
-                .NextLayer_B_L_L1     (NextLayer_B_L_L1),
-                .NextLayer_M_H_L1     (NextLayer_M_H_L1),
-                .NextLayer_B_H_L1     (NextLayer_B_H_L1),
+                .NextLayer_M_L_L1     ((L1REP > 1) ? NextLayer_M_L_L1_rep[gi*(MW_out_L1) +: (MW_out_L1)]
+                                       : NextLayer_M_L_L1),
+                .NextLayer_B_L_L1     ((L1REP > 1) ? NextLayer_B_L_L1_rep[gi*(BW_out_L1) +: (BW_out_L1)]
+                                       : NextLayer_B_L_L1),
+                .NextLayer_M_H_L1     ((L1REP > 1) ? NextLayer_M_H_L1_rep[gi*(MW_out_L1) +: (MW_out_L1)]
+                                       : NextLayer_M_H_L1),
+                .NextLayer_B_H_L1     ((L1REP > 1) ? NextLayer_B_H_L1_rep[gi*(BW_out_L1) +: (BW_out_L1)]
+                                       : NextLayer_B_H_L1),
                 .NextMB_Index_L_L1    (NextMB_Index_L_L1_v[gi*(AIW_L1) +: (AIW_L1)]),
                 .NextMB_Index_H_L1    (NextMB_Index_H_L1_v[gi*(AIW_L1) +: (AIW_L1)]),
                 .MemReadEn_L_L1       (MemReadEn_L_L1_v[gi]),

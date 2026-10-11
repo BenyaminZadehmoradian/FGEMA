@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="770" viewBox="0 0 1100 770" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+  <rect width="1100" height="770" fill="#ffffff"/>
+
+  <g transform="translate(60,0)">
+    <!-- ================= outer accelerator box ================= -->
+    <rect x="150" y="40" width="750" height="650" fill="none" stroke="#2e75b6" stroke-width="2.5"/>
+    <text x="160" y="60" font-size="15" font-weight="bold">FGEMA Accelerator</text>
+
+    <!-- ================= management layer group ================= -->
+    <rect x="165" y="72" width="200" height="440" rx="6" fill="none" stroke="#7f7f7f" stroke-width="1.3" stroke-dasharray="6,4"/>
+    <text x="265" y="88" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">Management Layer</text>
+
+    <!-- scheduler -->
+    <rect x="180" y="100" width="170" height="60" fill="#fff9c4" stroke="#c00000" stroke-width="2"/>
+    <text x="265" y="126" font-size="14" font-weight="bold" text-anchor="middle">Write Scheduler</text>
+    <text x="265" y="144" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">(mc_sched)</text>
+
+    <!-- read buffers (stacked x NC) -->
+    <rect x="188" y="192" width="170" height="80" fill="#e9fbf7" stroke="#00b0a0" stroke-width="2"/>
+    <rect x="184" y="196" width="170" height="80" fill="#e9fbf7" stroke="#00b0a0" stroke-width="2"/>
+    <rect x="180" y="200" width="170" height="80" fill="#e9fbf7" stroke="#00b0a0" stroke-width="2"/>
+    <text x="265" y="232" font-size="14" font-weight="bold" text-anchor="middle">Read Buffers ×NC</text>
+    <text x="265" y="250" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">(mc_buffer, one per core)</text>
+    <text x="265" y="266" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">read chunks + read ID</text>
+
+    <!-- start unit -->
+    <rect x="180" y="320" width="170" height="60" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
+    <text x="265" y="346" font-size="14" font-weight="bold" text-anchor="middle">Staggered Start</text>
+    <text x="265" y="364" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">(mc_start)</text>
+
+    <!-- result collector -->
+    <rect x="180" y="425" width="170" height="70" fill="#ddebf7" stroke="#2e75b6" stroke-width="2"/>
+    <text x="265" y="452" font-size="14" font-weight="bold" text-anchor="middle">Result Collector</text>
+    <text x="265" y="470" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">(mc_result,</text>
+    <text x="265" y="484" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">finish order)</text>
+
+    <!-- internal management arrows -->
+    <line x1="265" y1="160" x2="265" y2="198" stroke="#000" stroke-width="1.6"/><polygon points="265.0,198.0 269.0,189.0 261.0,189.0" fill="#000"/>
+    <text x="272" y="183" font-size="10" font-weight="bold">Write Select</text>
+    <line x1="265" y1="280" x2="265" y2="318" stroke="#000" stroke-width="1.6"/><polygon points="265.0,318.0 269.0,309.0 261.0,309.0" fill="#000"/>
+    <text x="272" y="303" font-size="10" font-weight="bold">Buffer Ready</text>
+
+    <!-- ================= GEMA cores (stack of NC) ================= -->
+    <rect x="428" y="92" width="240" height="360" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+    <rect x="422" y="98" width="240" height="360" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+    <rect x="416" y="104" width="240" height="360" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+    <rect x="410" y="110" width="240" height="360" fill="#dde9f6" stroke="#2e75b6" stroke-width="2"/>
+    <text x="420" y="130" font-size="14" font-weight="bold">GEMA Core</text>
+    <text x="640" y="130" font-size="11" font-weight="bold" text-anchor="end" fill="#2e75b6">×NC (NC = 4)</text>
+
+    <!-- inside the front core -->
+    <rect x="430" y="145" width="200" height="105" fill="#ece0f8" stroke="#7030a0" stroke-width="2"/>
+    <text x="530" y="180" font-size="15" font-weight="bold" text-anchor="middle">E-RMI Block</text>
+    <text x="530" y="200" font-size="11" font-weight="bold" text-anchor="middle" fill="#404040">PMM (L0–L2) + PML (L3)</text>
+    <text x="530" y="216" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">MIC / PEC units</text>
+    <text x="530" y="236" font-size="10" font-weight="bold" text-anchor="middle" fill="#7030a0">model data: shared copy below</text>
+
+    <rect x="430" y="290" width="92" height="62" fill="#fff9c4" stroke="#c00000" stroke-width="2"/>
+    <text x="476" y="318" font-size="13" font-weight="bold" text-anchor="middle">Controller</text>
+    <text x="476" y="335" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">+ ReadChunk</text>
+    <text x="476" y="346" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">Handling</text>
+
+    <rect x="538" y="290" width="92" height="62" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+    <text x="584" y="317" font-size="13" font-weight="bold" text-anchor="middle">Prefetching</text>
+    <text x="584" y="334" font-size="13" font-weight="bold" text-anchor="middle">Block</text>
+
+    <line x1="476" y1="290" x2="476" y2="252" stroke="#000" stroke-width="1.4"/><polygon points="476.0,252.0 472.0,261.0 480.0,261.0" fill="#000"/><polygon points="476.0,290.0 480.0,281.0 472.0,281.0" fill="#000"/>
+    <line x1="522" y1="321" x2="536" y2="321" stroke="#000" stroke-width="1.4"/><polygon points="536.0,321.0 527.0,317.0 527.0,325.0" fill="#000"/>
+    <line x1="584" y1="252" x2="584" y2="288" stroke="#000" stroke-width="1.4"/><polygon points="584.0,288.0 588.0,279.0 580.0,279.0" fill="#000"/>
+    <text x="589" y="274" font-size="9" font-weight="bold">Low/High</text>
+
+    <text x="530" y="392" font-size="11" font-weight="bold" text-anchor="middle" fill="#2e75b6">LISA.v — GEMA RTL, unmodified</text>
+    <text x="530" y="408" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">same core ×NC, each with its own buffer</text>
+
+    <!-- management <-> cores -->
+    <line x1="350" y1="240" x2="408" y2="240" stroke="#000" stroke-width="1.6"/><polygon points="408.0,240.0 399.0,236.0 399.0,244.0" fill="#000"/>
+    <text x="384" y="232" font-size="10" font-weight="bold" text-anchor="middle">Read Chunk</text>
+    <text x="379" y="254" font-size="9" font-weight="bold" text-anchor="middle" fill="#2e75b6">×NC</text>
+
+    <line x1="350" y1="340" x2="408" y2="340" stroke="#000" stroke-width="1.6"/><polygon points="408.0,340.0 399.0,336.0 399.0,344.0" fill="#000"/>
+    <text x="379" y="333" font-size="10" font-weight="bold" text-anchor="middle">Start ×NC</text>
+    <line x1="408" y1="364" x2="350" y2="364" stroke="#000" stroke-width="1.6"/><polygon points="350.0,364.0 359.0,368.0 359.0,360.0" fill="#000"/>
+    <text x="379" y="378" font-size="10" font-weight="bold" text-anchor="middle">Pip1 ×NC</text>
+
+    <line x1="408" y1="450" x2="352" y2="450" stroke="#000" stroke-width="1.6"/><polygon points="352.0,450.0 361.0,454.0 361.0,446.0" fill="#000"/>
+    <text x="379" y="436" font-size="10" font-weight="bold" text-anchor="middle">Finish,</text>
+    <text x="379" y="466" font-size="10" font-weight="bold" text-anchor="middle">Low/High ×NC</text>
+
+    <!-- ================= shared layer memories ================= -->
+    <rect x="395" y="535" width="320" height="135" fill="#d9f6f2" stroke="#00b0a0" stroke-width="2"/>
+    <text x="405" y="553" font-size="12" font-weight="bold">Shared Layer Memories (1 copy)</text>
+        <rect x="410" y="563" width="290" height="36" fill="#ffffff" stroke="#00b0a0" stroke-width="1.6"/>
+    <text x="555" y="579" font-size="12" font-weight="bold" text-anchor="middle">Layer Arbiter + Mux</text>
+    <text x="555" y="593" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(mc_layer_arb, mc_mux, one per layer)</text>
+    <g font-weight="bold" text-anchor="middle">
+      <rect x="410" y="615" width="66" height="45" fill="#ffffff" stroke="#7030a0" stroke-width="1.6"/>
+      <text x="443" y="634" font-size="12">L0</text><text x="443" y="650" font-size="9" fill="#404040">MC/PEC DS</text>
+      <rect x="484" y="615" width="66" height="45" fill="#ffffff" stroke="#7030a0" stroke-width="1.6"/>
+      <text x="517" y="634" font-size="12">L1</text><text x="517" y="650" font-size="9" fill="#404040">MC/PEC DS</text>
+      <rect x="558" y="615" width="66" height="45" fill="#ffffff" stroke="#7030a0" stroke-width="1.6"/>
+      <text x="591" y="634" font-size="12">L2</text><text x="591" y="650" font-size="9" fill="#404040">MC/PEC DS</text>
+      <rect x="632" y="615" width="66" height="45" fill="#ffffff" stroke="#7030a0" stroke-width="1.6"/>
+      <text x="665" y="634" font-size="12">L3</text><text x="665" y="650" font-size="9" fill="#404040">MC DS</text>
+    </g>
+    <line x1="443" y1="599" x2="443" y2="615" stroke="#000" stroke-width="1.3"/>
+    <line x1="517" y1="599" x2="517" y2="615" stroke="#000" stroke-width="1.3"/>
+    <line x1="591" y1="599" x2="591" y2="615" stroke="#000" stroke-width="1.3"/>
+    <line x1="665" y1="599" x2="665" y2="615" stroke="#000" stroke-width="1.3"/>
+
+    <!-- cores <-> layer memories -->
+    <line x1="610" y1="470" x2="610" y2="561" stroke="#000" stroke-width="1.6"/><polygon points="610.0,561.0 614.0,552.0 606.0,552.0" fill="#000"/>
+    <text x="604" y="505" font-size="10" font-weight="bold" text-anchor="end">Layer Request /</text>
+    <text x="604" y="518" font-size="10" font-weight="bold" text-anchor="end">Model Index ×NC</text>
+    <line x1="642" y1="561" x2="642" y2="472" stroke="#000" stroke-width="1.6"/><polygon points="642.0,472.0 638.0,481.0 646.0,481.0" fill="#000"/>
+    <text x="649" y="505" font-size="10" font-weight="bold">Coefficients /</text>
+    <text x="649" y="518" font-size="10" font-weight="bold">PEC Data</text>
+
+    <!-- ================= memory interface ================= -->
+    <rect x="740" y="95" width="125" height="170" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+    <text x="802" y="135" font-size="14" font-weight="bold" text-anchor="middle">Channel Pool</text>
+    <text x="802" y="153" font-size="13" font-weight="bold" text-anchor="middle">+ Burst Merge</text>
+    <text x="802" y="171" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#404040">(mc_portpool)</text>
+    <text x="802" y="200" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">cores 0, 1 (L+H) → Ch. 1</text>
+    <text x="802" y="214" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">cores 2, 3 (L+H) → Ch. 2</text>
+    <text x="802" y="234" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">L+H words of a core</text>
+    <text x="802" y="247" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">fetched once</text>
+
+    <!-- IIT switches (Mux-style trapezoids, as in the GEMA figures) -->
+    <polygon points="760,292 800,304 800,368 760,380" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+    <text transform="translate(784,336) rotate(-90)" font-size="11" font-weight="bold" text-anchor="middle">Switch</text>
+    <text x="780" y="395" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">mc_port</text>
+    <polygon points="760,412 800,424 800,488 760,500" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+    <text transform="translate(784,456) rotate(-90)" font-size="11" font-weight="bold" text-anchor="middle">Switch</text>
+    <text x="780" y="515" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">mc_port</text>
+
+    <!-- cores <-> memory interface -->
+    <line x1="650" y1="160" x2="738" y2="160" stroke="#000" stroke-width="1.6"/><polygon points="738.0,160.0 729.0,156.0 729.0,164.0" fill="#000"/>
+    <text x="673" y="153" font-size="9.5" font-weight="bold">Address L/H</text>
+    <line x1="738" y1="205" x2="652" y2="205" stroke="#000" stroke-width="1.6"/><polygon points="652.0,205.0 661.0,209.0 661.0,201.0" fill="#000"/>
+    <text x="673" y="198" font-size="9.5" font-weight="bold">MemData L/H</text>
+    <text x="673" y="220" font-size="9" font-weight="bold" fill="#2e75b6">×NC</text>
+
+    <line x1="650" y1="336" x2="758" y2="336" stroke="#000" stroke-width="1.6"/><polygon points="758.0,336.0 749.0,332.0 749.0,340.0" fill="#000"/><polygon points="650.0,336.0 659.0,340.0 659.0,332.0" fill="#000"/>
+    <text x="673" y="329" font-size="9.5" font-weight="bold">TI Addr/Index L</text>
+    <text x="673" y="350" font-size="9" font-weight="bold" fill="#2e75b6">×NC</text>
+    <line x1="650" y1="440" x2="758" y2="440" stroke="#000" stroke-width="1.6"/><polygon points="758.0,440.0 749.0,436.0 749.0,444.0" fill="#000"/><polygon points="650.0,440.0 659.0,444.0 659.0,436.0" fill="#000"/>
+    <text x="673" y="433" font-size="9.5" font-weight="bold">TI Addr/Index H</text>
+    <text x="673" y="454" font-size="9" font-weight="bold" fill="#2e75b6">×NC</text>
+
+    <!-- interface -> DRAM channels -->
+    <g font-size="9.5" font-weight="bold">
+      <line x1="865" y1="112" x2="928" y2="112" stroke="#000" stroke-width="1.6"/><polygon points="928.0,112.0 919.0,108.0 919.0,116.0" fill="#000"/>
+      <text x="869" y="107" font-size="9">Ch.1 Address</text>
+      <line x1="928" y1="150" x2="867" y2="150" stroke="#000" stroke-width="1.6"/><polygon points="867.0,150.0 876.0,154.0 876.0,146.0" fill="#000"/>
+      <text x="869" y="164" font-size="9">Ch.1 Data</text>
+      <line x1="865" y1="212" x2="928" y2="212" stroke="#000" stroke-width="1.6"/><polygon points="928.0,212.0 919.0,208.0 919.0,216.0" fill="#000"/>
+      <text x="869" y="207" font-size="9">Ch.2 Address</text>
+      <line x1="928" y1="250" x2="867" y2="250" stroke="#000" stroke-width="1.6"/><polygon points="867.0,250.0 876.0,254.0 876.0,246.0" fill="#000"/>
+      <text x="869" y="264" font-size="9">Ch.2 Data</text>
+
+      <line x1="800" y1="318" x2="928" y2="318" stroke="#000" stroke-width="1.6"/><polygon points="928.0,318.0 919.0,314.0 919.0,322.0" fill="#000"/>
+      <text x="808" y="313">Ch. 3 Address</text>
+      <line x1="928" y1="356" x2="802" y2="356" stroke="#000" stroke-width="1.6"/><polygon points="802.0,356.0 811.0,360.0 811.0,352.0" fill="#000"/>
+      <text x="808" y="370">Ch. 3 Data</text>
+      <line x1="800" y1="438" x2="928" y2="438" stroke="#000" stroke-width="1.6"/><polygon points="928.0,438.0 919.0,434.0 919.0,442.0" fill="#000"/>
+      <text x="808" y="433">Ch. 4 Address</text>
+      <line x1="928" y1="476" x2="802" y2="476" stroke="#000" stroke-width="1.6"/><polygon points="802.0,476.0 811.0,480.0 811.0,472.0" fill="#000"/>
+      <text x="808" y="490">Ch. 4 Data</text>
+    </g>
+
+    <!-- ================= DRAM channel memory controllers (outside) ================= -->
+    <g font-weight="bold" text-anchor="middle">
+      <rect x="930" y="85" width="52" height="95" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+      <text transform="translate(952,132) rotate(90)" font-size="11">DRAM Channel 1</text>
+      <text transform="translate(967,132) rotate(90)" font-size="9" fill="#404040">IP-BWT / CPO</text>
+      <rect x="930" y="185" width="52" height="95" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+      <text transform="translate(952,232) rotate(90)" font-size="11">DRAM Channel 2</text>
+      <text transform="translate(967,232) rotate(90)" font-size="9" fill="#404040">IP-BWT / CPO</text>
+      <rect x="930" y="290" width="52" height="95" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+      <text transform="translate(952,337) rotate(90)" font-size="11">DRAM Channel 3</text>
+      <text transform="translate(967,337) rotate(90)" font-size="9" fill="#404040">IIT (L)</text>
+      <rect x="930" y="410" width="52" height="95" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
+      <text transform="translate(952,457) rotate(90)" font-size="11">DRAM Channel 4</text>
+      <text transform="translate(967,457) rotate(90)" font-size="9" fill="#404040">IIT (H)</text>
+    </g>
+    <text x="956" y="530" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">same 4 channels</text>
+    <text x="956" y="542" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">and timing as GEMA</text>
+
+    <!-- ================= external I/O (red, as in the GEMA figures) ================= -->
+    <g font-size="10" font-weight="bold">
+      <line x1="-48" y1="122" x2="178" y2="122" stroke="#c00000" stroke-width="1.8"/><polygon points="178.0,122.0 169.0,118.0 169.0,126.0" fill="#c00000"/>
+      <text x="-46" y="116">Fill Valid</text>
+      <line x1="178" y1="142" x2="-48" y2="142" stroke="#c00000" stroke-width="1.8"/><polygon points="-48.0,142.0 -39.0,146.0 -39.0,138.0" fill="#c00000"/>
+      <text x="-46" y="156">Fill Ready</text>
+
+      <line x1="-48" y1="222" x2="178" y2="222" stroke="#c00000" stroke-width="1.8"/><polygon points="178.0,222.0 169.0,218.0 169.0,226.0" fill="#c00000"/>
+      <text x="-46" y="216">Read Sequences (fill_data)</text>
+      <line x1="-48" y1="262" x2="178" y2="262" stroke="#c00000" stroke-width="1.8"/><polygon points="178.0,262.0 169.0,258.0 169.0,266.0" fill="#c00000"/>
+      <text x="-46" y="256">Config: NumOfReads, NumOfChunks</text>
+
+      <line x1="178" y1="478" x2="-48" y2="478" stroke="#c00000" stroke-width="1.8"/><polygon points="-48.0,478.0 -39.0,482.0 -39.0,474.0" fill="#c00000"/>
+      <text x="-46" y="472">Results: Read ID, Low, High,</text>
+      <text x="-46" y="492">True/False, Core ID</text>
+    </g>
+  </g>
+
+  <!-- caption, paper style -->
+  <text x="550" y="722" font-size="14" text-anchor="middle">Fig. 1.  The general architecture of the FGEMA accelerator (NC = 4).</text>
+  <text x="550" y="744" font-size="11" text-anchor="middle" fill="#404040">Blue: unmodified GEMA cores (LISA.v). Dashed: FGEMA management layer. Layer memories are one shared copy (BRAM equal to GEMA);</text>
+  <text x="550" y="759" font-size="11" text-anchor="middle" fill="#404040">the four DRAM channels and their interface are GEMA's own, unchanged; all cores share them through the pool and the switches.</text>
+</svg>

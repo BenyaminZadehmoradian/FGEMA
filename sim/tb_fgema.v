@@ -1,26 +1,25 @@
-//===== MCGEMA CHANGE #1 START : ADDED vs GEMA (6 line(s)) — file header =====
+//===== MCGEMA CHANGE #1 START : ADDED vs GEMA (8 line(s)) — file header =====
 // tb_fgema.v -- GEMA's own single-core testbench (LISA_TB.v, gema-singlecore) adapted
-// to the multicore FGEMA top (mc_top: NC unmodified GEMA cores + management layer).
+// to the FGEMA multicore top (mc_top of mcgema-clean over unmodified GEMA cores).
+// The same 26 numbered changes are used for GEMA-X's tb_gemax.v (*cross-study*).
+// mc_top options other than NC, FEEDW and POOL are set by the defaults in mc_top.v.
 // Every line outside the numbered change markers is GEMA's LISA_TB.v byte for byte
 // (line endings normalized CRLF -> LF). Every edit is inside a marker, numbered in
 // file order; '- GEMA had:' lines quote the GEMA lines an edit replaced or removed.
-// Target: L=1024 nt, 500 reads, 2% error. Default: arm g at NC=6.
+// Target: L=1024 nt, 500 reads, 2% error. Default: NC=4, POOL=1, FEEDW=1.
 //===== MCGEMA CHANGE #1 END =====
  
 `timescale 1 ns / 1 ns
 
-//===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (10 new line(s), replaces 1) — new top name; NC and the arm-g parameters as top-level parameters =====
+//===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (7 new line(s), replaces 1) — new top name; NC, POOL and FEEDW as top-level parameters =====
 //       - GEMA had: module LISA_TB;
 module tb_fgema;
 
-// FGEMA configuration (arm g by default). Override with fuse -generic_top K=V.
-parameter NC            = 6;      // number of GEMA cores
+// FGEMA configuration. Override with fuse -generic_top K=V; the other mc_top
+// options (LAYERREP, POOLHOLDFIX, PIPEFEED, POOLLOOKAHEAD) are mc_top defaults.
+parameter NC            = 4;      // number of GEMA cores (4 = the 100 MHz point)
 parameter POOL          = 1;
-parameter FEEDW         = 4;      // chunks per feed transfer
-parameter LAYERREP      = NC/2;   // must divide NC
-parameter POOLHOLDFIX   = 1;
-parameter PIPEFEED      = 1;
-parameter POOLLOOKAHEAD = 1;
+parameter FEEDW         = 1;      // chunks per feed transfer
 //===== MCGEMA CHANGE #2 END =====
 
 localparam HalfPeriod = 5;
@@ -173,7 +172,7 @@ integer BurstCounter_H   = 0;
 //       - GEMA had: integer StartFlag        = 0;
 //===== MCGEMA CHANGE #13 END =====
 
-//===== MCGEMA CHANGE #14 START : MODIFIED vs GEMA (51 new line(s), replaces 56) — mc_top instead of LISA; its memory ports go to GEMA's memory models, its result stream to GEMA's result nets =====
+//===== MCGEMA CHANGE #14 START : MODIFIED vs GEMA (50 new line(s), replaces 56) — mc_top instead of LISA; its memory ports go to GEMA's memory models, its result stream to GEMA's result nets =====
 //       - GEMA had: LISA UUT
 //       - GEMA had: 	 (.Clk                (Clk),
 //       - GEMA had: 	  .Reset              (Reset),
@@ -237,8 +236,7 @@ wire            cfg_ready;
 wire [15:0]     result_id;        // which read a result answers
 integer         produced  = 0;    // results received
 
-mc_top #(.NC(NC), .FEEDW(FEEDW), .POOL(POOL), .LAYERREP(LAYERREP),
-         .POOLHOLDFIX(POOLHOLDFIX), .PIPEFEED(PIPEFEED), .POOLLOOKAHEAD(POOLLOOKAHEAD)) UUT
+mc_top #(.NC(NC), .FEEDW(FEEDW), .POOL(POOL)) UUT
 	 (.Clk                (Clk),
 	  .Reset              (Reset),
 	  .N                  (N),
@@ -439,7 +437,7 @@ end
 //===== MCGEMA CHANGE #20 END =====
 
 
-//===== MCGEMA CHANGE #21 START : MODIFIED vs GEMA (15 new line(s), replaces 70) — GEMA's end block (stop on Done, per-read profiling files) replaced by a minimal stall watchdog =====
+//===== MCGEMA CHANGE #21 START : MODIFIED vs GEMA (17 new line(s), replaces 70) — GEMA's end block (stop on Done, per-read profiling files) replaced by a minimal stall watchdog =====
 //       - GEMA had: always @ (posedge Clk) begin
 //       - GEMA had: 
 //       - GEMA had: if(StartFlag) begin
@@ -514,20 +512,22 @@ end
 // writer below once all NReads results are back, printing ccc (clocks from time 0).
 // No-progress watchdog: FATAL instead of a silent hang if results stop coming.
 integer last_produced = 0;
-integer quiet         = 0;
-always begin
-	#20000;
-	if (produced == last_produced) quiet = quiet + 1;
-	else                           quiet = 0;
-	last_produced = produced;
-	if (quiet > 8) begin
+integer quiet         = 0;    // clocks since the last result
+always @ (posedge Clk) begin
+	if (produced != last_produced) begin
+		last_produced <= produced;
+		quiet         <= 0;
+	end
+	else
+		quiet <= quiet + 1;
+	if (quiet > 20000) begin
 		$display("FATAL: no-progress stall (%0d results)", produced);
 		$stop;
 	end
 end
 //===== MCGEMA CHANGE #21 END =====
 
-//===== MCGEMA CHANGE #22 START : MODIFIED vs GEMA (40 new line(s), replaces 58) — read feed: valid/ready handshake to mc_top instead of GEMA's Finish/InputDataReceived feed =====
+//===== MCGEMA CHANGE #22 START : MODIFIED vs GEMA (43 new line(s), replaces 58) — read feed: valid/ready handshake to mc_top instead of GEMA's Finish/InputDataReceived feed =====
 //       - GEMA had: always @ (posedge Finish or posedge Reset)
 //       - GEMA had: begin
 //       - GEMA had: 	if (Reset) begin
@@ -590,16 +590,19 @@ end
 // presents chunks j..j+FEEDW-1 of read i and advances only on an accepted transfer.
 // Chunk 0 and chunk j>0 are cut from Reads exactly as GEMA's feed cut them; lanes past
 // the read's last chunk are zero. NumOfChunks is handed over once, before the first chunk.
-initial begin
-	wait (Reset === 1'b1);
-	wait (Reset === 1'b0);
-	@(negedge Clk);
-	wait (cfg_ready === 1'b1);
-	@(negedge Clk);
-	cfg_valid = 1;
-	@(posedge Clk); #1;
-	cfg_valid = 0;
-	cfg_done  = 1;
+always @ (posedge Clk) begin
+	if (Reset) begin
+		cfg_valid <= 1'b0;
+		cfg_done  <= 1'b0;
+	end
+	else if (!cfg_done) begin
+		if (cfg_valid && cfg_ready) begin   // accepted on this edge
+			cfg_valid <= 1'b0;
+			cfg_done  <= 1'b1;
+		end
+		else
+			cfg_valid <= 1'b1;            // held until mc_top takes it
+	end
 end
 
 assign InputDataReady = !Reset && cfg_done && (i < NR);

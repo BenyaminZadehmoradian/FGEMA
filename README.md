@@ -1,159 +1,245 @@
-# FGEMA: minimal test package
+# FGEMA: four unmodified GEMA cores at 100 MHz
 
 **FGEMA** runs several **unmodified** GEMA cores in parallel on one FPGA.
-GEMA is an FPGA exact genome mapper built on a learned index: a hierarchical
-prediction model (layers 0 to 3) followed by a correction step. FGEMA adds a
-management layer around the frozen GEMA cores: read buffers and feed, a core
-scheduler, start and result collection, tagged shared memory ports, and a
-channel pool that merges duplicate memory requests. No line of the GEMA core is
-changed.
+GEMA is an exact genome read mapper built on a learned index: a four-layer
+prediction model (E-RMI) followed by a correction step and a prefetching block
+that compares the rest of the read with the reference. FGEMA adds a management
+layer around the GEMA cores (read buffers, write scheduler, staggered start,
+result collector, shared layer memories, shared memory ports and a channel pool).
+**No line of the GEMA core is changed.**
 
-This package contains only what you need to simulate the whole FGEMA system
-with Xilinx ISim (ISE 14.7) on one input set: L = 1024 nt, 500 reads, 2 % error.
-The default top is the best configuration, **arm g at NC = 6 cores**:
+This package holds exactly one configuration, the one that reaches 100 MHz:
+**4 cores** on a Xilinx Kintex-7 `xc7k410t-3-fbg900`, ISE 14.7. Every file in it
+is used, either by the simulation or by the implementation.
 
-```
-POOL=1  FEEDW=4  LAYERREP=NC/2  POOLHOLDFIX=1  PIPEFEED=1  POOLLOOKAHEAD=1
-```
+![FGEMA architecture](docs/fgema_architecture.svg)
+
+## Results at a glance
+
+Input: read length L = 1024 nt, 2 % errors, 500 reads, 10 M-nt reference.
+
+| | FGEMA, 4 cores |
+|---|---|
+| Clock (post place-and-route, real pins, MAP seed 3) | **100.000 MHz, 0 timing errors** |
+| Clock cycles for the 500 reads | **49,614** |
+| Run time at 100 MHz | **496.1 µs** |
+| Results correct | **500 of 500 reads identical to GEMA** (490 mapped, 10 not mapped) |
+| Slice LUTs / Slices / RAMB36 / RAMB18 / DSP48E1 / IOB | 47,596 / 17,121 / 393 / 86 / 544 / 466 |
+
+For reference, the original single-core GEMA takes 162,578 cycles on the same
+500 reads with its own testbench, so four FGEMA cores are 3.28× faster in cycles.
+(That count is derived from GEMA's stop time; it was not measured with this package.)
 
 ## Files
 
 ```
-rtl/   all RTL of the system, flat (42 .v + 11 .mif)
-       fgema_top.v       optional wrapper for your own design: mc_top with the arm-g
-                         parameters as defaults, NC=6 (the testbench instantiates mc_top directly)
-       mc_*.v            FGEMA management layer (mc_top is generated; mc_buffer, mc_sched,
-                         mc_start, mc_result, mc_port, mc_portpool, mc_queue, ...)
-       LISA*.v, Layer*.v, Prediction*.v, MemRange*.v, MemoryController.v,
-       ReadChunkHandling.v, RightMost.v
-                         the frozen GEMA core
-       Layer*_*.v, L1_M_Mem.v + *.mif
-                         CoreGen block-memory wrappers (behavioural, XilinxCoreLib)
-                         and their ROM initialisation files
-tb/    tb_fgema.v        the whole-system testbench: GEMA's own single-core testbench
-                         (LISA_TB.v) adapted to mc_top, with GEMA's reference memory
-                         model unchanged (two channels, 8-word bursts, tCAS 11 ns at a
-                         10 ns clock); every edit is a numbered change (see below)
-       fgema.prj         fuse project file (paths relative to tb/)
-       isim_run.tcl      ISim batch script (run all; quit)
-       expected_L1024_500_2.txt
-                         expected answer per read, from single-core GEMA
-data/  *.txt.xz          the inputs: genome (SRAM_10M), transformed index, 21 prediction
-                         tables, and the read set InexactReads_1024_500_SRAM_2
-       SHA256SUMS.xz.txt sha256 of the compressed files
-       SHA256SUMS.txt    sha256 of the unpacked files
-       unpack.sh         unpacks into data/unpacked/ and checks both lists
+rtl/        the design: 27 files
+            mc_top.v       FGEMA top: NC GEMA cores + the management layer (generated)
+            mc_*.v         management layer: mc_buffer (read buffer per core), mc_sched
+                           (write scheduler), mc_start (staggered start), mc_result
+                           (result collector), mc_layer_arb / mc_lane_join / mc_mux
+                           (one shared copy of the layer memories), mc_portpool
+                           (channel pool, DRAM channels 1-2), mc_port (IIT ports,
+                           channels 3-4), mc_queue
+            LISA*.v, Layer0-3.v, Prediction*.v, MemRange*.v, MemoryController.v,
+            ReadChunkHandling.v, RightMost.v
+                           the GEMA core, unmodified
+sim/        behavioural simulation (ISim)
+            tb_fgema.v     GEMA's own testbench adapted to mc_top (26 numbered changes)
+            fgema.prj      fuse project
+            isim_run.tcl   ISim batch script
+            run_sim.sh     compile, run and check, in one command
+            check_results.py   per-read comparison with GEMA's output
+            expected_L1024_500_2.txt   GEMA's answer for every read
+            ip/            CoreGen wrappers of the 11 layer-memory IP cores + ROM contents (.mif)
+impl/       implementation on package pins
+            mc_pins.v      top: mc_top's functional interface wired straight to pins
+            mc_pins.ucf    the exact constraints of the reported run
+            build.sh       XST -> NGDBuild -> MAP -> PAR -> TRCE with the reported options
+            ip/            netlists (.ngc) of the 11 layer-memory IP cores
+data/       inputs, xz-compressed (genome, transformed index, 21 prediction tables,
+            the read set), sha256 lists and unpack.sh
+docs/       fgema_architecture.svg
 ```
 
-## Requirements
+`sim/ip/*.v` serve both flows: ISim simulates them, XST reads only their module
+headers and takes the netlists from `impl/ip/*.ngc`.
 
-* Linux x86-64 with **Xilinx ISE 14.7** (ISim P.20131013). The commands below
-  assume `/opt/Xilinx/14.7/ISE_DS`; change the path if yours is elsewhere.
-* `xz` and `sha256sum`.
-* Disk: about 1.7 GB for the unpacked data. RAM: about 3 GB for fuse; the
-  simulation loads the whole genome into memory, so allow several GB.
+## Configuration
 
-## Run
+`NC = 4` and `POOL = 1` are passed at the top: by `tb_fgema` in simulation, and by
+the XST `-generics` in `build.sh`. Every other option is the default in `mc_top.v`:
 
-From the package root. Source the ISE settings only inside a subshell
-(`bash -c '...'`), because they can break other tools in your shell.
+| Parameter | Value | Meaning |
+|---|---|---|
+| `NC` | 4 | number of GEMA cores |
+| `POOL` | 1 | channel pool: both lanes (L and H) of a core use the same DRAM channel, so a word both lanes ask for in the same cycle is read once. Cores 0-1 use channel 1, cores 2-3 use channel 2 |
+| `POOLMERGE` | 2 | the merge also covers words inside bursts |
+| `POOLHOLDFIX` | 1 | a merged word is held on the H lane until its own next Ready |
+| `POOLLOOKAHEAD` | 1 | channel grant computed from valid bits only (timing) |
+| `PIPEFEED` | 1 | one register stage on the chunk feed into the cores (timing) |
+| `LAYERREP`, `L1REP` | 1 | **one** shared copy of the layer-0/1/2 memories, so the model memories use exactly the BRAM of one GEMA |
+| `FEEDW` | 1 | one 42-bit chunk per feed transfer |
+| `BUFDEPTH` | 200 | chunks per read buffer (reads up to 4,200 nt) |
+
+### Memory interface
+
+The testbench drives GEMA's own memory models, unchanged: four channels, the same
+signals, burst behaviour and latency (tRCD = tCAS = 11 ns at a 10 ns clock).
+
+| Channel | mc_top pins | Data | Used by |
+|---|---|---|---|
+| 1 | `gen_l_*`, `Burst_L`, `BurstEnd_L` | IP-BWT / CPO | both lanes of cores 0 and 1 (channel pool) |
+| 2 | `gen_h_*`, `Burst_H`, `BurstEnd_H` | IP-BWT / CPO | both lanes of cores 2 and 3 (channel pool) |
+| 3 | `ti_l_*` | IIT | the L lane of every core (switched) |
+| 4 | `ti_h_*` | IIT | the H lane of every core (switched) |
+
+The pin names come from GEMA, where channel 1 carried only the L lane and channel 2
+only the H lane. With `POOL = 1` each of them carries both lanes of two cores.
+
+## 1. Simulation
+
+Requirements: Linux x86-64, Xilinx ISE 14.7 at `/opt/Xilinx/14.7/ISE_DS` (edit `ISE=`
+in the scripts otherwise), `xz`, `sha256sum`, `python3`, about 1.7 GB of disk for the
+unpacked data and a few GB of RAM.
 
 ```bash
-# 1. unpack the inputs and check every sha256 (fails on any mismatch)
-./data/unpack.sh
-
-# 2. a fresh run directory: ISim reads the .mif and data files from the
-#    current directory and APPENDS to its result files, so always start clean
-rm -rf run && mkdir run && cd run
-ln -s ../rtl/*.mif .
-ln -s ../data/unpacked/* .
-
-# 3. compile and run (default: arm g, NC=6). Takes about 1 minute each.
-bash -c 'source /opt/Xilinx/14.7/ISE_DS/settings64.sh >/dev/null &&
-  fuse -intstyle ise -incremental -prj ../tb/fgema.prj \
-       -L xilinxcorelib_ver -L unisims_ver -o fgema_sim.exe work.tb_fgema &&
-  ./fgema_sim.exe -tclbatch ../tb/isim_run.tcl' | tee sim.out
-
-# 4. check the answers against single-core GEMA
-awk '{ if ($13==1) print $1, $13, $10, $4, $7; else print $1, $13, $10, "-", "-" }' \
-    ReadId_Results_1024_500_LISA_2.txt | sort -n \
-  | diff - ../tb/expected_L1024_500_2.txt && echo "RESULTS PASS"
+./sim/run_sim.sh            # mc_top with its debug outputs
+./sim/run_sim.sh nodebug    # mc_top with MCGEMA_NO_DEBUG_PORTS: the RTL that impl/ implements
 ```
 
-fuse prints a few `HDLCompiler:1016 Port ... is not connected` warnings
-(unused debug ports and GEMA's own unconnected `Init` pins). They are expected.
-The simulation also prints a few `blk_mem_gen_v7_3 WARNING: Address ... is
-outside range` lines from GEMA's own block memories; they are expected too.
-
-## Expected result
-
-The simulation ends with
+The first run unpacks `data/` into `data/unpacked/` and checks every sha256. Each
+run takes about a minute and prints:
 
 ```
-ALL PASS  (500 results, 36139 clocks)
+ALL PASS  (500 results, 49614 clocks)
+reads 500, results 500, mapped 490, unmapped 10, mismatches 0
+PASS: every read agrees with GEMA
 ```
 
-and step 4 prints `RESULTS PASS`.
+Both variants give exactly this output. `MCGEMA_NO_DEBUG_PORTS` only removes the
+per-core debug outputs from mc_top's port list; the testbench does not use them.
 
-* `ALL PASS` means all 500 reads produced a result. If results stop coming
-  for 180 us of simulated time, the testbench prints `FATAL: no-progress stall`
-  instead of hanging. The clock count is GEMA's own clock counter (`ccc`, every
-  clock from time 0) at the clock the last result comes back: the measured run
-  time of the batch in cycles.
-* `ALL PASS` does **not** check the answers. Step 4 does. The testbench writes
-  `GenomePosition_Results_1024_500_LISA_2.txt` (one line per result, in
-  completion order) and `ReadId_Results_1024_500_LISA_2.txt` (the same lines
-  with the read number, 0..499, in front). Step 4 compares every read with
-  `tb/expected_L1024_500_2.txt`, which holds the answers of the original
-  single-core GEMA for the same reads, as `read True False Low High`. The
-  found/not-found decision must match for every read, and Low/High must match
-  for every mapped read (490 of 500). For a not-found read (10 of 500),
-  Low/High are residue that GEMA does not define, so they are written as `-`.
-  Any difference is printed by `diff` and `RESULTS PASS` does not appear.
+* `ALL PASS` means every read produced a result. It does **not** check the answers.
+  If no result arrives for 20,000 clocks (200 µs) the testbench prints
+  `FATAL: no-progress stall` instead of hanging.
+* `check_results.py` checks the answers. It compares every read in
+  `ReadId_Results_1024_500_LISA_2.txt` with `sim/expected_L1024_500_2.txt` (GEMA's
+  output, `read True False Low High`). For every read the found/not-found flags must
+  match. For the 490 found reads, Low and High must also match. For the 10 reads
+  GEMA does not find, GEMA does not define Low and High (`-`).
+* fuse prints some `Port ... is not connected` warnings, and ISim prints a few
+  `blk_mem_gen_v7_3 WARNING: Address ... is outside range` lines from GEMA's block
+  memories. Both are expected.
 
-## Changing NC and the other parameters
+### How the cycle count is measured
 
-`NC` and the arm-g parameters are parameters of `tb_fgema`, passed down to
-`mc_top`. Override them at compile time with `-generic_top K=V` (one per
-parameter) and use a fresh run directory. Keep `LAYERREP` a divisor of `NC`.
+The count is GEMA's own testbench clock counter `ccc`, unchanged from GEMA:
+`ccc = ccc + 1` on **every rising clock edge from simulation time 0**. The
+testbench prints it when the **500th result** has been written. It therefore
+covers the whole batch:
 
-Example: the published 4-core baseline with the channel pool only
-(`POOL=1`, everything else at the mc_top default):
+1. reset (high from 5 ns to 35 ns, three clocks);
+2. the configuration handshake (`NumOfReads = 500`, `NumOfChunks = 49`);
+3. filling the read buffers;
+4. mapping all 500 reads on the four cores;
+5. the last result leaving the result collector.
+
+Nothing is subtracted. The simulation stops at 496,130 ns, so 49,614 cycles × 10 ns = 496.1 µs.
+
+## 2. Implementation
 
 ```bash
-bash -c 'source /opt/Xilinx/14.7/ISE_DS/settings64.sh >/dev/null &&
-  fuse -intstyle ise -incremental -prj ../tb/fgema.prj \
-       -L xilinxcorelib_ver -L unisims_ver \
-       -generic_top NC=4 -generic_top POOL=1 -generic_top FEEDW=1 \
-       -generic_top LAYERREP=1 -generic_top POOLHOLDFIX=0 \
-       -generic_top PIPEFEED=0 -generic_top POOLLOOKAHEAD=0 \
-       -o fgema_sim.exe work.tb_fgema &&
-  ./fgema_sim.exe -tclbatch ../tb/isim_run.tcl' | tee sim.out
+./impl/build.sh       # MAP seed 3, the reported run (about an hour)
+./impl/build.sh 1     # another placement seed
 ```
 
-Expected: `ALL PASS  (500 results, 45784 clocks)` and `RESULTS PASS`.
+What `build.sh` does:
+* Top `mc_pins` with `NC = 4`, `POOL = 1` and `MCGEMA_NO_DEBUG_PORTS`, so no debug
+  signal exists in the netlist.
+* XST: `-opt_mode Speed -opt_level 1 -keep_hierarchy soft`.
+* MAP: `-ol high -t <seed> -logic_opt off -register_duplication off -global_opt off`.
+* PAR: `-ol high`, then TRCE.
+* Results go to `impl_s<seed>_mc_pins/`, and the script prints the resource and timing summary.
 
-For arm g at another even core count, override only `NC`; `LAYERREP`
-follows as `NC/2`. Example: `-generic_top NC=8` gives
-`ALL PASS  (500 results, 29957 clocks)` and `RESULTS PASS`.
-NC can be 1 to 8 (for NC=1 set `LAYERREP=1`).
-In your own design, instantiate `fgema_top` and set `NC` there.
+`impl/mc_pins.ucf` contains:
+* one clock constraint, `PERIOD 10 ns` on `Clk`;
+* `Clk` on pin AD23, a clock-capable (MRCC) pin;
+* `LVCMOS18` on every pin;
+* two placement regions, cores 0-1 in the bottom half and cores 2-3 in the top half.
 
-## Notes
+There is no board, so no other pin is fixed and no pin-to-register (OFFSET) budget
+is set. The reported clock is the internal register-to-register clock with every
+signal on a real IOB.
 
-* `FEEDW` (chunks per feed transfer) belongs to the testbench feed. The FGEMA
-  implementation runs were built with `FEEDW=1`.
-* Cycle counts are measured against GEMA's reference memory model inside
-  `tb_fgema.v`. That model has no DRAM row behaviour. Do not change it if you
-  want numbers comparable with the ones above.
-* `mc_top.v` was produced by the FGEMA generators.
+### Frequency per seed
 
-## The testbench: GEMA's LISA_TB.v and the numbered changes
+Four placement seeds of the same netlist and constraints (post-PAR, TRCE):
 
-`tb/tb_fgema.v` starts from GEMA's own single-core testbench,
-`hardware/ise-projects/gema-singlecore/LISA_TB.v` of the MCGEMA repository
-(903 lines). Every line outside the change markers is that file byte for byte
-(only the line endings are normalized from CRLF to LF). Every edit sits inside
+| MAP seed | Minimum period | Fmax | Timing errors (setup / hold) |
+|---|---|---|---|
+| 1 | 10.100 ns | 99.010 MHz | 2 / 0 |
+| 2 | 10.140 ns | 98.619 MHz | 118 / 0 |
+| **3** | **10.000 ns** | **100.000 MHz** | **0 / 0** |
+| 4 | 10.112 ns | 98.892 MHz | 8 / 0 |
+| median | | 98.95 MHz | |
+
+Seed 3 meets 100 MHz with no timing error, and `build.sh 3` reproduces it exactly
+(same period, same resources). The other seeds land 1.0 to 1.4 % short. Place-and-route
+noise between seeds is of that size, so 100 MHz is reached with this seed, not with
+every seed.
+
+### Resources (seed 3, from `top_map.mrp`)
+
+| Resource | Used | Available | % |
+|---|---|---|---|
+| Slice registers | 24,319 | 508,400 | 4 % |
+| Slice LUTs | 47,596 | 254,200 | 18 % |
+| &nbsp;&nbsp;of which logic | 44,199 | | |
+| &nbsp;&nbsp;of which memory (LUTRAM) | 1,696 | 90,600 | 1 % |
+| Occupied slices | 17,121 | 63,550 | 26 % |
+| Bonded IOBs | 466 | 500 | 93 % |
+| RAMB36E1 | 393 | 795 | 49 % |
+| RAMB18E1 | 86 | 1,590 | 5 % |
+| DSP48E1 | 544 | 1,540 | 35 % |
+| BUFG | 2 | 32 | 6 % |
+
+Where they go (MAP "Utilization by Hierarchy"; BRAM counts RAMB36 and RAMB18 blocks
+together, 393 + 86 = 479):
+
+| Block | Slices | Registers | LUTs | LUTRAM | BRAM | DSP |
+|---|---|---|---|---|---|---|
+| GEMA cores, 4 × (unmodified) | 10,855 | 21,680 | 31,556 | 0 | 8 | 544 |
+| Layer memories L0-L2, one shared copy | 4,110 | 60 | 10,075 | 0 | 471 | 0 |
+| Layer arbiters, lane joins, muxes | 159 | 60 | 552 | 0 | 0 | 0 |
+| Read buffers, 4 × | 624 | 280 | 2,425 | 1,696 | 0 | 0 |
+| Channel pool (channels 1-2) | 663 | 1,256 | 1,837 | 0 | 0 | 0 |
+| IIT ports, 2 × (channels 3-4) | 349 | 410 | 667 | 0 | 0 | 0 |
+| Result collector | 106 | 308 | 297 | 0 | 0 | 0 |
+| Write scheduler, staggered start, mc_top glue | 212 | 249 | 52 | 0 | 0 | 0 |
+
+What the numbers say:
+* **DSP48E1 (544)** are all inside the GEMA cores, 136 per core: the multipliers of
+  the linear models in each core's model-index units. They grow linearly with NC.
+* **BRAM (479)**: 471 hold the model of layers 0 to 2 (coefficients and
+  prediction-error tables). It is **one copy**, shared by all cores through the layer
+  arbiters, so it is the BRAM of a single GEMA. The other 8 are 2 per core:
+  `Layer3_DS_L/H`, working buffers without initial contents that hold the data each
+  core fetches from DRAM for layer 3.
+* **LUTs** of the layer memories (10,075) are the output multiplexers of the large
+  block-memory cascades generated by CoreGen.
+* **LUTRAM (1,696)** is the storage of the four read buffers (424 each).
+* **IOB (466)**: every functional mc_top signal is on a pin: configuration, read feed,
+  result stream and the four memory channels. This is 93 % of the package; the
+  debug outputs would not fit, which is why the macro removes them.
+* The **management layer** (everything except the cores and the layer memories) is
+  about 2,100 slices, 12 % of the design.
+
+## The testbench: GEMA's LISA_TB.v and its 26 numbered changes
+
+`sim/tb_fgema.v` starts from GEMA's own single-core testbench (`LISA_TB.v`, 903
+lines). Every line outside the change markers is that file byte for byte (line
+endings normalized from CRLF to LF). Every edit is inside a marker:
 
 ```
 //===== MCGEMA CHANGE #n START : MODIFIED vs GEMA (k new line(s), replaces m) — reason =====
@@ -162,49 +248,49 @@ In your own design, instantiate `fgema_top` and set `NC` there.
 //===== MCGEMA CHANGE #n END =====
 ```
 
-(`ADDED vs GEMA` for pure additions, `REMOVED vs GEMA` with only the
-`- GEMA had:` lines for pure removals). The changes are numbered 1 to 26 in
-file order, without gaps or nesting. Removing the new lines and un-commenting
-the `- GEMA had:` lines gives GEMA's LISA_TB.v back exactly.
+`ADDED vs GEMA` marks pure additions. `REMOVED vs GEMA` has only the `- GEMA had:`
+lines. If you delete the new lines and un-comment every `- GEMA had:` line, you get
+GEMA's `LISA_TB.v` back exactly (checked: 903 of 903 lines identical).
 
-The GEMA memory blocks (genome/prediction channels L and H, transformed-index
-L and H), the data loading, the reset, the clock and GEMA's clock counter are
-unchanged. Things the multicore system does not need were left out: GEMA's
-single-core profiling, which measures one core between its `Finish` pulses and
-reads strobes internal to the core, and everything the MCGEMA gate harness had
-added for analysis (edge counters, occupancy and row probes, debug prints, the
-idle-core check).
+Unchanged from GEMA: the memory models of all four channels, data loading, clock
+(10 ns), reset and the clock counter `ccc`. The testbench is written for rising clock
+edges only and adds no hand-tuned delays.
 
 | # | Kind | GEMA lines | Reason |
-|---|------|-----------|--------|
+|---|---|---|---|
 | 1 | ADDED | - | file header |
-| 2 | MODIFIED | 4 | top renamed `tb_fgema`; `NC` and the arm-g parameters as top-level parameters (`-generic_top`) |
-| 3 | MODIFIED | 19-20 | 500 reads (`NReads`, `NR`) |
-| 4 | MODIFIED | 23-25 | read length 1024 nt: `RRNB=2048`, `NInvalid=5`, `NoC=49` |
-| 5 | REMOVED | 27-34 | per-layer `Start_Lx`/`End_Lx` strobes are internal to each core; only GEMA's layer timer used them |
-| 6 | REMOVED | 38 | `Start`: mc_top has no Start input, the management layer starts the cores |
-| 7 | MODIFIED | 41 | `InputDataReady` becomes a wire: the feed's valid (mc_top `fill_valid`) |
-| 8 | REMOVED | 44-45 | `MemoryAccess_L/H`: only for GEMA's per-read memory-access log |
-| 9 | MODIFIED | 70 | `InputData` becomes a `FEEDW*DW` wire: the feed's data (mc_top `fill_data`) |
-| 10 | REMOVED | 79-80 | `Read_Reg`, `TempReg`: GEMA's one-read feed registers |
-| 11 | REMOVED | 102-103 | `Done`, `Corrected`: single-core status, not used |
-| 12 | REMOVED | 109-121 | `r` and the per-read memory-cycle counters (GEMA profiling) |
-| 13 | REMOVED | 124-125 | `counter`, `StartFlag` of GEMA's end block |
-| 14 | MODIFIED | 127-182 | `mc_top` instead of `LISA`: memory ports to GEMA's memory models, feed to `InputData*`, results to GEMA's `Finish/Low/High/True/False/ChunkCounter` nets |
-| 15 | REMOVED | 184-210 | binary-search counters on LISA-internal strobes (profiling) |
-| 16 | MODIFIED | 238 | read set `InexactReads_1024_500_SRAM_2.txt` |
-| 17 | REMOVED | 253-254 | files of GEMA's memory-access log |
-| 18 | MODIFIED | 257-259 | `NumOfReads=500`, `NumOfChunks=49`, `NInvalidBits=5` |
-| 19 | REMOVED | 261-267 | the Start pulse and the profiling flags |
-| 20 | REMOVED | 275-321 | per-layer timing profiler on LISA-internal strobes |
-| 21 | MODIFIED | 324-393 | GEMA's end block (stop on the core's `Done`, per-read profiling files) replaced by a minimal no-progress watchdog (FATAL instead of a silent hang) |
-| 22 | MODIFIED | 395-452 | read feed: configuration handshake, then a valid/ready feed of `FEEDW` chunks per transfer (chunks cut from `Reads` as GEMA cut them) |
-| 23 | REMOVED | 466-582 | GEMA's per-read memory profiling (cycle counters, memory-access log), written at the one core's `Finish` |
-| 24 | MODIFIED | 880 | result writer samples `Finish` (= `result_valid`) every clock, because results can come back to back |
+| 2 | MODIFIED | 4 | top renamed `tb_fgema`; `NC`, `POOL`, `FEEDW` as top-level parameters |
+| 3 | MODIFIED | 19-20 | 500 reads |
+| 4 | MODIFIED | 23-25 | read length 1024 nt |
+| 5 | REMOVED | 27-34 | per-layer Start/End strobes are internal to each core; only GEMA's layer-timing profiler used them |
+| 6 | REMOVED | 38 | mc_top has no Start input; the management layer starts the cores |
+| 7 | MODIFIED | 41 | feed valid becomes a wire of the valid/ready feed |
+| 8 | REMOVED | 44-45 | used only by GEMA's per-read memory-access log |
+| 9 | MODIFIED | 70 | feed data: `FEEDW` chunks per transfer |
+| 10 | REMOVED | 79-80 | GEMA's one-read feed registers; the feed cuts chunks from `Reads` directly |
+| 11 | REMOVED | 102-103 | single-core status, not used |
+| 12 | REMOVED | 109-121 | per-read chunk and memory-cycle counters of the single core (profiling) |
+| 13 | REMOVED | 124-125 | per-read cycle counter and start flag of GEMA's end block |
+| 14 | MODIFIED | 127-182 | `mc_top` instead of `LISA`: memory ports to GEMA's memory models, result stream to GEMA's result nets |
+| 15 | REMOVED | 184-210 | binary-search counters on core-internal strobes (profiling) |
+| 16 | MODIFIED | 238 | read set: L = 1024, 500 reads, 2 % errors |
+| 17 | REMOVED | 253-254 | files of the memory-access log |
+| 18 | MODIFIED | 257-259 | configuration for 500 reads of 1024 nt |
+| 19 | REMOVED | 261-267 | Start pulse and end-block/profiling flags |
+| 20 | REMOVED | 275-321 | per-layer timing profiler on core-internal strobes |
+| 21 | MODIFIED | 324-393 | GEMA's end block (stop on the core's `Done`, profiling files) replaced by a no-progress watchdog |
+| 22 | MODIFIED | 395-452 | read feed: configuration handshake, then a valid/ready feed, instead of GEMA's Finish/InputDataReceived feed |
+| 23 | REMOVED | 466-582 | per-read memory profiling written at the single core's `Finish` |
+| 24 | MODIFIED | 880 | result writer takes one result per clock while `result_valid` is high (results can come back to back) |
 | 25 | MODIFIED | 882 | result file name follows the read set |
-| 26 | MODIFIED | 886-900 | `ReadId_Results` file (read number first) for the per-read compare, replacing GEMA's four single-value files; stop and print the clock count when all 500 results are back |
+| 26 | MODIFIED | 886-900 | per-read result file (read number first) for the comparison; stop and print `ccc` when all results are back |
 
-The old MCGEMA gate harness also widened `Reads` by one chunk of headroom for
-the last-chunk part-select. This feed never selects past bit `RRNB-1`
-(chunk 48 ends at bit 2047), so that change is not needed and was left out;
-the output files are byte-identical to the gate harness's at NC=6.
+## Notes
+
+* The cycle counts depend on GEMA's memory model in the testbench, which has no DRAM
+  row behaviour. Keep it unchanged to compare with the numbers above.
+* `mc_top.v` is produced by the FGEMA generator. In this copy three defaults are set
+  to the reported configuration (`POOLHOLDFIX = 1`, `PIPEFEED = 1`,
+  `POOLLOOKAHEAD = 1`); everything else is the generator's default.
+* Every RTL file, IP wrapper, netlist and `.mif` in this package is byte-identical to
+  the sources of the reported 100 MHz run.
