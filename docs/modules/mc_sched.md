@@ -13,28 +13,28 @@ are therefore dealt out round robin, one whole read per buffer. Its output `vali
 
 ## Where it sits
 
-There is one instance, `sched`, in mc_top (`mc_top.v:483-490`). In Fig. 1
+There is one instance, `sched`, in mc_top (`mc_top.v:485-492`). In Fig. 1
 ([../fgema_architecture.png](../fgema_architecture.png)) it is the "Write Scheduler" between
 the read feed and the four read buffers. It is purely a control block: no chunk data passes
 through it.
 
 | signal in mc_top | port | note |
 |---|---|---|
-| `buf_wr_ready` | `wr_ready` | `mc_top.v:485`; bit *i* = `wr_ready` of [mc_buffer](mc_buffer.md) *i* |
-| `buf_ended` (top-level input) | `ended` | `mc_top.v:486`; tied to 0 by the testbench (`tb_fgema.v:252`) and inside mc_pins |
-| `\|buf_wr_last` | `advance` | `mc_top.v:487`; OR of the four buffers' `wr_last` |
-| `buf_sel` (top-level output) | `sel` | `mc_top.v:488`; drives `wr_en = fill_valid & buf_sel[bi]` of each buffer (`mc_top.v:638`) |
-| `sched_valid` → `fill_ready` (top-level output) | `valid` | `mc_top.v:489`, `mc_top.v:492` |
-| (open) | `all_ended` | `mc_top.v:490`, not connected |
+| `buf_wr_ready` | `wr_ready` | `mc_top.v:487`; bit *i* = `wr_ready` of [mc_buffer](mc_buffer.md) *i* |
+| `buf_ended` (top-level input) | `ended` | `mc_top.v:488`; tied to 0 by the testbench (`tb_fgema.v:252`) and inside mc_pins |
+| `\|buf_wr_last` | `advance` | `mc_top.v:489`; OR of the four buffers' `wr_last` |
+| `buf_sel` (top-level output) | `sel` | `mc_top.v:490`; drives `wr_en = fill_valid & buf_sel[bi]` of each buffer (`mc_top.v:640`) |
+| `sched_valid` → `fill_ready` (top-level output) | `valid` | `mc_top.v:491`, `mc_top.v:494` |
+| (open) | `all_ended` | `mc_top.v:492`, not connected |
 
 Only the selected buffer can be written, so at most one `wr_last` is high in a cycle. Its OR
-is "the selected buffer just took a whole read" (comment at `mc_top.v:480-482`).
+is "the selected buffer just took a whole read" (comment at `mc_top.v:482-484`).
 
 ## Parameters
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 | number of buffers (= cores) | `mc_top.v:483` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
+| `N` | 4 | number of buffers (= cores) | `mc_top.v:485` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
 | `SW` | 3 | width of `cur`, `off`, `choice` | derived at `mc_sched.v:43`: `N < 8` → 3. (For N = 4, two bits would be enough; values above 3 never occur.) |
 
 ## Ports
@@ -209,11 +209,11 @@ So after the first eight reads the feed runs only as fast as the cores free slot
 ## Behaviour in this build
 
 * **`ended` is constant 0**: the testbench ties `buf_ended` to `{NC{1'b0}}` (`tb_fgema.v:252`),
-  and `impl/mc_pins.v` does the same (its header, `mc_pins.v:25`). So no buffer is ever skipped
+  and `impl/mc_pins.v` does the same (its header, `mc_pins.v:26`). So no buffer is ever skipped
   for good, and `usable = wr_ready`.
-* **`all_ended`** is left open in mc_top (`mc_top.v:490`).
+* **`all_ended`** is left open in mc_top (`mc_top.v:492`).
 * **`buf_sel`** is an mc_top output. The testbench does not connect it, and mc_pins wires it to
-  an internal wire that drives nothing (`mc_pins.v:29-31`, `mc_pins.v:93`). Fig. 4 draws
+  an internal wire that drives nothing (`mc_pins.v:30-32`, `mc_pins.v:94`). Fig. 4 draws
   `ended`/`buf_ended` and `sel`/`buf_sel` in red as "pins". In this build neither of them
   reaches a package pin.
 * `cur` is 3 bits wide, but only the values 0-3 occur (N = 4).
@@ -230,8 +230,8 @@ From `impl_s3_mc_pins/top_map.mrp`, Section 13 "Utilization by Hierarchy" (seed 
 
 Two registers, not three: bit 2 of `cur` is never set for N = 4 (presumably removed as a
 constant by synthesis; not checked in the netlist). The README line "Write scheduler, staggered
-start, mc_top glue" (212 / 249 / 52) is the sum of `sched`, `starter` and mc_top's own logic
-(208 + 2 + 2 slices, 235 + 2 + 12 registers, 34 + 10 + 8 LUTs).
+start, mc_top glue" (224 / 249 / 64) is the sum of `sched`, `starter` and mc_top's own logic
+(220 + 2 + 2 slices, 235 + 2 + 12 registers, 46 + 10 + 8 LUTs).
 
 ## Verification
 

@@ -26,17 +26,20 @@ how it is verified. Start with [mc_top.md](mc_top.md); the package overview is
 ## Notes common to all documents
 
 - **Configuration** everywhere is the reported 100 MHz build: NC = 4, POOL = 1, FEEDW = 1,
-  TAGGED = 1, other parameters as in `rtl/mc_top.v` (see the README, "Configuration").
+  TAGGED = 1, RELFIN = 1 (a core's `Finish` also releases the layers it holds), other parameters
+  as in `rtl/mc_top.v` (see the README, "Configuration").
 - **Memory naming.** GEMA's paper describes two DRAM channels (L and H). GEMA's RTL and testbench
   have four separate memory interfaces: DRAM channel 1 (L) and DRAM channel 2 (H) for IP-BWT/CPO,
-  and the IIT interfaces L and H (drawn as channels 3 and 4 in Fig. 1). FGEMA keeps these
+  and the IIT interfaces L and H ("IIT Interface L/H" in Fig. 1). FGEMA keeps these
   interfaces exactly as GEMA's testbench has them.
 - **Cycle numbers in the timing figures** come from runs of this package's testbench with an extra
   probe that only observes signals (kept outside the package); each of those runs still ends with
   `ALL PASS (500 results, 49614 clocks)`. Rows derived from the RTL rather than simulated are
   marked in each document.
-- **Where the code and its comments disagree** (some comments are older than the code), the
-  documents follow the code and say so.
+- **Code comments.** The RTL comments that were older than the code have been corrected (code
+  tokens unchanged), and the documents describe the corrected comments. Where a comment still names
+  a test or tool of the MCGEMA project that is not in this package, the document says so.
 - **Not exercised by the package testbench:** `result_ready = 0` (back-pressure), `buf_ended ≠ 0`,
-  the configuration error path, and a range violation inside a layer (see
-  [mc_layer_arb.md](mc_layer_arb.md)).
+  the configuration error path, and a range violation inside a layer. The last case, the layer
+  release on `Finish` (`RELFIN`), is covered by the unit test `sim/unit/tb_relfin.v`
+  (`sim/unit/run_relfin.sh`), not by the system test (see [mc_layer_arb.md](mc_layer_arb.md)).

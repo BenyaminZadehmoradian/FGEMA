@@ -31,6 +31,11 @@
 //  compacts, then appends it at the back. It keeps its request alive (its
 //  read is latched in mc_port and replays when it owns again) and FIFO order
 //  guarantees it comes back, so nothing is lost and nobody starves.
+//
+//  THIS BUILD: arb_L0, arb_L1 and arb_L2 are built with PREEMPT=0. The
+//  layer-3 / memory-port arbiter (arb_L3) is instantiated in mc_top, but with
+//  TAGGED=1 its outputs are unused and synthesis removes it; mc_port arbitrates
+//  the memory strobes itself.
 //==============================================================================
 `timescale 1 ns / 1 ps
 

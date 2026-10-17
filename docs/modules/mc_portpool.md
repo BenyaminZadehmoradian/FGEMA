@@ -4,9 +4,9 @@ Each GEMA core has two memory lanes, L (low) and H (high), that read the genome 
 data. In GEMA, lane L always uses DRAM channel 1 (L) and lane H always uses DRAM channel 2 (H).
 The two lanes of a core very often ask for the **same word in the same cycle** (75.8 % of genome
 requests at four cores, 89.4 % at one core, measured in study WORK-LANESHARE-01 and quoted in
-the file header, `rtl/mc_portpool.v:51-53`). While the two lanes sit on two different channels
+the file header, `rtl/mc_portpool.v:56-58`). While the two lanes sit on two different channels
 that duplicate cannot be dropped usefully: removing the H copy from channel 2 does not shorten the
-queue on channel 1 that the core is waiting for (`rtl/mc_portpool.v:56-60`). `mc_portpool`
+queue on channel 1 that the core is waiting for (`rtl/mc_portpool.v:61-65`). `mc_portpool`
 therefore puts **both lanes of a core on the same channel** (cores 0-1 on DRAM channel 1, cores
 2-3 on DRAM channel 2) and, when the two lanes ask for the same word with the same burst sideband,
 sends **one** request and gives the answer to both lanes. The channels themselves, their signals and
@@ -18,15 +18,15 @@ their timing are exactly GEMA's (README, "Memory interface"). It is built from t
 
 ## Where it sits
 
-One instance, `g_pool.pool`, in `rtl/mc_top.v:1033-1051` (inside `generate if (POOL)`,
-`rtl/mc_top.v:1032`). It is built because the build passes `POOL = 1` (testbench
+One instance, `g_pool.pool`, in `rtl/mc_top.v:1045-1063` (inside `generate if (POOL)`,
+`rtl/mc_top.v:1044`). It is built because the build passes `POOL = 1` (testbench
 `sim/tb_fgema.v:21,239`, implementation `impl/build.sh:46`; the mc_top default is 0). In
 [Fig. 1](../fgema_architecture.png) it is the channel pool between the GEMA cores and DRAM channels 1-2.
 
-Its requesters are the 4 GEMA cores (`cores[gi].core`, `rtl/mc_top.v:1544`), which drive
-`Address_L/H`, `Read_L/H`, `Burst_L/H`, `BurstEnd_L/H` (`rtl/mc_top.v:1623-1638`) and receive
-`Ready_L/H`, `MemData_L/H` (`rtl/mc_top.v:1554-1564`). With `PIPEANS = 0` the answer buses go
-straight to the cores (`rtl/mc_top.v:1479-1484`). On the other side it drives the mc_top memory
+Its requesters are the 4 GEMA cores (`cores[gi].core`, `rtl/mc_top.v:1556`), which drive
+`Address_L/H`, `Read_L/H`, `Burst_L/H`, `BurstEnd_L/H` (`rtl/mc_top.v:1635-1650`) and receive
+`Ready_L/H`, `MemData_L/H` (`rtl/mc_top.v:1566-1576`). With `PIPEANS = 0` the answer buses go
+straight to the cores (`rtl/mc_top.v:1491-1496`). On the other side it drives the mc_top memory
 pins of DRAM channels 1 and 2, which `impl/mc_pins.v` wires straight to package pins and the
 testbench connects to GEMA's unchanged memory model.
 
@@ -36,48 +36,48 @@ testbench connects to GEMA's unchanged memory model.
 | `Read_L_v` [4] | `l_read` | |
 | `Burst_L_v` [4] | `l_burst` | |
 | `BurstEnd_L_v` [4] | `l_bend` | |
-| `pool_l_ready` -> `Ready_L_v` (`mc_top.v:1063`) | `l_ready` | to the cores |
-| `pool_l_data` -> `MemData_L_v` (`mc_top.v:1064`) | `l_data` | |
+| `pool_l_ready` -> `Ready_L_v` (`mc_top.v:1075`) | `l_ready` | to the cores |
+| `pool_l_data` -> `MemData_L_v` (`mc_top.v:1076`) | `l_data` | |
 | `Address_H_v`, `Read_H_v`, `Burst_H_v`, `BurstEnd_H_v` | `h_addr`, `h_read`, `h_burst`, `h_bend` | from the cores |
-| `pool_h_ready` -> `Ready_H_v` (`mc_top.v:1107`) | `h_ready` | to the cores (`LANEMERGE = 0` branch) |
-| `pool_h_data` -> `MemData_H_v` (`mc_top.v:1108`) | `h_data` | |
-| `pool_a_addr/read/burst/bend/first` -> `gen_l_addr`, `gen_l_en`, `Burst_L`, `BurstEnd_L`, `FirstWord_L` (`mc_top.v:1066-1070`) | `a_addr`, `a_read`, `a_burst`, `a_bend`, `a_first` | DRAM channel 1 (L) pins |
+| `pool_h_ready` -> `Ready_H_v` (`mc_top.v:1119`) | `h_ready` | to the cores (`LANEMERGE = 0` branch) |
+| `pool_h_data` -> `MemData_H_v` (`mc_top.v:1120`) | `h_data` | |
+| `pool_a_addr/read/burst/bend/first` -> `gen_l_addr`, `gen_l_en`, `Burst_L`, `BurstEnd_L`, `FirstWord_L` (`mc_top.v:1078-1082`) | `a_addr`, `a_read`, `a_burst`, `a_bend`, `a_first` | DRAM channel 1 (L) pins |
 | `gen_l_ready`, `gen_l_data` | `a_ready`, `a_data` | from DRAM channel 1 |
-| `pool_b_*` -> `gen_h_addr`, `gen_h_en`, `Burst_H`, `BurstEnd_H`, `FirstWord_H` (`mc_top.v:1071-1075`) | `b_addr`, `b_read`, `b_burst`, `b_bend`, `b_first` | DRAM channel 2 (H) pins |
+| `pool_b_*` -> `gen_h_addr`, `gen_h_en`, `Burst_H`, `BurstEnd_H`, `FirstWord_H` (`mc_top.v:1083-1087`) | `b_addr`, `b_read`, `b_burst`, `b_bend`, `b_first` | DRAM channel 2 (H) pins |
 | `gen_h_ready`, `gen_h_data` | `b_ready`, `b_data` | from DRAM channel 2 |
 | `pool_hit` | `merged_o` | not read anywhere in mc_top |
 
-With `POOL = 1` the two genome ports `port_gen_l` / `port_gen_h` (`rtl/mc_top.v:896`, `932`) are still
-in the RTL, but their `c_read` and `m_ready` are tied to 0 (`rtl/mc_top.v:905,916,941,952`) and the
+With `POOL = 1` the two genome ports `port_gen_l` / `port_gen_h` (`rtl/mc_top.v:907`, `943`) are still
+in the RTL, but their `c_read` and `m_ready` are tied to 0 (`rtl/mc_top.v:916,916,941,952`) and the
 pin muxes above select the pool, so they have no effect; they do not appear in the MAP report.
-The IIT interfaces L and H (drawn as channels 3/4 in Fig. 1) do not go through the pool; they use
+The IIT interfaces L and H ("IIT Interface L/H" in Fig. 1) do not go through the pool; they use
 their own [mc_port](mc_port.md) instances.
 
 ## Parameters
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 | number of cores | `NC`, `mc_top.v:1033` |
-| `AW` | 25 | address width (`MIW+1`; the top bit selects the prediction tables in GEMA's memory model) | `mc_top.v:1033` |
-| `DW` | 66 | data width (`ADW`) | `mc_top.v:1033` |
+| `N` | 4 | number of cores | `NC`, `mc_top.v:1045` |
+| `AW` | 25 | address width (`MIW+1`; the top bit selects the prediction tables in GEMA's memory model) | `mc_top.v:1045` |
+| `DW` | 66 | data width (`ADW`) | `mc_top.v:1045` |
 | `QUIET` | 4 | passed to mc_port; only used by the untagged branch, **no effect** (ports are tagged) | `PORT_QUIET` |
-| `MAXOUT` | 1 | requests in flight per channel port | `PORT_MAXOUT`, `mc_top.v:40` |
-| `LOCK` | 0 | burst lock in the channel ports: **off** | `PORT_LOCK`, `mc_top.v:55` |
-| `MERGE` | 2 | 0 = never merge, 1 = only stand-alone single-word reads, 2 = burst words too | `POOLMERGE`, `mc_top.v:44` (module default 1) |
-| `ANSCHK` | 1 | 1 = the merged answer is recognised by comparing the answered address with the held one | `POOLANSCHK`, `mc_top.v:45` |
+| `MAXOUT` | 1 | requests in flight per channel port | `PORT_MAXOUT`, `mc_top.v:41` |
+| `LOCK` | 0 | burst lock in the channel ports: **off** | `PORT_LOCK`, `mc_top.v:56` |
+| `MERGE` | 2 | 0 = never merge, 1 = only stand-alone single-word reads, 2 = burst words too | `POOLMERGE`, `mc_top.v:45` (module default 1) |
+| `ANSCHK` | 1 | 1 = the merged answer is recognised by comparing the answered address with the held one | `POOLANSCHK`, `mc_top.v:46` |
 | `RANDFIRST` | 0 | passed to mc_port, **off** | `PORTRANDFIRST` |
 | `REQREG` | 0 | register stage on all request inputs: **not built** | `POOLREG` |
-| `BENDINJ` | 0 | BurstEnd injection in mc_port: **not built** (forbidden on the frozen DRAM interface, `mc_port.v:96-98`) | `BENDINJ` |
-| `XDISPATCH` | 0 | cross-channel dispatch (any channel serves any core): **not built**; static split is used | `(POOL >= 2) ? POOL - 1 : 0`, `mc_top.v:1036` |
-| `LOOKAHEAD` | 1 | an un-merged H request is offered to the channel port from a register, one cycle after its strobe | `POOLLOOKAHEAD`, `mc_top.v:47` |
+| `BENDINJ` | 0 | BurstEnd injection in mc_port: **not built** (forbidden on the frozen DRAM interface, `mc_port.v:106-108`) | `BENDINJ` |
+| `XDISPATCH` | 0 | cross-channel dispatch (any channel serves any core): **not built**; static split is used | `(POOL >= 2) ? POOL - 1 : 0`, `mc_top.v:1048` |
+| `LOOKAHEAD` | 1 | an un-merged H request is offered to the channel port from a register, one cycle after its strobe | `POOLLOOKAHEAD`, `mc_top.v:48` |
 | `BANKAWARE` | 0 | row-hit tie-break in mc_port: **not built** | `BANKAWARE` |
 | `BUBPROBE` | 0 | simulation-only event trace: **not built** | module default |
-| `HOLDFIX` | 1 | how the H lane's data word is held after a merge (see below) | `POOLHOLDFIX`, `mc_top.v:48` |
+| `HOLDFIX` | 1 | how the H lane's data word is held after a merge (see below) | `POOLHOLDFIX`, `mc_top.v:49` |
 | `GRANTDUP` | 0 | duplicated grant decode in mc_port: **not built** | `POOLGRANTDUP` |
 
-Local parameters: `R = 2*N = 8` requesters per channel port (`mc_portpool.v:266`); per core `g`:
-`RL = 2g`, `RH = 2g+1`, `SPLIT = (N+1)/2 = 2`, `ONA = (g < SPLIT)` (`mc_portpool.v:327-328,345-346`);
-`CHK = 1` (`mc_portpool.v:436`).
+Local parameters: `R = 2*N = 8` requesters per channel port (`mc_portpool.v:275`); per core `g`:
+`RL = 2g`, `RH = 2g+1`, `SPLIT = (N+1)/2 = 2`, `ONA = (g < SPLIT)` (`mc_portpool.v:338-339,345-346`);
+`CHK = 1` (`mc_portpool.v:445`).
 
 ## Ports
 
@@ -94,7 +94,7 @@ Local parameters: `R = 2*N = 8` requesters per channel port (`mc_portpool.v:266`
 | `a_addr` | out | AW = 25 | pin `gen_l_addr` | DRAM channel 1 (L) address |
 | `a_read` | out | 1 | pin `gen_l_en` | channel 1 read strobe |
 | `a_burst`, `a_bend` | out | 1 | pins `Burst_L`, `BurstEnd_L` | channel 1 burst sideband |
-| `a_first` | out | 1 | pin `FirstWord_L` | always 0 (`c_first` tied 0, `mc_portpool.v:650`) |
+| `a_first` | out | 1 | pin `FirstWord_L` | always 0 (`c_first` tied 0, `mc_portpool.v:659`) |
 | `a_ready`, `a_data` | in | 1, 66 | pins `gen_l_ready`, `gen_l_data` | channel 1 answer |
 | `b_*` | | | pins `gen_h_*`, `Burst_H`, `BurstEnd_H`, `FirstWord_H` | same for DRAM channel 2 (H) |
 | `merged_o` | out | N | `pool_hit` (unused) | 1 in the cycle a merged answer is delivered (`mine`) |
@@ -110,7 +110,7 @@ which channel port sees which lane, and the two channel ports `chan_a` and `chan
 Each channel port is an `mc_port` with `R = 8` requesters. Core `g` owns requester `RL = 2g` (its L
 lane) and `RH = 2g+1` (its H lane) in **both** ports:
 
-`rtl/mc_portpool.v:327-328`
+`rtl/mc_portpool.v:338-339`
 ```verilog
             localparam integer RL = 2*g;      // low lane requester
             localparam integer RH = 2*g + 1;  // high lane requester
@@ -118,13 +118,13 @@ lane) and `RH = 2g+1` (its H lane) in **both** ports:
 
 Which port actually sees them is fixed by `SPLIT`:
 
-`rtl/mc_portpool.v:345-346`
+`rtl/mc_portpool.v:354-355`
 ```verilog
             localparam integer SPLIT = (N + 1) / 2;
             localparam integer ONA   = (g < SPLIT) ? 1 : 0;
 ```
 
-`rtl/mc_portpool.v:561-564`
+`rtl/mc_portpool.v:570-573`
 ```verilog
                 assign q_read_a[RL] = ONA ? il_read[g] : 1'b0;
                 assign q_read_b[RL] = ONA ? 1'b0 : il_read[g];
@@ -135,14 +135,14 @@ Which port actually sees them is fixed by `SPLIT`:
 With `N = 4`, `SPLIT = 2`: cores 0 and 1 (requesters 0-3) strobe only `chan_a` = DRAM channel 1 (L),
 cores 2 and 3 (requesters 4-7) strobe only `chan_b` = DRAM channel 2 (H). Each channel therefore
 carries both lanes of two cores. The other four requester slots of each port never strobe.
-Address and sideband go to both ports (`mc_portpool.v:565-572`); only the strobe selects the port.
-Note: the file header (`mc_portpool.v:64-66`) and the comment in mc_top (`mc_top.v:1027-1029`)
-still say "even cores on A, odd cores on B"; the code uses contiguous halves (`SPLIT`), which is
-what README says (cores 0-1 on channel 1, cores 2-3 on channel 2).
+Address and sideband go to both ports (`mc_portpool.v:574-581`); only the strobe selects the port.
+The file header (`mc_portpool.v:69-74`) and the comment in mc_top (`mc_top.v:1036-1042`) say the
+same: two contiguous halves (`SPLIT = (N+1)/2`), not even/odd, as README says (cores 0-1 on
+channel 1, cores 2-3 on channel 2).
 
 ### 2. The merge condition
 
-`rtl/mc_portpool.v:373-378`
+`rtl/mc_portpool.v:382-387`
 ```verilog
             wire same = (MERGE != 0)
                      && il_read[g] && ih_read[g]
@@ -155,18 +155,18 @@ what README says (cores 0-1 on channel 1, cores 2-3 on channel 2).
 A pair is merged when both lanes of core `g` strobe in the **same cycle**, with the **same 25-bit
 address** and the **same `Burst` and `BurstEnd` bits**. With `MERGE = 2` burst words qualify too
 (the last term is true). `il_*`/`ih_*` are the inputs themselves, because `REQREG = 0`
-(`mc_portpool.v:316-321`). Merging burst words is legal because GEMA's MemoryController issues one
+(`mc_portpool.v:327-332`). Merging burst words is legal because GEMA's MemoryController issues one
 strobe **per word** and waits for one Ready per word (states `0001`, `0011`, `0100` of
 `rtl/MemoryController.v:213-290`), so a burst is a sequence of ordinary word requests; if every word
-of a burst is merged the H lane simply never appears on the channel (`mc_portpool.v:352-363`).
+of a burst is merged the H lane simply never appears on the channel (`mc_portpool.v:361-372`).
 Merged words still go to the memory with their own address, `Burst` and `BurstEnd`, from the L lane.
 
 There is no "was the L strobe granted?" term: a strobe that is not granted is latched and replayed
-by the tagged port, never dropped (`mc_portpool.v:381-395`). `take = same` (`mc_portpool.v:395`).
+by the tagged port, never dropped (`mc_portpool.v:390-404`). `take = same` (`mc_portpool.v:404`).
 
 ### 3. Merge record: `pend`, `hold`
 
-`rtl/mc_portpool.v:449-450`
+`rtl/mc_portpool.v:458-459`
 ```verilog
             wire accept = take && (!pend[g] || mine);
             wire h_offer = ih_read[g] && !(accept || (pend[g] && !mine));
@@ -179,12 +179,12 @@ by the tagged port, never dropped (`mc_portpool.v:381-395`). `take = same` (`mc_
   on this edge** (`mine`). This matters because the two lanes run in lockstep and GEMA's
   MemoryController raises the next strobe in the same cycle as the previous Ready (state `0100`,
   `rtl/MemoryController.v:249-285`); without the `|| mine` term the new H strobe was suppressed
-  without being recorded and the design deadlocked (`mc_portpool.v:439-448`).
+  without being recorded and the design deadlocked (`mc_portpool.v:448-457`).
 * `h_offer` = the H request must go to the channel itself: the H lane strobes and its word is not
   being fetched for it by the L lane. The `pend && !mine` term never blocks a real strobe, because a
   GEMA lane does not strobe again before its Ready.
 
-`rtl/mc_portpool.v:622-640`
+`rtl/mc_portpool.v:631-649`
 ```verilog
             always @(posedge Clk, posedge Reset) begin
                 if (Reset) begin
@@ -209,7 +209,7 @@ by the tagged port, never dropped (`mc_portpool.v:381-395`). `take = same` (`mc_
 
 ### 4. The H request register (`LOOKAHEAD = 1`)
 
-`rtl/mc_portpool.v:460-474`
+`rtl/mc_portpool.v:469-483`
 ```verilog
                 reg          hq_v, hq_burst, hq_bend;
                 reg [AW-1:0] hq_addr;
@@ -230,15 +230,24 @@ by the tagged port, never dropped (`mc_portpool.v:381-395`). `take = same` (`mc_
 
 An H request that is **not** merged reaches the channel port one cycle after its strobe, from
 `hq_v`/`hq_addr`/`hq_burst`/`hq_bend`. The address compare above then only loads registers and is no
-longer on the path into the port's grant and `m_addr` mux (timing; `mc_portpool.v:195-207`). The L
+longer on the path into the port's grant and `m_addr` mux (timing; `mc_portpool.v:204-216`). The L
 lane always goes to the port on its own strobe edge. Merged pairs cost no extra cycle. If the H
 lane strobes in the same cycle as its own L lane (the usual case), the extra cycle is usually
 hidden, because with `MAXOUT = 1` the channel cannot take the H request before the L answer anyway
 (Fig. 40 b).
 
+The L-lane strobe therefore still runs, in the clock it is raised, into the channel port's
+candidate and grant logic. In this package's seed-3 build (`RELFIN = 1`) that is the worst path of
+the design: core 3's read chunk → layer 3's `MemRangeDet_L3` compare → `MemBurstReadEn_L` / `ReadL`
+(GEMA's own core logic) → `Read_L_v[3]` → `chan_b` candidate / round-robin grant (`grant_o`,
+fanout 56) → clock enable of `chan_b` `g_tagged.p_addr_104`; 9.960 ns, 18 logic levels, 84.2 %
+wiring, slack 0.000 ns (`impl_s3_mc_pins/top.twr:38-120`; README, "Critical path (seed 3)"). It is
+the pool's share of the general problem: a shared structure at the end of a one-clock core path.
+Registering the L strobe as well would delay every L request by one cycle.
+
 ### 5. How the H lane gets the merged word: `mine`, H Ready/Data mux, word hold
 
-`rtl/mc_portpool.v:436-437`
+`rtl/mc_portpool.v:445-446`
 ```verilog
             localparam integer CHK = (ANSCHK != 0 || MAXOUT != 1) ? 1 : 0;
             wire mine = pend[g] && l_ready_g && (!CHK || (ansaddr == hold[g]));
@@ -248,9 +257,9 @@ hidden, because with `MAXOUT = 1` the channel cannot take the H request before t
 gets its Ready, and the address the port is answering (`ans_addr` = the head of the port's in-flight
 FIFO, see [mc_port](mc_port.md)) equals `hold[g]`. `l_ready_g`, `l_data_g`, `h_ready_g`, `h_data_g`,
 `ansaddr` are the lane's port outputs of the core's channel (`ONA ? chan_a : chan_b`,
-`mc_portpool.v:419-434`).
+`mc_portpool.v:428-443`).
 
-`rtl/mc_portpool.v:578-592`
+`rtl/mc_portpool.v:587-601`
 ```verilog
             assign h_ready[g] = pend[g] ? mine : h_ready_g;
             // the merged word has to be HELD after Ready -- GEMA writes MemData
@@ -277,11 +286,11 @@ FIFO, see [mc_port](mc_port.md)) equals `hold[g]`. `l_ready_g`, `l_data_g`, `h_r
   held word for `RH`. GEMA writes `MemData` into a BRAM **after** the Ready edge, so the word must
   stay stable until the next Ready.
 * `h_data_fnd` (`HOLDFIX = 0`) is in the RTL but not selected.
-* `merged_o[g] = mine` (`mc_portpool.v:593`).
+* `merged_o[g] = mine` (`mc_portpool.v:602`).
 
 ### 6. The two channel ports
 
-`rtl/mc_portpool.v:644-658` (`chan_b` is the same at `:660-675`)
+`rtl/mc_portpool.v:653-667` (`chan_b` is the same at `:660-675`)
 ```verilog
     mc_port #(.N(R), .AW(AW), .DW(DW), .PREEMPT(1), .HAS_BURST(1), .QUIET(QUIET),
               .TAGGED(1), .MAXOUT(MAXOUT), .LOCK(LOCK), .RANDFIRST(RANDFIRST),
@@ -305,7 +314,7 @@ four live requesters round-robin, keeps exactly one request in flight on its cha
 address for the whole transaction, routes the untagged Ready back to the requester at the head of
 its in-flight FIFO and holds each requester's last word. See [mc_port.md](mc_port.md).
 `c_first` is tied 0, so `FirstWord_L/H` are always 0 (the code comment says GEMA leaves `FirstWord`
-undriven, `mc_portpool.v:272`; GEMA's testbench does not read it, `sim/tb_fgema.v:135-136,770-773`).
+undriven, `mc_portpool.v:283`; GEMA's testbench does not read it, `sim/tb_fgema.v:135-136,770-773`).
 
 ### 7. Cost when L and H differ
 
@@ -313,10 +322,10 @@ When the two lanes ask for different words, both requests now queue on the same 
 served one after the other (one in flight, `MAXOUT = 1`). In Fig. 40 b the H answer arrives two
 cycles after the L answer, where two separate channels would have answered both at once. The file
 header states this trade-off: 24 % of pairs at four cores are serialised, 76 % are saved
-(`mc_portpool.v:80-85`). Two cores also share one channel, so their bursts can interleave on the
+(`mc_portpool.v:87-92`). Two cores also share one channel, so their bursts can interleave on the
 channel's single `BurstCounter` in GEMA's memory model (`LOCK = 0`); this changes only when `#tCAS`
 is paid, never the data, because the model returns `Memory[Address]` on every path
-(`sim/tb_fgema.v:766-786,899-900`; `rtl/mc_port.v:79-84`).
+(`sim/tb_fgema.v:766-786,899-900`; `rtl/mc_port.v:89-94`).
 
 ## Timing example
 
@@ -375,14 +384,14 @@ request per word. (Assumed in the figure: the channel's `BurstCounter` stays bel
   two tagged mc_ports with `MAXOUT = 1`, `LOCK = 0`.
 * Not built (generate branches or constant-folded): `g_reqreg` (`REQREG = 0`), `g_xd` (cross
   dispatch), `g_bub` (trace), the `h_data_fnd` mux choice, the XDISPATCH checks. With
-  `XDISPATCH = 0` the registers `srcl_b`/`srch_b` (`mc_portpool.v:407-415`) have no load.
+  `XDISPATCH = 0` the registers `srcl_b`/`srch_b` (`mc_portpool.v:416-424`) have no load.
 * Constant outputs: `a_first = b_first = 0`.
 * Unused in mc_top: `merged_o` (`pool_hit`). Inside the pool, the ports' `no_token`, `idle`,
   `cand_o`, `grant_o` are left on dummy wires (`a_nt`, `a_idle`, `a_cand`, `a_grant`, ...; `a_grant`
   and `b_grant` are read only by the unbuilt `g_xd` / `g_bub` code).
 * With MAXOUT = 1 the `ans_addr == hold` compare is always true when `pend & l_ready_g` is true
-  (`mc_portpool.v:110-120`); `ANSCHK = 1` keeps it anyway.
-* Simulation-only checks: the four `FATAL mc_portpool(xdispatch)` checks (`mc_portpool.v:681-697`)
+  (`mc_portpool.v:119-129`); `ANSCHK = 1` keeps it anyway.
+* Simulation-only checks: the four `FATAL mc_portpool(xdispatch)` checks (`mc_portpool.v:690-706`)
   are inactive (`XDISPATCH = 0`). The FATAL checks inside both mc_ports are active (see
   [mc_port](mc_port.md)).
 
@@ -391,15 +400,20 @@ request per word. (Assumed in the figure: the channel's `BurstCounter` stays bel
 From the MCGEMA study WORK-POOL-01 (L = 1024 nt, 2 % errors, 500 reads, `POOLMERGE = 2`,
 per-read PASS), comparing four cores with and without the pool:
 
-* memory requests: **-44.7 %** (also in the file header, `mc_portpool.v:36`);
+* memory requests: **-44.7 %** (also in the file header, `mc_portpool.v:41`);
 * cycles at NC = 4: **54,056 -> 45,609**;
 * per read length: L = 21: -2.2 %, L = 2100: -26.6 %, L = 4116: -25.8 %.
 
 These runs used the study's own option set, which is not necessarily this package's (this package
 was not used to re-run the no-pool case). This package's build, with the pool, gives **49,614**
-cycles (README, section 1). The file header gives 54,056 -> 46,021 for NC = 4 (`mc_portpool.v:38`),
-an earlier measurement than 45,609. The header lines 15-17 (pool slower than no pool) are for
-`MERGE = 1`, not for this build.
+cycles (README, section 1). The file header marks its own numbers the same way
+(`mc_portpool.v:35-39`): they are historical figures from the MCGEMA study, not re-measured in this
+package; its cycle row 54,056 -> 46,021 for NC = 4 (`mc_portpool.v:43`) is from a combined run with
+other options, and the pool alone gave 45,609. The header lines 17-19 (pool slower than no pool)
+are for the first version, `MERGE = 1`, not for this build. The header also states that a burst is
+one strobe per word, each with its own Ready, so `MERGE = 2` merges burst words too
+(`mc_portpool.v:21-27`), and that the burst lock of mc_port is disabled in this build
+(`LOCK = PORT_LOCK = 0`, `mc_portpool.v:99-100`).
 
 ## Resources
 
@@ -408,10 +422,10 @@ MAP report of the seed-3 build (`impl_s3_mc_pins/top_map.mrp`, Section 13), inst
 
 | instance | Slices | Slice Reg | LUTs | LUTRAM | BRAM/FIFO | DSP48E1 |
 |---|---|---|---|---|---|---|
-| `g_pool.pool` (total) | **663** | **1,256** | **1,837** | 0 | 0 | 0 |
-| of which pool's own logic | 180 | 484 | 366 | 0 | 0 | 0 |
-| of which `chan_a` | 226 | 386 | 659 | 0 | 0 | 0 |
-| of which `chan_b` | 257 | 386 | 812 | 0 | 0 | 0 |
+| `g_pool.pool` (total) | **645** | **1,256** | **1,828** | 0 | 0 | 0 |
+| of which pool's own logic | 186 | 484 | 379 | 0 | 0 | 0 |
+| of which `chan_a` | 195 | 386 | 650 | 0 | 0 | 0 |
+| of which `chan_b` | 264 | 386 | 799 | 0 | 0 | 0 |
 
 The 484 own registers match the code exactly: per core `pend` 1 + `hold` 25 + `mhold` 66 +
 `mvalid` 1 + `hq_v`/`hq_burst`/`hq_bend` 3 + `hq_addr` 25 = 121, × 4 cores = 484.
@@ -424,7 +438,8 @@ The 484 own registers match the code exactly: per core `pend` 1 + `hold` 25 + `m
 * The RTL self-checks active in this build are those of the two mc_ports (strobe while in flight,
   answer with nothing in flight; see [mc_port](mc_port.md)).
 * The file header mentions a unit bench (6 of 6) and per-read gates at other core counts and read
-  lengths; those benches are **not** part of this package.
+  lengths; it says itself that these benches belong to the MCGEMA project and are **not** part of
+  this package (`mc_portpool.v:5-8`).
 
 ## Related
 

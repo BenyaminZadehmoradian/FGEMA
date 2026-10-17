@@ -77,42 +77,42 @@ LISA                         (rtl/LISA.v)            instance mc_top: cores[i].c
 What moved out: in GEMA, `Layer0` instantiated `Layer0_DataStructure`, `Layer1_Coeff_M` and
 `Layer1_Coeff_B`; `Layer1` instantiated `Layer1_DataStructure`, `Layer2_Coeff_M/B`; `Layer2`
 instantiated `Layer2_DataStructure`, `Layer3_Coeff_M/B`. These nine IP instances are now in
-mc_top, once for all cores (`mc_top.v:1169-1258`, see [mc_layer_arb.md](mc_layer_arb.md) and
+mc_top, once for all cores (`mc_top.v:1181-1270`, see [mc_layer_arb.md](mc_layer_arb.md) and
 Fig. 8). `Layer3_Array_L/H` stay inside every core (2 BRAM per core).
 
 ## Where it sits
 
-mc_top instantiates the core `NC` times in one generate loop, `mc_top.v:1541-1672`
-(instance `cores[gi].core`, `LISA` at `mc_top.v:1544`). See Fig. 1
+mc_top instantiates the core `NC` times in one generate loop, `mc_top.v:1553-1684`
+(instance `cores[gi].core`, `LISA` at `mc_top.v:1556`). See Fig. 1
 ([../fgema_architecture.png](../fgema_architecture.png)). GEMA's own ports (feed, result,
 memory channels) are connected as described in [mc_top.md](mc_top.md). The ports that are
 **new** against GEMA are connected as follows:
 
 | signal in mc_top | core port | source / sink in mc_top | used in this build? |
 |---|---|---|---|
-| `Interrupt_L0_v[gi]` | `Interrupt_L0` | `stall_L0_sh` of `arb_L0` (`mc_top.v:766`) | yes |
-| `Interrupt_L1_v[gi]` | `Interrupt_L1` | `stall_L1_sh` of `arb_L1` (`mc_top.v:793`) | yes |
-| `Interrupt_L2_v[gi]` | `Interrupt_L2` | `.stall` of `arb_L2` (`mc_top.v:814`) | yes |
-| `Interrupt_L3_v[gi]` | `Interrupt_L3` | `0` because `TAGGED = 1` (`mc_top.v:847`) | tied to 0 |
-| `Interrupt_per_v[gi]` | `Interrupt_per` | `= Interrupt_L3_v` (`mc_top.v:850`) | tied to 0 |
-| `ip_start_L0_v` .. `ip_start_L2_v` | `ip_start_L0..L2` | `.req` of `arb_Lk` and `.clear` of `join_Lk` (`mc_top.v:749, 758`, ...) | yes |
-| `ip_start_L3_v` | `ip_start_L3` | `.req` of `arb_L3` (with `Switch_start_v`) and `.clear` of `join_L3` (`mc_top.v:826, 840`) | yes (arbiter stall masked) |
-| `ip_end_L_Lk_v`, `ip_end_H_Lk_v` (k = 0..3) | `ip_end_L_Lk`, `ip_end_H_Lk` | `.end_l/.end_h` of `join_Lk` (`mc_top.v:750-751`, ...) | yes |
-| `Switch_start_v` | `Switch_start` | `.req` of `arb_L3` (`mc_top.v:840`) | arbiter stall masked |
-| `Switch_end_v` | `Switch_end` | `.rel` of `arb_L3` (`mc_top.v:841`) | arbiter stall masked |
-| `Pip1_v` | `Pip1` | `.pip1` of `mc_start` (`mc_top.v:671`) | yes |
-| `Start_v[gi]` | `Start` (GEMA port) | `.start` of `mc_start` (`mc_top.v:680`) | yes |
+| `Interrupt_L0_v[gi]` | `Interrupt_L0` | `stall_L0_sh` of `arb_L0` (`mc_top.v:773`) | yes |
+| `Interrupt_L1_v[gi]` | `Interrupt_L1` | `stall_L1_sh` of `arb_L1` (`mc_top.v:800`) | yes |
+| `Interrupt_L2_v[gi]` | `Interrupt_L2` | `.stall` of `arb_L2` (`mc_top.v:821`) | yes |
+| `Interrupt_L3_v[gi]` | `Interrupt_L3` | `0` because `TAGGED = 1` (`mc_top.v:855`) | tied to 0 |
+| `Interrupt_per_v[gi]` | `Interrupt_per` | `= Interrupt_L3_v` (`mc_top.v:859`) | tied to 0 |
+| `ip_start_L0_v` .. `ip_start_L2_v` | `ip_start_L0..L2` | `.req` of `arb_Lk` and `.clear` of `join_Lk` (`mc_top.v:756, 758`, ...) | yes |
+| `ip_start_L3_v` | `ip_start_L3` | `.req` of `arb_L3` (with `Switch_start_v`) and `.clear` of `join_L3` (`mc_top.v:833, 840`) | yes (arbiter stall masked) |
+| `ip_end_L_Lk_v`, `ip_end_H_Lk_v` (k = 0..3) | `ip_end_L_Lk`, `ip_end_H_Lk` | `.end_l/.end_h` of `join_Lk` (`mc_top.v:757-758`, ...) | yes |
+| `Switch_start_v` | `Switch_start` | `.req` of `arb_L3` (`mc_top.v:848`) | arbiter stall masked |
+| `Switch_end_v` | `Switch_end` | `.rel` of `arb_L3` (`mc_top.v:849`) | arbiter stall masked |
+| `Pip1_v` | `Pip1` | `.pip1` of `mc_start` (`mc_top.v:673`) | yes |
+| `Start_v[gi]` | `Start` (GEMA port) | `.start` of `mc_start` (`mc_top.v:682`) | yes |
 | `ArrayAddress_*_Lk_v`, `MemReadEn_*_Lk_v`, `NextMB_Index_*_Lk_v`, `ReadNextMB_*_Lk_v` (k = 0..2) | same names | the shared-memory muxes `mx_*` (`mc_mux`) | yes |
 | `ArrayData_*_Lk`, `NextLayer_M/B_*_Lk` (k = 0..2) | same names | outputs of the shared memories | yes |
 | `Pip2_v`, `Req_v`, `Req_p_v`, `ip_start_L_Lk_v`, `ip_start_H_Lk_v` (k = 0..2) | same names | mc_top debug outputs only | no |
 
-The `*_v` debug outputs exist only without `MCGEMA_NO_DEBUG_PORTS` (`mc_top.v:104`); the
+The `*_v` debug outputs exist only without `MCGEMA_NO_DEBUG_PORTS` (`mc_top.v:106`); the
 implementation defines the macro, so there they are unconnected internal wires.
 
 ## Parameters
 
 `LISA` keeps all of GEMA's parameters and values. Change #2 of `LISA.v` adds width parameters
-for the new memory ports. mc_top passes its own copies (`mc_top.v:63-90`), which have the same
+for the new memory ports. mc_top passes its own copies (`mc_top.v:65-92`), which have the same
 values as the `LISA` defaults, so nothing is overridden in this build.
 
 | parameter | value | meaning | note |
@@ -414,7 +414,7 @@ prediction-error table and the layer-1 coefficients. In FGEMA these instances ar
 //       - GEMA had: );
 ```
 
-The same memory, with the same ports, now sits once in mc_top, `rtl/mc_top.v:1169-1173`:
+The same memory, with the same ports, now sits once in mc_top, `rtl/mc_top.v:1181-1185`:
 
 ```verilog
     Layer0_DataStructure L0_DS (
@@ -485,12 +485,13 @@ touched the shared memory yet. While the state holds, `LoadAR` stays 1 and reloa
 `ReadChunkHandling` gets `Interrupt_per` for the same purpose before prefetching (group (d)).
 
 In this build (`TAGGED = 1`) mc_top ties `Interrupt_L3` and `Interrupt_per` to 0,
-`rtl/mc_top.v:847-850`:
+`rtl/mc_top.v:855-859`:
 
 ```verilog
     assign Interrupt_L3_v = (TAGGED != 0) ? {NC{1'b0}} : arb_L3_stall;
 
-    // The prefetch stage waits on the same token, at ReadChunkManager 1001.
+    // The prefetch stage waits on the same token, at ReadChunkHandling state
+    // 4'b1001. With TAGGED=1 there is no token and both stalls are 0.
     assign Interrupt_per_v = Interrupt_L3_v;
 ```
 
@@ -517,7 +518,9 @@ channels are shared through tagged ports instead ([mc_portpool.md](mc_portpool.m
 ```
 
   `PredictionCorrection_L3.v:301-306` does the same in its state `3'b111`. mc_top joins the two
-  lanes (`join_Lk`) and releases the layer when both have ended ([mc_lane_join.md](mc_lane_join.md)).
+  lanes (`join_Lk`) and releases the layer when both have ended ([mc_lane_join.md](mc_lane_join.md)),
+  or, for layers 0-2 with `RELFIN = 1`, at the latest on the core's `Finish` (a lane that leaves
+  through a range violation sends no `ip_end`; see "Behaviour in this build").
   These replace GEMA's `Search_L/H` outputs and `End_Lk` strobes, which only GEMA's testbench
   profiler used (LISA #3: `- GEMA had: assign End_L0 = Corrected_L0 | RangeViolation_L0;`).
 * **`ip_start_L_Lk`, `ip_start_H_Lk`** (k = 0..2) are the `ip_start` outputs of the correction
@@ -526,7 +529,7 @@ channels are shared through tagged ports instead ([mc_portpool.md](mc_portpool.m
 * **`Switch_start`** (ReadChunkHandling #3, #5, #6) is 1 in state `4'b0101` on the branch that goes
   to prefetching, in place of GEMA's `StartDataFetching` there. **`Switch_end`** (Prediction #2,
   #3, #21) is 1 in the last prefetch state `4'b1101`, the clock that also sets `Finish`. mc_top uses
-  them as request and release of `arb_L3` (`mc_top.v:840-841`). With `TAGGED = 1` that arbiter's
+  them as request and release of `arb_L3` (`mc_top.v:848-849`). With `TAGGED = 1` that arbiter's
   stall is masked (group (b)), so they have no effect on the core in this build.
 * **`Req`** is `Corrected` (`rtl/LISA.v:343-345`):
 
@@ -591,7 +594,7 @@ GEMA goes from `4'b0101` ("decide") straight to the prefetching state `4'b0111` 
 ```
 
 `4'b1001` was not used by GEMA's `ReadChunkHandling` (its `default` branch sent it to
-`4'b0000`). `Interrupt_per` is tied to 0 in mc_top because `TAGGED = 1` (`mc_top.v:850`), so the
+`4'b0000`). `Interrupt_per` is tied to 0 in mc_top because `TAGGED = 1` (`mc_top.v:859`), so the
 state is passed in exactly one clock: every switch to prefetching costs one clock more than in
 GEMA, and `Prediction` starts one clock later ([Fig. 47](fig47_switch_timing.png)). In that one
 clock `PredictionState` is 0 (it is set in `4'b0101` on this branch and in `4'b0111`, not in
@@ -676,7 +679,7 @@ wait state `4'b1001` (orange).
 
 * Active: the memory ports (a), `Interrupt_L0..L2` (b), `ip_start_L0..L3`, `ip_end_*`, `Pip1` (c),
   and the state `4'b1001` (one clock per switch to prefetching) (d).
-* Tied off: `Interrupt_L3` and `Interrupt_per` are 0 (`TAGGED = 1`, `mc_top.v:847, 850`). The
+* Tied off: `Interrupt_L3` and `Interrupt_per` are 0 (`TAGGED = 1`, `mc_top.v:855, 859`). The
   `Interrupt_L3` hold in `Layer3` and the `Interrupt_per` loop in `4'b1001` are built but never
   taken.
 * No effect: `Switch_start`/`Switch_end` drive `arb_L3`, whose stall is masked.
@@ -686,12 +689,17 @@ wait state `4'b1001` (orange).
 * Not driven to anything in GEMA either: `Done`, `ZeroInvalidNTs` and parts of
   `CorrectedPrediction_L` have no load (MAP `INFO:LIT:243` lines in `top_map.mrp`); this is GEMA's
   design, not a change.
-* An observation outside the core changes, **not verified**: `PredictionCorrection` raises
-  `ip_end` only on its `Corrected` exit (`4'b1010`), not on its two `RangeViolation` exits
-  (`PredictionCorrection.v:311` and `:345`, both go straight to `4'b0000`); likewise
-  `PredictionCorrection_L3` (`:244`, `:261`). Whether `mc_lane_join`/`mc_layer_arb` still release
-  the layer after a range violation is a question for those modules
-  ([mc_lane_join.md](mc_lane_join.md)); the reported run finishes all 500 reads.
+* `ip_end` and range violations: `PredictionCorrection` raises `ip_end` only on its `Corrected`
+  exit (`4'b1010`), not on its two `RangeViolation` exits (`PredictionCorrection.v:311` and `:345`,
+  both go straight to `4'b0000`); likewise `PredictionCorrection_L3` (`:244`, `:261`). Such a pass
+  gives no lane-join release, so on its own the core would keep the layer. A range violation
+  always ends the read with `Finish` (both lanes: `ReadChunkHandling` state `4'b0100` → `False` +
+  `Finish`, `ReadChunkHandling.v:429-434`; one lane: the layer goes on with the other lane and the
+  read still ends with `Finish`). mc_top therefore also releases layers 0-2 on `Finish`
+  (`RELFIN = 1`, WORK-RELFIN-01, `mc_top.v:746`), outside the core; the core files are unchanged.
+  See [mc_lane_join.md](mc_lane_join.md) and [mc_layer_arb.md](mc_layer_arb.md). The 500-read run
+  has no range violation, so it is the same with and without this release; the case is covered by
+  the unit test `sim/unit/tb_relfin.v`.
 * No `$display`, `translate_off` or other simulation-only code was added to the core files.
 
 ## Resources
@@ -701,16 +709,16 @@ each instance:
 
 | instance | Slices | Slice Reg | LUTs | LUTRAM | BRAM | DSP48E1 |
 |---|---|---|---|---|---|---|
-| `cores[0].core` | 2,740 | 5,420 | 7,924 | 0 | 2 | 136 |
-| `cores[1].core` | 2,655 | 5,420 | 7,838 | 0 | 2 | 136 |
-| `cores[2].core` | 2,849 | 5,420 | 7,908 | 0 | 2 | 136 |
-| `cores[3].core` | 2,611 | 5,420 | 7,886 | 0 | 2 | 136 |
-| **sum of the 4 cores** | **10,855** | **21,680** | **31,556** | **0** | **8** | **544** |
+| `cores[0].core` | 2,857 | 5,419 | 7,962 | 0 | 2 | 136 |
+| `cores[1].core` | 2,636 | 5,419 | 7,917 | 0 | 2 | 136 |
+| `cores[2].core` | 2,921 | 5,420 | 8,005 | 0 | 2 | 136 |
+| `cores[3].core` | 2,705 | 5,420 | 7,954 | 0 | 2 | 136 |
+| **sum of the 4 cores** | **11,119** | **21,678** | **31,838** | **0** | **8** | **544** |
 
-Inside `cores[0].core`: `Datapath` 2,471 / 4,668 / 7,295 / 0 / 2 / 136 (of which `L0` 424
-slices and 32 DSP, `L1` 479 and 34, `L2` 474 and 34, `L3` 1,030 slices, 36 DSP and the 2 BRAM
-`Layer3_DS_L/H`, `MemController` 64 slices), `ReadChunkManager` 98 / 342 / 282, `Predictor`
-121 / 358 / 224, `Controller` 9 / 4 / 18 (slices / registers / LUTs). The shared layer memories
+Inside `cores[0].core`: `Datapath` 2,584 / 4,668 / 7,343 / 0 / 2 / 136 (of which `L0` 442
+slices and 32 DSP, `L1` 475 and 34, `L2` 541 and 34, `L3` 1,067 slices, 36 DSP and the 2 BRAM
+`Layer3_DS_L/H`, `MemController` 58 slices), `ReadChunkManager` 106 / 341 / 258, `Predictor`
+114 / 358 / 238, `Controller` 13 / 4 / 18 (slices / registers / LUTs). The shared layer memories
 (471 BRAM) are not part of the cores; they are counted in [mc_layer_arb.md](mc_layer_arb.md)
 and in the README table.
 

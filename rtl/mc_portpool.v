@@ -1,7 +1,9 @@
 //==============================================================================
-//  STATUS: CORRECT and the largest measured win in the project. POOL defaults 1.
+//  STATUS: CORRECT and the largest measured win in the project. POOL=1 in this
+//  build (set by sim/tb_fgema.v and impl/build.sh; mc_top's own default is 0).
 //
-//  Unit bench: 6 of 6 (N = 1, 2, 4, 8, a short N=2, and MERGE=0).
+//  Unit bench: 6 of 6 (N = 1, 2, 4, 8, a short N=2, and MERGE=0). The unit
+//  benches belong to the MCGEMA project and are not part of this package.
 //  Full per-read gate: PASS (semantic and per-read) at every core count and
 //  every read length tried, 21 through 6,300 nucleotides.
 //
@@ -31,7 +33,10 @@
 //  its first read while the unit bench passed.
 //
 //  MEASURED, at four cores, per-read PASS, against the same design without the
-//  pool (L=1024, e=2, 500 reads):
+//  pool (L=1024, e=2, 500 reads) -- historical figures, measured in the MCGEMA
+//  study, not re-measured in this package. The cycle row is from a combined run
+//  with other options; the pool alone gave 45,609 cycles at L1024 NC4
+//  (WORK-POOL-01). This package's full configuration gives 49,614.
 //
 //      requests to memory : -44.7%
 //      channel occupancy  : 92.5% -> 72.4%
@@ -62,8 +67,10 @@
 //  WHAT CHANGES HERE
 //  -----------------
 //  Which channel a lane uses. Today lane L always uses channel A and lane H
-//  always channel B. Here both lanes of a core use the SAME channel, and cores
-//  alternate: even cores on A, odd cores on B. Now the duplicate really is one
+//  always channel B. Here both lanes of a core use the SAME channel, and the
+//  cores are split in two CONTIGUOUS halves (SPLIT = (N+1)/2, see below): at
+//  NC=4 cores 0-1 on A (DRAM channel 1) and cores 2-3 on B (DRAM channel 2),
+//  not even/odd. Now the duplicate really is one
 //  request, and the saving lands on the queue the core is actually waiting for.
 //
 //      per channel today          37,315 requests
@@ -87,8 +94,10 @@
 //  HOW IT IS BUILT
 //  ---------------
 //  Not a new arbiter. Two ordinary mc_port instances, each with 2N requesters
-//  (requester r = core*2 + lane), each with the burst lock, the in-order record
-//  and the single-request-in-flight rule that nine unit tests already cover.
+//  (requester r = core*2 + lane), each with the in-order record and the
+//  single-request-in-flight rule (MAXOUT=1) that nine unit tests already cover
+//  (MCGEMA project benches, not in this package). mc_port also has a burst
+//  lock, but it is disabled in this build (LOCK = PORT_LOCK = 0).
 //  This module only decides which requesters each channel sees, and folds the
 //  duplicate pair into one.
 //==============================================================================
@@ -266,7 +275,9 @@ module mc_portpool #(
     localparam R = 2*N;          // requesters per channel port
 
     // ---- the duplicate pair ------------------------------------------------
-    // Standalone single-word reads only. Burst=0 alone is not enough: the first
+    // With MERGE=1: standalone single-word reads only; with MERGE=2 (what this
+    // build uses, POOLMERGE=2) burst words are merged too -- see `same` below.
+    // For MERGE=1, Burst=0 alone is not enough: the first
     // word of a burst also carries Burst=0 and it is the strobe that starts the
     // memory's burst counter. BurstEnd=1 with Burst=0 is a standalone read.
     // (FirstWord cannot be used: GEMA leaves it undriven, so it reads as X.)
@@ -328,18 +339,16 @@ module mc_portpool #(
             localparam integer RH = 2*g + 1;  // high lane requester
             // WORK-NCOPT-01 / A2: which channel this core uses.
             //
-            // Alternating by core index balances the two channels exactly when
-            // NC is even. With an ODD core count one channel carries one core
-            // more than the other -- at NC=3 that is 2 cores against 1, a 100%
-            // imbalance on the busier channel, and the run is paced by the
-            // busier one. SPLIT names the first core that belongs to channel B,
-            // and rounding it UP puts the extra core on A only when NC is odd,
-            // which is unavoidable; what it fixes is that the cores are split
-            // into two CONTIGUOUS halves of nearly equal size rather than by
-            // parity. At NC=3: cores 0,1 on A and core 2 on B, the same 2:1 --
-            // but at NC=5 it is 3:2 instead of parity's 3:2, and at NC=7 4:3
-            // instead of 4:3. Parity and halving agree on the counts; they
-            // differ in WHICH cores share a channel, and that matters because
+            // The cores are split into two CONTIGUOUS halves, not by parity.
+            // SPLIT names the first core that belongs to channel B; cores below
+            // it use channel A. Rounding it UP puts the extra core on A when NC
+            // is odd (one channel then carries one core more, which is
+            // unavoidable). At NC=4 (this build): cores 0,1 on A and cores 2,3
+            // on B. At NC=3: cores 0,1 on A and core 2 on B; parity (even on A,
+            // odd on B) would give the same 2:1 counts but different members
+            // (cores 0,2 on A, core 1 on B). Parity and halving always agree on
+            // the counts; they differ in WHICH cores share a channel, and that
+            // matters because
             // neighbouring cores are placed near each other, so halving keeps a
             // channel's traffic physically local.
             localparam integer SPLIT = (N + 1) / 2;

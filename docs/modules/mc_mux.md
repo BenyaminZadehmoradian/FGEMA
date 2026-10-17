@@ -15,7 +15,7 @@ sit, and the source [rtl/mc_mux.v](../../rtl/mc_mux.v).
 ## Where it sits
 
 `mc_top` instantiates **24** `mc_mux`: 8 per shared layer group (L0, L1, L2), at
-`mc_top.v:1114-1161`. Each one takes the packed per-core bus `<signal>_v` from the cores (core *i*
+`mc_top.v:1126-1173`. Each one takes the packed per-core bus `<signal>_v` from the cores (core *i*
 in bits `[i*W +: W]`) and drives the single bus of the same name into the shared memory ports
 (Fig. 1, [../fgema_architecture.png](../fgema_architecture.png), shared layer memories):
 
@@ -47,11 +47,11 @@ in bits `[i*W +: W]`) and drives the single bus of the same name into the shared
 | `mx_ReadNextMB_H_L2` | 1160 | 1 | `own_L2` | `ReadNextMB_H_L2_v` | `L2_M_Mem.enb`, `L2_B_Mem.enb` (via `_q`) |
 
 All have `N = NC = 4`. The `_q` signals of the layer-2 coefficient memories are plain wires in this
-build (`LAYERREG = 0`, `g_noaddrreg`, `mc_top.v:1511-1516`). The memory instances are at
-`mc_top.v:1169-1257`. Only addresses and enables go through muxes: the read data of each port is
+build (`LAYERREG = 0`, `g_noaddrreg`, `mc_top.v:1523-1528`). The memory instances are at
+`mc_top.v:1181-1269`. Only addresses and enables go through muxes: the read data of each port is
 one bus wired to every core.
 
-Two typical instances (`mc_top.v:1113-1115` and `:1152-1153`):
+Two typical instances (`mc_top.v:1125-1127` and `:1152-1153`):
 
 ```verilog
     // the owning core's word reaches the memory; nobody owning drives zero
@@ -65,9 +65,9 @@ Two typical instances (`mc_top.v:1113-1115` and `:1152-1153`):
 ```
 
 **Other `mc_mux` instances.** The same module is used inside the memory ports
-([mc_port](mc_port.md), `mc_port.v:195-199`, `:444-451`, `:477-478`, `:627-631`, `:670`), where the
+([mc_port](mc_port.md), `mc_port.v:205-209`, `:444-451`, `:477-478`, `:627-631`, `:670`), where the
 select is a port grant or the layer-3 `own`. The replicated layer-0/1 groups of `mc_top`
-(`mc_top.v:1298-1313`, `:1387-1402`) also contain `mc_mux` instances, but they are built only for
+(`mc_top.v:1310-1325`, `:1387-1402`) also contain `mc_mux` instances, but they are built only for
 `LAYERREP > 1` / `L1REP > 1` and do not exist in this build.
 
 ## Parameters
@@ -75,7 +75,7 @@ select is a port grant or the layer-3 `own`. The replicated layer-0/1 groups of 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
 | `N` | 4 | number of cores (words in `din`, bits in `sel`) | `.N(NC)` in every instance |
-| `W` | 9, 13, 17 or 1 | width of one word | `.W(AIW_L0)` = 9, `.W(AIW_L1)` = 13, `.W(AIW_L2)` = 17 (`mc_top.v:69, 74, 79`), or `.W(1)` for enables |
+| `W` | 9, 13, 17 or 1 | width of one word | `.W(AIW_L0)` = 9, `.W(AIW_L1)` = 13, `.W(AIW_L2)` = 17 (`mc_top.v:71, 74, 79`), or `.W(1)` for enables |
 
 ## Ports
 
@@ -89,7 +89,7 @@ The module is purely combinational: no clock, no reset.
 
 ## How it works
 
-Mask every word with its own select bit (`rtl/mc_mux.v:50-57`):
+Mask every word with its own select bit (`rtl/mc_mux.v:52-59`):
 
 ```verilog
     // every core's word, masked by its own select bit
@@ -102,7 +102,7 @@ Mask every word with its own select bit (`rtl/mc_mux.v:50-57`):
     endgenerate
 ```
 
-Then OR the N masked words (`rtl/mc_mux.v:59-69`):
+Then OR the N masked words (`rtl/mc_mux.v:61-71`):
 
 ```verilog
     // OR across the N words (the loop is an OR tree, not a chain: no term
@@ -122,21 +122,23 @@ Then OR the N masked words (`rtl/mc_mux.v:59-69`):
 * `acc`: the OR of all masked words. With a one-hot `sel` this is the owner's word. With
   `sel = 0` it is zero.
 * Each output bit depends on 8 signals (4 data bits and 4 select bits). In the seed-3 netlist
-  every output bit is two LUTs: the timing report shows them as `acc<k>_SW0` and `acc<k>`
-  (see "Critical path" below). The LUT counts in "Resources" (2 per output bit) agree with this.
+  every output bit is two LUTs: the previous build's timing report showed them as `acc<k>_SW0`
+  and `acc<k>` (see "Critical path" below). The LUT counts in "Resources" (2 per output bit) agree with this.
 
-**Why zero when nobody owns, and why AND-OR.** The header comment (`mc_mux.v:9-37`) explains that
+**Why zero when nobody owns, and why AND-OR.** The header comment (`mc_mux.v:9-39`) explains that
 this replaces 37 hand-written chains of the form `ip_L0_c1 ? a_c1 : ip_L0_c2 ? a_c2 : a_c3`. In those
 chains the last core was the fallback: it was driven at the memory whenever nobody owned the layer,
 and a fourth core could never be selected. The AND-OR form has no ordering and no fallback.
 
-**Simulation check** (`rtl/mc_mux.v:71-85`):
+**Simulation check** (`rtl/mc_mux.v:73-89`):
 
 ```verilog
     // synthesis translate_off
-    // The contract the AND-OR form relies on. `sel` is driven by registers
-    // that change on the clock edge, so a sample one time unit later sees
-    // the settled value, never a delta-cycle glitch.
+    // The contract the AND-OR form relies on. `sel` is not itself a register:
+    // it is a decode of registers (mc_queue's place registers, head = p==1)
+    // or, in mc_port, a combinational grant. Either way it settles within the
+    // time step of the clock edge, so a sample one time unit later sees the
+    // settled value, never a delta-cycle glitch.
     integer ones, b;
     always @(sel) begin
         #1;
@@ -151,20 +153,30 @@ and a fourth core could never be selected. The AND-OR form has no ordering and n
 ```
 
 On every change of `sel` it waits 1 ns (the `timescale` unit) and counts the bits that are 1. More
-than one stops the simulation. The comment says `sel` comes from registers. In `mc_top` it is the
-arbiter's `own`, which is a decode of the queue's place registers (`head[g] = (p[g] == 1)`,
-`mc_queue.v:139`): combinational logic after registers, so it is settled well within 1 ns of the
-edge in a zero-delay simulation.
+than one stops the simulation. As the comment says, `sel` is not itself a register. In `mc_top` it is
+the arbiter's `own`, which is a decode of the queue's place registers (`head[g] = (p[g] == 1)`,
+`mc_queue.v:145`); inside mc_port it is the combinational grant. Both settle in the time step of the
+clock edge, so in a zero-delay simulation the sample 1 ns later sees the settled value.
 
 ## Critical path
 
-The README ("Critical path (seed 3)") shows that the two worst paths of the 100 MHz build end in the
-layer-2 shared memories and pass through a layer-2 owner mux. From `impl_s3_mc_pins/top.twr`:
+**In this package's build** (`RELFIN = 1`, `impl_s3_mc_pins/top.twr`) no `mc_mux` instance is on a
+reported path. The worst path (slack 0.000 ns, 9.960 ns, 18 levels, 84.2 % wiring,
+`top.twr:38-120`) goes from core 3's read chunk through layer 3's `MemRangeDet_L3` compare and
+`MemBurstReadEn_L`/`ReadL` to `Read_L_v[3]` and the channel pool's `chan_b` grant
+([mc_portpool](mc_portpool.md)); the equally critical next one (slack 0.000 ns, 9.593 ns, 3 levels,
+`top.twr:281-318`) is a read from `L2_DS`: RAMB36 → CoreGen output mux → `ArrayData_H_L2[42]` →
+`cores[0]` `ArrayDataReg`. That is the data direction, which is broadcast to all cores and has no
+owner mux (README, "Critical path (seed 3)").
 
-* **Worst path, slack 0.000 ns** (`top.twr:38-99`): core 0 read chunk → layer-2 high-lane correction
+**In the previous build** (the reported run before the `RELFIN` fix, same netlist except the
+`RELFIN` OR gates) the two worst paths went through a layer-2 owner mux in the address direction.
+Its `top.twr` is not part of this package; the values below are from that report:
+
+* **Worst path, slack 0.000 ns, 9.767 ns:** core 0 read chunk → layer-2 high-lane correction
   (22-bit compare, `CorrectPrediction`, fanout 104) → next model index → **`mx_NextMB_Index_H_L2`** →
   `NextMB_Index_H_L2<12>` (fanout 25) → CoreGen decoder of `L2_B_Mem` → RAMB36 enable. The rows of
-  the mux (`top.twr:82-88`):
+  the mux:
 
   ```
       SLICE_X112Y168.B3        net (fanout=1)        1.226   core/NextMB_Index_H_L2_v<12>
@@ -176,26 +188,28 @@ layer-2 shared memories and pass through a layer-2 owner mux. From `impl_s3_mc_p
       SLICE_X127Y200.A4        net (fanout=25)       1.930   core/NextMB_Index_H_L2<12>
   ```
 
-* **Next path, slack 0.001 ns** (`top.twr:428-477`): core 0 read chunk → layer-2 low-lane correction
+* **Next path, slack 0.001 ns:** core 0 read chunk → layer-2 low-lane correction
   → `ArrayAddress_L_L2_v<3>` → **`mx_ArrayAddress_L_L2`** → `ArrayAddress_L_L2<3>` with **fanout 276**
-  straight to RAMB36 address pins of `L2_DS` (`top.twr:466-472`). The wire from core 0 to the mux is
-  3.146 ns.
+  straight to RAMB36 address pins of `L2_DS`. The wire from core 0 to the mux is 3.146 ns.
 
-Why these muxes are on the critical path:
+Which of these paths ends up worst depends on placement; all are the same kind (README).
+
+Why these muxes can be on the critical path:
 
 1. **No register between the core and the memory.** Inside one clock, GEMA's core compares the read
    chunk with the predicted data, picks the next address and sends it to the memory (README point 1).
    `mc_mux` is combinational and sits on this same path (README point 2). Its own delay is small:
-   two LUTs and the short wire between them, 0.043 + 0.224 + 0.043 = 0.310 ns on the worst path.
+   two LUTs and the short wire between them, 0.043 + 0.224 + 0.043 = 0.310 ns on the previous build's
+   worst path.
 2. **The mux joins four cores at one place.** All four cores' address bits must meet in the mux, and
    the mux output must then reach the memory. The cores are placed in two regions (cores 0-1 bottom,
    cores 2-3 top; README "Implementation"), so at least one side of the mux is far from a core. On
-   the worst path the wires into and out of the mux are 1.226 ns and 1.930 ns; on the next path the
-   wire into it alone is 3.146 ns.
+   the previous build's worst path the wires into and out of the mux are 1.226 ns and 1.930 ns; on
+   its next path the wire into it alone is 3.146 ns.
 3. **The layer-2 memories are large.** `L2_DS` (138 BRAM), `L2_M_Mem` (207) and `L2_B_Mem` (78) are
    spread over the chip, so each mux output bit drives many far BRAM pins (fanout 276 for an
-   `L2_DS` address bit). The layer-0/1 muxes drive much smaller memories (6 and 42 BRAM) and do not
-   appear among the worst paths.
+   `L2_DS` address bit). The layer-0/1 muxes drive much smaller memories (6 and 42 BRAM) and did not
+   appear among the worst paths of either build.
 
 The README lists the two ways to cut the path, both outside FGEMA's rules for this build: a register
 between the core's address and the memory (a GEMA core change, because GEMA expects the data one
@@ -233,7 +247,7 @@ Corner cases:
 * All 24 `mc_top` instances are active.
 * Only addresses and enables are muxed; the read data of each memory port is broadcast to all cores.
 * Simulation-only code: the one-hot check between `synthesis translate_off` / `translate_on`
-  (`mc_mux.v:71-85`). XST does not see it.
+  (`mc_mux.v:73-89`). XST does not see it.
 * No output is left unused.
 
 ## Resources
@@ -242,17 +256,17 @@ Corner cases:
 
 | instances | W | LUTs each | LUTs | Slices |
 |---|---|---|---|---|
-| `mx_ArrayAddress_{L,H}_L0`, `mx_NextMB_Index_{L,H}_L0` | 9 | 18 | 72 | 6 + 4 + 7 + 4 = 21 |
-| `mx_ArrayAddress_{L,H}_L1`, `mx_NextMB_Index_{L,H}_L1` | 13 | 26 | 104 | 0 + 0 + 4 + 7 = 11 |
-| `mx_ArrayAddress_{L,H}_L2`, `mx_NextMB_Index_{L,H}_L2` | 17 | 34 | 136 | 2 + 10 + 10 + 8 = 30 |
+| `mx_ArrayAddress_{L,H}_L0`, `mx_NextMB_Index_{L,H}_L0` | 9 | 18 | 72 | 3 + 1 + 6 + 6 = 16 |
+| `mx_ArrayAddress_{L,H}_L1`, `mx_NextMB_Index_{L,H}_L1` | 13 | 26 | 104 | 0 + 0 + 6 + 4 = 10 |
+| `mx_ArrayAddress_{L,H}_L2`, `mx_NextMB_Index_{L,H}_L2` | 17 | 34 | 136 | 3 + 8 + 9 + 5 = 25 |
 | 12 enable muxes (`mx_MemReadEn_*`, `mx_ReadNextMB_*`) | 1 | 2 | 24 | 7 |
-| **24 instances** | | | **336** | **69** |
+| **24 instances** | | | **336** | **58** |
 
 Slices are counted where MAP placed the LUTs; a mux whose LUTs share slices with the memory logic
-can show 0 slices (e.g. `mx_ArrayAddress_L_L1`, 26 LUTs, 0 slices). The 336 LUTs and 69 slices
-are part of the README row "Layer arbiters, lane joins, muxes" (159 / 60 / 552), together with the
-arbiters ([mc_layer_arb](mc_layer_arb.md), 86 / 36 / 192) and the lane joins
-([mc_lane_join](mc_lane_join.md), 4 / 24 / 24).
+can show 0 slices (e.g. `mx_ArrayAddress_L_L1`, 26 LUTs, 0 slices). The 336 LUTs and 58 slices
+are part of the README row "Layer arbiters, lane joins, muxes" (132 / 60 / 558), together with the
+arbiters ([mc_layer_arb](mc_layer_arb.md), 71 / 36 / 210) and the lane joins
+([mc_lane_join](mc_lane_join.md), 3 / 24 / 12).
 
 ## Verification
 

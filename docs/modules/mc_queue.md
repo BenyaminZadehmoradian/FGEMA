@@ -18,16 +18,18 @@ the same clock. The design keeps one rule true at all times: the places in use a
 
 | parent | instance in mc_top | mc_queue instance | enq | deq | outputs used |
 |---|---|---|---|---|---|
-| [mc_result](mc_result.md) | `results` (`mc_top.v:721`) | `order` (`mc_result.v:72`) | `finish` | `head & {N{~empty & ready}}` | `head`, `pos`, `empty` |
-| [mc_layer_arb](mc_layer_arb.md) | `arb_L0` (`mc_top.v:756`), `arb_L1` (`:783`), `arb_L2` (`:808`), `arb_L3` (`:837`) | `order` (`mc_layer_arb.v:61`) | `req \| rot` | `rel \| rot` | `head` (→ `own`), `waiting` (→ `stall`), `empty` (→ `busy`) |
+| [mc_result](mc_result.md) | `results` (`mc_top.v:723`) | `order` (`mc_result.v:74`) | `finish` | `head & {N{~empty & ready}}` | `head`, `pos`, `empty` |
+| [mc_layer_arb](mc_layer_arb.md) | `arb_L0` (`mc_top.v:763`), `arb_L1` (`:790`), `arb_L2` (`:815`), `arb_L3` (`:845`) | `order` (`mc_layer_arb.v:66`) | `req \| rot` | `rel \| rot` | `head` (→ `own`), `waiting` (→ `stall`), `empty` (→ `busy`) |
 
 So the RTL of this build contains **5** instances, all with `N = NC = 4`. The replicated
-arbiters of `LAYERREP > 1` / `L1REP > 1` (`mc_top.v:1273`, `mc_top.v:1362`) are not built,
+arbiters of `LAYERREP > 1` / `L1REP > 1` (`mc_top.v:1285`, `mc_top.v:1374`) are not built,
 because both parameters are 1. In the implemented netlist, XST removes `arb_L3` together
 with its queue, because no output of `arb_L3` drives logic in this build ("Hierarchical block
 <arb_L3> is unconnected in block <core>. It will be removed from the design.",
 `impl_s3_mc_pins/top.syr:7605`). The netlist therefore has **4** mc_queue instances. In
-simulation all 5 run.
+simulation all 5 run. The file header (`mc_queue.v:4-9`) says the same: the queue orders layer
+ownership and result order, the memory ports do not use it with `TAGGED = 1`, and four instances
+remain in the netlist (mc_result, arb_L0, arb_L1, arb_L2).
 
 In Fig. 1 ([../fgema_architecture.png](../fgema_architecture.png)) mc_queue is inside the
 "Result Collector" and "Layer Arbiter + Mux" blocks.
@@ -37,7 +39,7 @@ How the parents use the signals:
 | mc_queue port | in mc_result | in mc_layer_arb |
 |---|---|---|
 | `enq` | `finish` (core finished a read) | `req \| rot` (core asks for the layer; or rotation) |
-| `deq` | `head & {N{~empty & ready}}` (head's result taken) | `rel \| rot` (core releases the layer; or rotation) |
+| `deq` | `head & {N{~empty & ready}}` (head's result taken) | `rel \| rot` (core releases the layer; or rotation). For `arb_L0..L2`, `rel` = `rel_Lk \| relfin_v`: the lane join's release or, with `RELFIN = 1`, the core's `Finish` |
 | `head` | selects the offered result | `own`: who holds the layer |
 | `waiting` | not connected | `stall`: cores that must wait (`Interrupt_L0..L2_v` in mc_top) |
 | `pos` | `place`, gives `queued` | not connected |
@@ -47,12 +49,12 @@ How the parents use the signals:
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 | number of cores (entries) | `.N(N)` in `mc_result.v:72` and `mc_layer_arb.v:61`; both parents get `N = NC = 4` from mc_top |
-| `PW` | 3 | bits per place: holds 0 (not queued) up to N | derived from `N` by the default formula `mc_queue.v:44`; never passed in |
+| `N` | 4 | number of cores (entries) | `.N(N)` in `mc_result.v:74` and `mc_layer_arb.v:66`; both parents get `N = NC = 4` from mc_top |
+| `PW` | 3 | bits per place: holds 0 (not queued) up to N | derived from `N` by the default formula `mc_queue.v:48`; never passed in |
 
 `PW` is 1, 2, 3, 4 or 5 for N < 2, < 4, < 8, < 16, otherwise. That is enough room for the
 largest place N: 3 bits hold 0..7 and N = 4. (mc_top only allows NC from 1 to 8,
-`mc_top.v:269-273`.)
+`mc_top.v:271-275`.)
 
 ## Ports
 
@@ -73,7 +75,7 @@ All ports connect to other FGEMA modules; none reaches a package pin.
 
 ### State
 
-`rtl/mc_queue.v:56-63`
+`rtl/mc_queue.v:60-67`
 ```verilog
     reg [PW-1:0] p  [0:N-1];
     reg [PW-1:0] np [0:N-1];
@@ -94,7 +96,7 @@ All ports connect to other FGEMA modules; none reaches a package pin.
 
 ### Step 1: who really leaves, who really joins
 
-`rtl/mc_queue.v:67-80`
+`rtl/mc_queue.v:71-84`
 ```verilog
     wire [N-1:0] queued_now;
     genvar gq;
@@ -123,7 +125,7 @@ Both are computed from the **current** places only ("Leave / Join Filter" in Fig
 
 ### Step 2: departures
 
-`rtl/mc_queue.v:101-113`
+`rtl/mc_queue.v:107-119`
 ```verilog
             remain = {(PW+2){1'b0}};
             for (i = 0; i < N; i = i + 1) begin
@@ -150,13 +152,14 @@ Both are computed from the **current** places only ("Leave / Join Filter" in Fig
 * `remain` counts the survivors.
 * Every comparison reads only the old `p`, never an `np` written in the same loop. So the
   N·N comparisons do not depend on each other. The logic is one compare level plus a small
-  adder per core, not a chain N stages deep. The source comment (`mc_queue.v:92-100`) gives
-  the reason for this form: an earlier sequential version measured 9.241 ns at N = 8. That
-  number is from the source comment and was not re-measured for this package.
+  adder per core, not a chain N stages deep. The source comment (`mc_queue.v:96-106`) gives
+  the reason for this form: an earlier sequential version measured 9.241 ns at N = 8. The
+  comment marks this as a historical MCGEMA figure, not re-measured in this package, and notes
+  that four instances survive synthesis in this build.
 
 ### Step 3: arrivals
 
-`rtl/mc_queue.v:119-125`
+`rtl/mc_queue.v:125-131`
 ```verilog
             rank = {(PW+2){1'b0}};
             for (i = 0; i < N; i = i + 1)
@@ -175,7 +178,7 @@ the head and joins again in the same clock lands at the back, behind everyone wh
 
 ### Step 4: register update and outputs
 
-`rtl/mc_queue.v:82-86` and `rtl/mc_queue.v:127-128`
+`rtl/mc_queue.v:86-90` and `rtl/mc_queue.v:133-134`
 ```verilog
     always @(posedge Clk) begin
         if (Reset) begin
@@ -190,7 +193,7 @@ the head and joins again in the same clock lands at the back, behind everyone wh
 
 `p` has a single writer: this block. Reset empties the queue.
 
-`rtl/mc_queue.v:135-149`
+`rtl/mc_queue.v:141-155`
 ```verilog
     wire [N-1:0] queued;
     genvar g;
@@ -216,7 +219,7 @@ the clock after it is made.
 ### The invariant, and why the code keeps it
 
 **Invariant.** After every clock edge: if k cores have a non-zero place, their places are
-exactly 1, 2, ..., k, each used by one core. (Source comment, `mc_queue.v:13-16`.)
+exactly 1, 2, ..., k, each used by one core. (Source comment, `mc_queue.v:17-20`.)
 
 **Consequences.** `head` is one-hot or zero: exactly one core has place 1 whenever k ≥ 1.
 `empty` is equivalent to k = 0. The order of the places is the service order.
@@ -249,7 +252,7 @@ it would hold two places and leave a hole. If simultaneous joiners had no `rank`
 they would land on the same place.
 
 **About "pulse" inputs.** The source says `enq` and `deq` must be one clock wide
-(`mc_queue.v:31-33`). From the code: a held `enq` alone is harmless (after the first clock
+(`mc_queue.v:35-37`). From the code: a held `enq` alone is harmless (after the first clock
 the core is queued and the `enq` is ignored). A held `deq` alone is harmless too (after the
 first clock the core is not queued). But `deq` and `enq` of the same core held together
 rotate that core to the back on **every** clock. Both parents give pulses. In mc_result,
@@ -287,11 +290,14 @@ More cases, from the code:
 * **In mc_layer_arb, layers 0-2** (`arb_L0..L2`): `PREEMPT = 0` (the default of
   mc_layer_arb; mc_top does not override it for these), so `rot = 0`. The queue sees
   `enq = req` and `deq = rel` only, and rotation never happens. `pos` and `busy` are not
-  connected.
-* **In mc_layer_arb, layer 3** (`arb_L3`): this one has `PREEMPT = 1` (`mc_top.v:35`,
-  `mc_top.v:837`), so rotations can happen in simulation. Its `rel` includes `Finish_v`
-  (`mc_top.v:841`), so a core can leave from the middle. With `TAGGED = 1` its stall output
-  is masked (`mc_top.v:847`). XST removes the whole instance in the implementation
+  connected. `rel` is `rel_Lk | relfin_v` (`mc_top.v:766`, `:793`, `:818`): with `RELFIN = 1` a
+  core's `Finish` is also a `deq`. A core that holds no layer is not queued, so its `Finish` is
+  dropped by `leaving = deq & queued_now` (`mc_queue.v:80`) and changes nothing; this is what makes
+  the release on `Finish` safe ([mc_layer_arb.md](mc_layer_arb.md)).
+* **In mc_layer_arb, layer 3** (`arb_L3`): this one has `PREEMPT = 1` (`mc_top.v:36`,
+  `mc_top.v:845`), so rotations can happen in simulation. Its `rel` includes `Finish_v`
+  (`mc_top.v:849`), so a core can leave from the middle. With `TAGGED = 1` its stall output
+  is masked (`mc_top.v:855`). XST removes the whole instance in the implementation
   (`top.syr:7605`).
 * No `$display` and no simulation-only code in this module.
 
@@ -302,11 +308,11 @@ mc_queue instances of the netlist (own = total, since mc_queue has no sub-blocks
 
 | instance | Slices | Slice Reg | LUTs | LUTRAM | BRAM/FIFO | DSP48E1 |
 |---|---|---|---|---|---|---|
-| `mc_pins/core/results/order` | 21 | 12 | 62 | 0 | 0 | 0 |
-| `mc_pins/core/arb_L0/order` | 29 | 12 | 65 | 0 | 0 | 0 |
-| `mc_pins/core/arb_L1/order` | 29 | 12 | 64 | 0 | 0 | 0 |
-| `mc_pins/core/arb_L2/order` | 28 | 12 | 63 | 0 | 0 | 0 |
-| **sum of the 4 instances** | **107** | **48** | **254** | 0 | 0 | 0 |
+| `mc_pins/core/results/order` | 15 | 12 | 62 | 0 | 0 | 0 |
+| `mc_pins/core/arb_L0/order` | 24 | 12 | 70 | 0 | 0 | 0 |
+| `mc_pins/core/arb_L1/order` | 24 | 12 | 70 | 0 | 0 | 0 |
+| `mc_pins/core/arb_L2/order` | 23 | 12 | 70 | 0 | 0 | 0 |
+| **sum of the 4 instances** | **86** | **48** | **272** | 0 | 0 | 0 |
 
 Each instance has 12 registers, the four 3-bit places `p[0..3]`. `arb_L3/order` is not in
 the report (removed by XST). The slice sum is only a guide: MAP can pack logic of different

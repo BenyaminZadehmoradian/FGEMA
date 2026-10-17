@@ -91,6 +91,7 @@
   <polygon points="245.0,172.0 237.0,175.6 237.0,168.4" fill="#c00000"/>
   <text x="14" y="167" font-size="10" font-weight="bold" fill="#c00000">ended [3:0]</text>
   <text x="14" y="184" font-size="9" font-weight="bold" fill="#404040">buf_ended (pins): stream of buffer i over</text>
+  <text x="14" y="196" font-size="9" font-weight="bold" fill="#404040">(tied 0)</text>
   <text x="14" y="403" font-size="10" font-weight="bold">advance</text>
   <text x="14" y="420" font-size="9" font-weight="bold" fill="#404040">|buf_wr_last (a buffer just took a whole read)</text>
   <text x="14" y="307" font-size="10" font-weight="bold" fill="#a6a6a6">all_ended</text>
@@ -103,6 +104,7 @@
   <polygon points="1185.0,150.0 1177.0,153.6 1177.0,146.4" fill="#c00000"/>
   <text x="988" y="145" font-size="10" font-weight="bold" fill="#c00000">sel [3:0]  (one-hot)</text>
   <text x="988" y="162" font-size="9" font-weight="bold" fill="#404040">buf_sel (pins)</text>
+  <text x="988" y="174" font-size="9" font-weight="bold" fill="#404040">(unused at the pins)</text>
   <circle cx="955" cy="150" r="2.6" fill="#000"/>
   <polyline points="955,150 955,210 1185,210" fill="none" stroke="#000" stroke-width="1.8"/>
   <polygon points="1185.0,210.0 1177.0,213.6 1177.0,206.4" fill="#000"/>

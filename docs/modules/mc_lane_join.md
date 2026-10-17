@@ -6,7 +6,8 @@ an end signal (`ip_end_L_Lk` or `ip_end_H_Lk`) when it is done. The two lanes us
 different clocks. The shared layer memory may be given to the next core only after **both** lanes
 are done, because the two lanes use the memory's two ports. `mc_lane_join` remembers which lane
 has already ended and produces exactly one release pulse, on the clock where the second lane
-ends. That pulse is the `rel` input of the layer arbiter ([mc_layer_arb](mc_layer_arb.md)). See
+ends. That pulse is the `rel` input of the layer arbiter ([mc_layer_arb](mc_layer_arb.md)), ORed
+there with the core's `Finish` (`RELFIN = 1`, see "One lane never ends"). See
 [Fig. 9](fig09_mc_layer_arb.png) (part b), [Fig. 35](fig35_layer0_handover.png) for a measured
 example, and the source [rtl/mc_lane_join.v](../../rtl/mc_lane_join.v).
 
@@ -23,10 +24,10 @@ the first core is still using. Never releasing would hold the layer for ever. Th
 
 | instance | mc_top line | clear | end_l | end_h | both → |
 |---|---|---|---|---|---|
-| `join_L0` | `mc_top.v:747` | `ip_start_L0_v` | `ip_end_L_L0_v` | `ip_end_H_L0_v` | `rel_L0` → `arb_L0.rel` |
-| `join_L1` | `mc_top.v:774` | `ip_start_L1_v` | `ip_end_L_L1_v` | `ip_end_H_L1_v` | `rel_L1` → `arb_L1.rel` |
-| `join_L2` | `mc_top.v:801` | `ip_start_L2_v` | `ip_end_L_L2_v` | `ip_end_H_L2_v` | `rel_L2` → `arb_L2.rel` |
-| `join_L3` | `mc_top.v:824` | `ip_start_L3_v` | `ip_end_L_L3_v` | `ip_end_H_L3_v` | `rel_L3` → `arb_L3.rel` (ORed with `Switch_end_v \| Finish_v`) |
+| `join_L0` | `mc_top.v:754` | `ip_start_L0_v` | `ip_end_L_L0_v` | `ip_end_H_L0_v` | `rel_L0` → `arb_L0.rel` (ORed with `relfin_v`) |
+| `join_L1` | `mc_top.v:781` | `ip_start_L1_v` | `ip_end_L_L1_v` | `ip_end_H_L1_v` | `rel_L1` → `arb_L1.rel` (ORed with `relfin_v`) |
+| `join_L2` | `mc_top.v:808` | `ip_start_L2_v` | `ip_end_L_L2_v` | `ip_end_H_L2_v` | `rel_L2` → `arb_L2.rel` (ORed with `relfin_v`) |
+| `join_L3` | `mc_top.v:831` | `ip_start_L3_v` | `ip_end_L_L3_v` | `ip_end_H_L3_v` | `rel_L3` → `arb_L3.rel` (ORed with `Switch_end_v \| Finish_v`) |
 
 Bit *i* of every vector belongs to core *i*. The signals come from the cores:
 
@@ -36,7 +37,7 @@ Bit *i* of every vector belongs to core *i*. The signals come from the cores:
   last state `4'b1010` (`PredictionCorrection.v:412-414`); for layer 3 by `PredictionCorrection_L3`
   (`PredictionCorrection_L3.v:303`).
 
-The layer-0 instance (`mc_top.v:745-752`):
+The layer-0 instance (`mc_top.v:752-759`):
 
 ```verilog
     // both lanes must finish before the layer is free; they end on different
@@ -149,10 +150,21 @@ clock as `clear` without completing a pair, it would be dropped as well, because
 priority in the `if`. A core cannot end a lane in the same clock as it starts the same layer, so
 this does not happen in practice (not checked by any assertion).
 
-**One lane never ends.** `both` never fires and the arbiter keeps the core as owner. In the
-correction FSM a lane leaves without `ip_end` only through a range violation
-(`PredictionCorrection.v:310-312` and `:344-346`). In the monitor run, for layers 0-2, every one of
-the 716 passes per layer produced a release, so this did not occur in this workload.
+**One lane never ends.** `both` never fires for that pass. In the correction FSM a lane leaves
+without `ip_end` only through a range violation (`PredictionCorrection.v:310-312` and `:344-346`;
+likewise `PredictionCorrection_L3`). On its own, `mc_lane_join` would leave the core as owner until
+it passed the same layer normally again, and if it never did (its last read) the other cores would
+wait forever. mc_top closes this outside the module (WORK-RELFIN-01): with `RELFIN = 1` (package
+default) the core's `Finish` is ORed into the arbiter's release, `.rel (rel_Lk | relfin_v)`
+(`mc_top.v:746`, `:766`, `:793`, `:818`). A range violation always ends the read with `Finish`
+(both lanes: `ReadChunkHandling` state `4'b0100` → `False` + `Finish`,
+`ReadChunkHandling.v:429-434`; one lane: the layer goes on with the other lane and the read still
+ends with `Finish`), so the hold lasts at most until the end of that read. The lane's remembered
+`seen_*` bit is harmless: the core's next `ip_start` on this layer clears it (`clear` has
+priority). A `Finish` from a core that holds no layer is ignored by mc_queue. In the monitor run,
+for layers 0-2, every one of the 716 passes per layer produced a release through `both`, so no
+range violation occurred in this workload; the release on `Finish` is tested by the unit bench
+`sim/unit/tb_relfin.v` ([mc_layer_arb.md](mc_layer_arb.md), "Verification").
 
 ## Behaviour in this build
 
@@ -168,14 +180,14 @@ the 716 passes per layer produced a release, so this did not occur in this workl
 
 | instance | Slices | Slice Reg | LUTs | LUTRAM | BRAM | DSP |
 |---|---|---|---|---|---|---|
-| `join_L0` | 1 | 8 | 8 | 0 | 0 | 0 |
-| `join_L1` | 2 | 8 | 8 | 0 | 0 | 0 |
-| `join_L2` | 1 | 8 | 8 | 0 | 0 | 0 |
+| `join_L0` | 1 | 8 | 4 | 0 | 0 | 0 |
+| `join_L1` | 0 | 8 | 4 | 0 | 0 | 0 |
+| `join_L2` | 2 | 8 | 4 | 0 | 0 | 0 |
 | `join_L3` | removed by XST | | | | | |
-| **sum** | **4** | **24** | **24** | 0 | 0 | 0 |
+| **sum** | **3** | **24** | **12** | 0 | 0 | 0 |
 
 The 8 registers per instance are `seen_l` and `seen_h`, 4 bits each. This sum is part of the README
-row "Layer arbiters, lane joins, muxes" (159 slices / 60 registers / 552 LUTs).
+row "Layer arbiters, lane joins, muxes" (132 slices / 60 registers / 558 LUTs).
 
 ## Verification
 
@@ -183,8 +195,11 @@ row "Layer arbiters, lane joins, muxes" (159 slices / 60 registers / 552 LUTs).
   identical to GEMA. An early release would let two cores drive one shared memory; a missing
   release would freeze the waiting cores and trigger the testbench's `FATAL: no-progress stall`
   after 20,000 clocks without a result (README section 1). Neither happens.
-* The module has no self-check. There is no unit test of it in this package. The pass/release
-  counts above come from a one-off monitor run made for this document, not part of the package.
+* The module has no self-check. There is no unit test of `mc_lane_join` itself in this package;
+  the unit bench `sim/unit/tb_relfin.v` (`sim/unit/run_relfin.sh`) tests the case where it gives no
+  release (a lane ended by a range violation) and `Finish` releases the layer instead
+  ([mc_layer_arb.md](mc_layer_arb.md), "Verification"). The pass/release counts above come from a
+  one-off monitor run made for this document, not part of the package.
 
 ## Related
 

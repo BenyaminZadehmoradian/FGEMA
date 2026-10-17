@@ -1,8 +1,12 @@
 //==============================================================================
 //  mc_queue.v  --  an N-deep order queue, one place per core.
 //
-//  MCGEMA needs this twice: the order cores are served memory in, and the order
-//  their results leave in. The old design kept both as loose `turn_*` registers
+//  MCGEMA uses it for two kinds of order: who owns a shared layer (one queue
+//  inside each mc_layer_arb) and the order results leave in (mc_result). The
+//  memory port is NOT ordered by it in this build: with TAGGED=1, mc_port
+//  arbitrates strobes itself, the layer-3 arbiter's outputs are unused and
+//  synthesis removes it, so four instances remain in the netlist (mc_result,
+//  arb_L0, arb_L1, arb_L2). The old design kept these orders as loose `turn_*` registers
 //  written from four different places, and they drifted:
 //
 //      queue=1,1,0,1     three cores holding position 1
@@ -95,7 +99,9 @@ module mc_queue #(
             // synthesis had to build the loop as a chain: N stages deep, each
             // an N-wide compare-and-decrement. Measured on 7k410t at N=8 that
             // came to 904 LUTs and a 9.241 ns minimum period -- 92% of a 10 ns
-            // clock, in a module instantiated five times. Reading only `p`
+            // clock, in a module instantiated five times (historical MCGEMA
+            // figure, not re-measured in this package; four instances survive
+            // synthesis in this build, see the header). Reading only `p`
             // makes all N*N comparisons independent, so the depth is a
             // comparison plus an adder tree.
             remain = {(PW+2){1'b0}};

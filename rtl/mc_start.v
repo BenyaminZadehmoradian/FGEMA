@@ -5,20 +5,15 @@
 //  the one before it to reach pipeline stage 1, so the cores enter the memory
 //  system spread out instead of colliding on their first access.
 //
-//  The stagger applies to the FIRST release. After that the core needs starting
-//  again for EVERY read: GEMA's top-level FSM returns to its idle state 0000
-//  when a read ends - whether it finished or hit a range violation - and sits
-//  there until `Start` is asserted once more.
+//  ONE Start per core is enough. After a read ends, GEMA's ReadChunkHandling
+//  goes back to state 4'b0001 (waiting for InputDataReady), not to its idle
+//  state 4'b0000, so it picks up the next read on its own; only state 4'b0000
+//  waits for `Start`. mc_top therefore ties `rearm` to zero and the repeat-start
+//  path below (`again`) is never used in this build.
 //
-//  Measured, with the stagger alone and no re-arm:
-//
-//      P_State: 0000 1001 1001    idrcv=2,2,2   fin=0,0,0
-//
-//  core 0 back at idle after two chunks, waiting for a Start that was spent on
-//  the very first read and never came again. `rearm` closes that: a core that
-//  reports Finish or False is put back in line for its next read, and this time
-//  it goes as soon as its buffer is ready rather than waiting on its
-//  predecessor - the stagger has already done its job.
+//  (An earlier version of this comment claimed the core needed a new Start for
+//  every read and that `rearm` supplied it; that was wrong -- a re-pulsed Start
+//  would restart a core mid-read. The repeat path is kept, unused.)
 //
 //  WHAT THIS REPLACES
 //  ------------------
@@ -59,6 +54,8 @@ module mc_start #(
     // pipeline stage 1) before it goes. That widens the phase offset the
     // trigger chain already gives. STAGGER=0 is the design as it was, bit for
     // bit -- and it has to reproduce 45,784 exactly, which is the self-check.
+    // (45,784 is from an older MCGEMA configuration; this package's build gives
+    // 49,614 cycles with STAGGER=0.)
     //
     // The second version counted the wrong thing. `trigger` is pip1 of the core
     // in front, and Layer1 drives Pip1 as a ONE-CYCLE PULSE per layer-1 search
@@ -71,9 +68,9 @@ module mc_start #(
 )(
     input                   Clk,
     input                   Reset,
-    input                   input_ready,    // core 0's first chunk has arrived
+    input                   input_ready,    // buf_ready[0]: a complete read is held in buffer 0
     input       [N-1:0]     pip1,           // core i has reached pipeline stage 1
-    input       [N-1:0]     rearm,          // this core ended a read: start it again
+    input       [N-1:0]     rearm,          // this core ended a read: start it again (tied to 0 in mc_top)
     input       [N-1:0]     ready,          // ...once its buffer holds the next one
     output reg  [N-1:0]     start,          // one pulse per core, ever
     output      [N-1:0]     armed           // still waiting to be released
@@ -120,6 +117,7 @@ module mc_start #(
                     start[i]   <= 1'b1;
                     pending[i] <= 1'b0;
                 // every read after that: as soon as the buffer has one
+                // (unused in this build: rearm is tied to 0, so `again` never sets)
                 end else if (again[i] & ready[i]) begin
                     start[i] <= 1'b1;
                     again[i] <= 1'b0;

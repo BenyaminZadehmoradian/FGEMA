@@ -15,7 +15,7 @@ the implementation (`impl/build.sh`); the simulation instantiates `mc_top` direc
 ## Where it sits
 
 `mc_pins` is the XST top (`-top mc_pins`, [impl/build.sh:41](../../impl/build.sh)). It has one
-instance, `core`, of `mc_top` ([impl/mc_pins.v:100](../../impl/mc_pins.v)). Because of that instance
+instance, `core`, of `mc_top` ([impl/mc_pins.v:101](../../impl/mc_pins.v)). Because of that instance
 name, every `mc_top` instance appears under `core/` in the netlist and in the UCF
 (`core/cores[0].core` ... `core/cores[3].core`), and as `mc_pins/core` in the MAP report. The
 architecture inside `core` is [Fig. 1](../fgema_architecture.png), described in [mc_top.md](mc_top.md).
@@ -41,15 +41,16 @@ architecture inside `core` is [Fig. 1](../fgema_architecture.png), described in 
 | `FEEDW` | 1 | chunks per fill transfer; sets the width of `fill_data` (42 × FEEDW) | default |
 | `RIDW` | 3 | width of `result_core`, same formula as in mc_top (`NC < 8` gives 3) | derived |
 
-mc_pins passes only `NC`, `POOL` and `FEEDW` to mc_top (line 100). Every other mc_top parameter is
-mc_top's default (see [mc_top.md](mc_top.md#parameters)).
+mc_pins passes only `NC`, `POOL` and `FEEDW` to mc_top (line 101). Every other mc_top parameter is
+mc_top's default, including `RELFIN` = 1 (see [mc_top.md](mc_top.md#parameters)). The comment on
+`POOL` (line 40) says that `impl/build.sh` passes `POOL=1`.
 
-`impl/mc_pins.v:37-43`
+`impl/mc_pins.v:38-44`
 
 ```verilog
 module mc_pins #(
     parameter NC    = 4,
-    parameter POOL  = 0,
+    parameter POOL  = 0,         // impl/build.sh passes POOL=1 (and NC=4)
     parameter FEEDW = 1,
     // the same formula mc_top uses for its result_core width
     parameter RIDW  = (NC < 2) ? 1 : (NC < 4) ? 2 : (NC < 8) ? 3 : 4
@@ -85,8 +86,8 @@ the ones drawn in Fig. 2.
 | DRAM channel 1 (L) (93) | `gen_l_addr`, `gen_l_en` | out | 25 + 1 | same | address and read strobe |
 | | `gen_l_data`, `gen_l_ready` | in | 66 + 1 | same | data word and ready |
 | DRAM channel 2 (H) (93) | `gen_h_addr`, `gen_h_en`, `gen_h_data`, `gen_h_ready` | out, out, in, in | 25, 1, 66, 1 | same | as channel 1 |
-| IIT interface L (50) | `ti_l_addr`, `ti_l_en`, `ti_l_data`, `ti_l_ready` | out, out, in, in | 24, 1, 24, 1 | same | drawn as channel 3 in Fig. 1 |
-| IIT interface H (50) | `ti_h_addr`, `ti_h_en`, `ti_h_data`, `ti_h_ready` | out, out, in, in | 24, 1, 24, 1 | same | channel 4 in Fig. 1 |
+| IIT interface L (50) | `ti_l_addr`, `ti_l_en`, `ti_l_data`, `ti_l_ready` | out, out, in, in | 24, 1, 24, 1 | same | "IIT Interface L" in Fig. 1 |
+| IIT interface H (50) | `ti_h_addr`, `ti_h_en`, `ti_h_data`, `ti_h_ready` | out, out, in, in | 24, 1, 24, 1 | same | "IIT Interface H" in Fig. 1 |
 | Burst sideband (6) | `Burst_L`, `BurstEnd_L`, `FirstWord_L`, `Burst_H`, `BurstEnd_H`, `FirstWord_H` | out | 1 each | same | GEMA's burst signals of channels 1 and 2 |
 
 ### Pin count
@@ -110,7 +111,7 @@ reports 466 of 500 bonded IOBs (93 %). With `FEEDW` = 2 the feed alone would nee
 
 ### Tie-offs
 
-`impl/mc_pins.v:100-111`
+`impl/mc_pins.v:101-112`
 
 ```verilog
     mc_top #(.NC(NC), .POOL(POOL), .FEEDW(FEEDW)) core (
@@ -135,7 +136,7 @@ reports 466 of 500 bonded IOBs (93 %). With `FEEDW` = 2 the feed alone would nee
 
 ### Outputs that go nowhere
 
-`impl/mc_pins.v:92-98`
+`impl/mc_pins.v:93-99`
 
 ```verilog
     // observability outputs that do not go to pins
@@ -161,7 +162,7 @@ functional pins in a 500-IOB package.
 
 There is nothing to compute: mc_pins is a port list and one instance. The header states the rule:
 
-`impl/mc_pins.v:34-34`
+`impl/mc_pins.v:35-35`
 
 ```verilog
 //  No logic is added: every pin is wired straight to mc_top.
@@ -232,7 +233,7 @@ AREA_GROUP "AG_slot1" RANGE = RAMB18_X0Y70:RAMB18_X9Y139;
 ```
 
 * **Lines 53-54** put cores 0 and 1 (`core/cores[0].core`, `core/cores[1].core`, the `LISA` instances
-  of [mc_top.v:1544](../../rtl/mc_top.v)) into area group `AG_slot0`.
+  of [mc_top.v:1556](../../rtl/mc_top.v)) into area group `AG_slot0`.
 * **Lines 55-58** give `AG_slot0` the bottom half of the device: slices X36-X161, rows Y0-Y174; DSP48
   X0-X10, Y0-Y69; RAMB36 X0-X9, Y0-Y34; RAMB18 X0-X9, Y0-Y69.
 * **Lines 59-64** do the same for cores 2 and 3 in `AG_slot1`, the top half (slice rows Y175-Y349,
@@ -251,8 +252,8 @@ MAP's per-group summary for the seed-3 build (`top_map.mrp`, "Area Group" sectio
 
 | Area group | Cores | Occupied slices | Slice Reg | Slice LUTs | RAMB36 | DSP48E1 |
 |---|---|---|---|---|---|---|
-| `AG_slot0` | 0, 1 | 5,803 of 22,050 | 10,961 | 15,940 | 4 | 272 |
-| `AG_slot1` | 2, 3 | 5,657 of 22,050 | 10,933 | 15,461 | 4 | 272 |
+| `AG_slot0` | 0, 1 | 5,923 of 22,050 | 10,966 | 16,186 | 4 | 272 |
+| `AG_slot1` | 2, 3 | 5,810 of 22,050 | 10,929 | 15,561 | 4 | 272 |
 
 The 4 RAMB36 per group are the cores' own `Layer3_DS_L/H` buffers (2 per core, README "Resources").
 
@@ -304,8 +305,9 @@ constraints).
   `error_result_count`.
 * Not used in simulation: the testbench instantiates `mc_top`, not `mc_pins`. `./sim/run_sim.sh nodebug`
   simulates mc_top with the same macro, i.e. the RTL inside mc_pins.
-* The header comment refers to `mc_system.v` (an earlier wrapper with an LFSR input and an XOR output)
-  as the reason this wrapper exists; `mc_system.v` is not part of this package.
+* The header comment refers to `mc_system.v` (a wrapper with an LFSR input and an XOR output) as the
+  reason this wrapper exists, and says itself that `mc_system.v` is part of the MCGEMA project, not of
+  this package (`mc_pins.v:4-5`).
 
 ## Resources
 
@@ -313,7 +315,7 @@ From `impl_s3_mc_pins/top_map.mrp`, Section 13 "Utilization by Hierarchy" (seed-
 
 | Instance | Slices | Slice Reg | LUTs | LUTRAM | BRAM/FIFO | DSP48E1 |
 |---|---|---|---|---|---|---|
-| `mc_pins/` (own / total) | 0 / 17,078 | 0 / 24,303 | 0 / 47,461 | 0 / 1,696 | 0 / 479 | 0 / 544 |
+| `mc_pins/` (own / total) | 0 / 17,531 | 0 / 24,301 | 0 / 47,680 | 0 / 1,696 | 0 / 479 | 0 / 544 |
 
 mc_pins itself uses nothing: all of it is `mc_pins/core` (mc_top). From the device summary of the same
 report: 466 of 500 bonded IOBs (93 %), 2 of 32 BUFG: `Clk_BUFGP` and `Reset_BUFGP` (XST also put the

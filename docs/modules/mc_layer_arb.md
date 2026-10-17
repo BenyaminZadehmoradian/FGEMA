@@ -7,7 +7,8 @@ the queue **owns** the layer: its addresses reach the memory through the owner m
 ([mc_mux](mc_mux.md)). Every other queued core is **stalled**: the arbiter raises its
 `Interrupt_Lk` input, and the core's layer state machine waits in place. A core leaves the
 queue when it **releases** the layer, which happens when both of its lanes have finished
-([mc_lane_join](mc_lane_join.md)). Because the order is arrival order, no core can be starved
+([mc_lane_join](mc_lane_join.md)) or, at the latest, when the core finishes its read (`RELFIN`,
+see "Release on `Finish`" below). Because the order is arrival order, no core can be starved
 by a busier neighbour. For the layer-3 instance the module can also take the layer away from an
 idle owner ("rotation", `PREEMPT = 1`). See [Fig. 9](fig09_mc_layer_arb.png) (part a),
 [Fig. 8](fig08_shared_layers.png) for the whole subsystem, [Fig. 35](fig35_layer0_handover.png)
@@ -31,7 +32,7 @@ layer 3's coefficients, which layer 2 reads to prepare layer 3.
 
 | group | instance (mc_top line) | CoreGen IP core | content | BRAM (seed 3) |
 |---|---|---|---|---|
-| L0 | `L0_DS` (`mc_top.v:1169`) | `Layer0_DataStructure` | layer-0 prediction-error (PEC) table | 2 |
+| L0 | `L0_DS` (`mc_top.v:1181`) | `Layer0_DataStructure` | layer-0 prediction-error (PEC) table | 2 |
 | L0 | `L0_M_Mem` (`:1175`) | `Layer1_Coeff_M` | layer-1 slope coefficients | 3 |
 | L0 | `L0_B_Mem` (`:1181`) | `Layer1_Coeff_B` | layer-1 intercept coefficients | 1 |
 | L1 | `L1_DS` (`:1187`) | `Layer1_DataStructure` | layer-1 PEC table | 14 |
@@ -45,13 +46,13 @@ layer 3's coefficients, which layer 2 reads to prepare layer 3.
 BRAM counts are the "BRAM/FIFO" totals of these instances in
 `impl_s3_mc_pins/top_map.mrp`, Section 13 (RAMB36 and RAMB18 counted together, as in the README).
 There is **one copy** because `LAYERREP = 1` and `L1REP = 1`; the replicated copies of
-`mc_top.v:1262-1437` are not built, and the README rule "model memory BRAM = GEMA's" excludes
+`mc_top.v:1274-1449` are not built, and the README rule "model memory BRAM = GEMA's" excludes
 them. Layer 3 has no shared BRAM: its PEC data comes from DRAM through the memory ports, and
 each core keeps two small working buffers of its own (`Layer3_DS_L/H`, 2 BRAM per core, README
 "Resources").
 
 Each memory is a dual-port, read-only block RAM with one clock. Port A carries the core's
-**low lane** (L) and port B its **high lane** (H) (`mc_top.v:1163-1167`):
+**low lane** (L) and port B its **high lane** (H) (`mc_top.v:1175-1179`):
 
 ```verilog
     // ---- the shared layer memories -------------------------------------
@@ -62,7 +63,7 @@ Each memory is a dual-port, read-only block RAM with one clock. Port A carries t
 ```
 
 The read data (`ArrayData_*`, `NextLayer_M/B_*`) is one bus per port, wired to the matching
-input of **every** core (`mc_top.v:1567-1616`). Only the owner uses it; the others are not
+input of **every** core (`mc_top.v:1579-1628`). Only the owner uses it; the others are not
 reading at that time.
 
 ### Why a whole layer is granted to one core
@@ -138,6 +139,12 @@ last state `4'b1010` (`PredictionCorrection.v:412-414`, MCGEMA CHANGE #7). The t
 different clocks. [mc_lane_join](mc_lane_join.md) remembers the first end and gives one release
 pulse `rel_Lk` when the second end arrives. That pulse dequeues the core.
 
+**Release on `Finish` (`RELFIN = 1`).** mc_top ORs the core's `Finish` into the release of
+`arb_L0..L2`: `.rel (rel_Lk | relfin_v)` with `relfin_v = (RELFIN != 0) ? Finish_v : 0`
+(`mc_top.v:746`). This covers a pass that leaves the layer through a range violation and so sends
+no `ip_end` (see "Corner cases"). In a normal pass the core has already released the layer through
+`rel_Lk` before its read ends, so its `Finish` finds it not queued and is ignored.
+
 **Layer 3.** `arb_L3` is built with `PREEMPT = 1`; it is described below. With `TAGGED = 1` its
 stall is masked, so no core ever waits on it.
 
@@ -164,15 +171,16 @@ reproduced by this package.
 
 | instance | mc_top line | parameters | req | rel | port_idle | own → | stall → |
 |---|---|---|---|---|---|---|---|
-| `arb_L0` | `mc_top.v:756` | `N=4`, `PREEMPT=0` (default) | `ip_start_L0_v` | `rel_L0` (join_L0) | `1'b0` | `own_L0_sh` → 8 `mx_*_L0` muxes | `stall_L0_sh` → `Interrupt_L0_v` (`:766`) |
-| `arb_L1` | `mc_top.v:783` | `N=4`, `PREEMPT=0` | `ip_start_L1_v` | `rel_L1` (join_L1) | `1'b0` | `own_L1_sh` → 8 `mx_*_L1` muxes | `stall_L1_sh` → `Interrupt_L1_v` (`:793`) |
-| `arb_L2` | `mc_top.v:808` | `N=4`, `PREEMPT=0` | `ip_start_L2_v` | `rel_L2` (join_L2) | `1'b0` | `own_L2` → 8 `mx_*_L2` muxes | `Interrupt_L2_v` (direct) |
-| `arb_L3` | `mc_top.v:837` | `N=4`, `PREEMPT=1`, `IDLE_K=0`, `GRACE=ARB_GRACE=4` | `ip_start_L3_v \| Switch_start_v` | `rel_L3 \| Switch_end_v \| Finish_v` | `mem_port_idle` (`:739`) | `own_L3` → `.own` of the 4 memory ports | `arb_L3_stall`, masked (`:847`) |
+| `arb_L0` | `mc_top.v:763` | `N=4`, `PREEMPT=0` (default) | `ip_start_L0_v` | `rel_L0 \| relfin_v` | `1'b0` | `own_L0_sh` → 8 `mx_*_L0` muxes | `stall_L0_sh` → `Interrupt_L0_v` (`:773`) |
+| `arb_L1` | `mc_top.v:790` | `N=4`, `PREEMPT=0` | `ip_start_L1_v` | `rel_L1 \| relfin_v` | `1'b0` | `own_L1_sh` → 8 `mx_*_L1` muxes | `stall_L1_sh` → `Interrupt_L1_v` (`:800`) |
+| `arb_L2` | `mc_top.v:815` | `N=4`, `PREEMPT=0` | `ip_start_L2_v` | `rel_L2 \| relfin_v` | `1'b0` | `own_L2` → 8 `mx_*_L2` muxes | `Interrupt_L2_v` (direct) |
+| `arb_L3` | `mc_top.v:845` | `N=4`, `PREEMPT=1`, `IDLE_K=0`, `GRACE=ARB_GRACE=4` | `ip_start_L3_v \| Switch_start_v` | `rel_L3 \| Switch_end_v \| Finish_v` | `mem_port_idle` (`:741`) | `own_L3` → `.own` of the 4 memory ports | `arb_L3_stall`, masked (`:855`) |
 
-`busy` and `rotated` are left open in all four instances. Bit *i* of every vector belongs to
-core *i* (`cores[i].core`, `mc_top.v:1543`).
+`rel_Lk` comes from `join_Lk`; `relfin_v` is `Finish_v` with `RELFIN = 1` (`mc_top.v:746`; lines
+`:766`, `:793`, `:818`). `busy` and `rotated` are left open in all four instances. Bit *i* of every vector belongs to
+core *i* (`cores[i].core`, `mc_top.v:1555`).
 
-The layer-0 and layer-3 wiring (`mc_top.v:745-766` and `:831-850`):
+The layer-0 and layer-3 wiring (`rtl/mc_top.v:752-773` and `rtl/mc_top.v:838-859`):
 
 ```verilog
     // both lanes must finish before the layer is free; they end on different
@@ -189,7 +197,7 @@ The layer-0 and layer-3 wiring (`mc_top.v:745-766` and `:831-850`):
     mc_layer_arb #(.N(NC)) arb_L0 (
         .Clk(Clk), .Reset(Reset),
         .req   (ip_start_L0_v),
-        .rel   (rel_L0),
+        .rel   (rel_L0 | relfin_v),
         .port_idle (1'b0),
         .own   (own_L0_sh),
         .stall (stall_L0_sh),
@@ -199,12 +207,15 @@ The layer-0 and layer-3 wiring (`mc_top.v:745-766` and `:831-850`):
     assign Interrupt_L0_v  = (LAYERREP > 1) ? stall_L0_rep : stall_L0_sh;
 ```
 
+`rtl/mc_top.v:838-859`
+
 ```verilog
     // IMP-MEM-02: with TAGGED ports there is no layer-3 token, so the arbiter's
     // stall must not freeze anyone -- the ports themselves queue a strobe the
     // memory cannot take this cycle and replay it. The arbiter is still
     // instantiated (its own/rel bookkeeping is harmless) but its stall is
-    // masked; with TAGGED=0 this is the wire it always was.
+    // masked; with TAGGED=0 this is the wire it always was. (With TAGGED=1
+    // nothing reads its outputs, so synthesis removes it and join_L3.)
     wire [NC-1:0] arb_L3_stall;
     mc_layer_arb #(.N(NC), .PREEMPT(PREEMPT), .IDLE_K(IDLE_K),
                    .GRACE(ARB_GRACE)) arb_L3 (
@@ -218,24 +229,26 @@ The layer-0 and layer-3 wiring (`mc_top.v:745-766` and `:831-850`):
         .rotated ());
     assign Interrupt_L3_v = (TAGGED != 0) ? {NC{1'b0}} : arb_L3_stall;
 
-    // The prefetch stage waits on the same token, at ReadChunkManager 1001.
+    // The prefetch stage waits on the same token, at ReadChunkHandling state
+    // 4'b1001. With TAGGED=1 there is no token and both stalls are 0.
     assign Interrupt_per_v = Interrupt_L3_v;
 ```
 
 `Interrupt_per` is the stall of the extra wait state `4'b1001` before prefetching
 (`ReadChunkHandling.v:490-492`); it is the same masked wire, so it is also always 0 here.
 
-Replicated arbiters (`mc_top.v:1273`, `:1362`) exist only for `LAYERREP > 1` / `L1REP > 1` and are
-not built.
+Replicated arbiters (`mc_top.v:1285`, `:1362`) exist only for `LAYERREP > 1` / `L1REP > 1` and are
+not built. They get the same release on `Finish`, sliced per group:
+`rel_Lk[slice] | relfin_v[slice]` (`mc_top.v:1288`, `:1377`).
 
 ## Parameters
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
 | `N` | 4 | number of cores (queue places) | `.N(NC)` in every instance; `NC = 4` from the testbench / `build.sh` |
-| `PREEMPT` | 0 for `arb_L0..L2`; **1** for `arb_L3` | 1 = rotate an idle owner to the back (logic `g_rotate`) | module default 0 (`mc_layer_arb.v:39`); `arb_L3` gets `mc_top` `PREEMPT = 1` (`mc_top.v:35`) |
-| `IDLE_K` | 0 for `arb_L3` (unused elsewhere) | extra idle cycles before a rotation; 0 means "rotate at once", so the idle counter is **not built** (`g_nowait`) | `mc_top.v:36` |
-| `GRACE` | 4 for `arb_L3` (module default 0, unused for L0-L2) | cycles after a rotation during which no new rotation may happen | `ARB_GRACE = 4`, `mc_top.v:37` |
+| `PREEMPT` | 0 for `arb_L0..L2`; **1** for `arb_L3` | 1 = rotate an idle owner to the back (logic `g_rotate`) | module default 0 (`mc_layer_arb.v:44`); `arb_L3` gets `mc_top` `PREEMPT = 1` (`mc_top.v:36`) |
+| `IDLE_K` | 0 for `arb_L3` (unused elsewhere) | extra idle cycles before a rotation; 0 means "rotate at once", so the idle counter is **not built** (`g_nowait`) | `mc_top.v:37` |
+| `GRACE` | 4 for `arb_L3` (module default 0, unused for L0-L2) | cycles after a rotation during which no new rotation may happen | `ARB_GRACE = 4`, `mc_top.v:38` |
 
 For `arb_L0..L2` only `N` matters; `IDLE_K` and `GRACE` belong to `g_rotate`, which is not
 generated when `PREEMPT = 0`. In the implemented netlist **`arb_L3` does not exist at all**:
@@ -250,7 +263,7 @@ removes it ("Hierarchical block <arb_L3> is unconnected in block <core>",
 | `Clk` | in | 1 | `Clk` | clock |
 | `Reset` | in | 1 | `Reset` | synchronous reset (empties the queue) |
 | `req` | in | N | `ip_start_Lk_v`; L3: `ip_start_L3_v \| Switch_start_v` | one-clock pulse: core *i* wants the layer |
-| `rel` | in | N | `rel_Lk` from `join_Lk`; L3: `rel_L3 \| Switch_end_v \| Finish_v` | one-clock pulse: core *i* is finished with it |
+| `rel` | in | N | L0-L2: `rel_Lk` from `join_Lk` \| `relfin_v` (= `Finish_v` with `RELFIN = 1`); L3: `rel_L3 \| Switch_end_v \| Finish_v` | one-clock pulse: core *i* is finished with it |
 | `port_idle` | in | 1 | L0-L2: `1'b0`; L3: `mem_port_idle` | "nothing in flight on any memory port" (used only when `PREEMPT = 1`) |
 | `own` | out | N | `own_L0_sh`, `own_L1_sh`, `own_L2`, `own_L3` | one-hot (or all zero): the core that holds the layer |
 | `stall` | out | N | `Interrupt_L0_v`, `Interrupt_L1_v`, `Interrupt_L2_v`; L3: `arb_L3_stall` (masked) | cores that asked and must wait |
@@ -261,7 +274,7 @@ removes it ("Hierarchical block <arb_L3> is unconnected in block <core>",
 
 ### The queue
 
-All state is in one [mc_queue](mc_queue.md) instance called `order` (`rtl/mc_layer_arb.v:56-65`):
+All state is in one [mc_queue](mc_queue.md) instance called `order` (`rtl/mc_layer_arb.v:61-70`):
 
 ```verilog
     wire         empty;
@@ -283,7 +296,7 @@ and a `deq` from a core that is not queued is ignored. `head` is "place = 1"; `w
 "queued and not head". Both are decoded from the place registers, so they change only on a
 clock edge (details in [mc_queue.md](mc_queue.md)).
 
-The outputs are just renamed (`rtl/mc_layer_arb.v:119-121`):
+The outputs are just renamed (`rtl/mc_layer_arb.v:124-126`):
 
 ```verilog
     assign own   = head;
@@ -303,7 +316,7 @@ So, for `PREEMPT = 0`:
 
 ### Static mode (`PREEMPT = 0`, layers 0-2)
 
-`rtl/mc_layer_arb.v:68-70`:
+`rtl/mc_layer_arb.v:73-75`:
 
 ```verilog
     if (PREEMPT == 0) begin : g_static
@@ -316,7 +329,7 @@ Ownership moves only on a release. This is the mode of `arb_L0`, `arb_L1` and `a
 ### Rotation (`PREEMPT = 1`, layer 3 only)
 
 For `arb_L3` the head can be moved to the back of the queue while it is idle on the memory
-ports. The idle test with `IDLE_K = 0` is a constant (`rtl/mc_layer_arb.v:81-84`):
+ports. The idle test with `IDLE_K = 0` is a constant (`rtl/mc_layer_arb.v:86-89`):
 
 ```verilog
         wire idle_long;
@@ -326,7 +339,7 @@ ports. The idle test with `IDLE_K = 0` is a constant (`rtl/mc_layer_arb.v:81-84`
 ```
 
 The 8-bit counter `idle_cnt` of `g_wait` (`:85-91`) is therefore not built. The rotation
-condition and the grace counter (`rtl/mc_layer_arb.v:105-115`):
+condition and the grace counter (`rtl/mc_layer_arb.v:110-120`):
 
 ```verilog
         reg [7:0] grace_cnt;
@@ -343,16 +356,16 @@ condition and the grace counter (`rtl/mc_layer_arb.v:105-115`):
 ```
 
 * `fire` is 1 when all four memory ports report idle (`port_idle = mem_port_idle`,
-  `mc_top.v:739`), another core is waiting, no core releases in this clock, and `grace_cnt` is 0.
+  `mc_top.v:741`), another core is waiting, no core releases in this clock, and `grace_cnt` is 0.
 * `rot = head` is then fed to both `enq` and `deq` of the queue. `mc_queue` lets a core that
   leaves join again in the same clock, so the head moves to the back and the next core becomes
   the owner.
 * `grace_cnt` is loaded with `GRACE = 4` on a rotation and counts down to 0. During these 4
   clocks no new rotation can happen, which gives the new owner time to use the port (the code
-  comment at `:93-104` explains the problem it prevents).
+  comment at `:98-109` explains the problem it prevents).
 
 In this build `arb_L3` has no effect on the design: its stall is masked (`TAGGED = 1`,
-`mc_top.v:847`), and its `own` goes only to the `.own` inputs of the memory ports, which the
+`mc_top.v:855`), and its `own` goes only to the `.own` inputs of the memory ports, which the
 tagged ports do not use (XST removes it, see Parameters). The memory ports arbitrate every
 request themselves ([mc_port](mc_port.md), [mc_portpool](mc_portpool.md)).
 
@@ -390,21 +403,31 @@ one for the queue register, one for core 1's FSM to leave state `010`.
 **Corner cases (from the code).**
 
 * **Two requests in the same clock.** Both join; the lower core index gets the lower place
-  (`rank` loop in `mc_queue.v:119-125`). If the queue was empty, the lower index becomes the
+  (`rank` loop in `mc_queue.v:125-131`). If the queue was empty, the lower index becomes the
   owner and the other waits.
 * **Release and a new request in the same clock.** Departures are applied before arrivals, so
   the requester can become the owner in the next clock with no gap.
 * **A request from a core that is already queued** is ignored (`joining = enq & (~queued_now |
-  deq)`, `mc_queue.v:80`). It would only happen if a core started a layer again without having
+  deq)`, `mc_queue.v:84`). It would only happen if a core started a layer again without having
   released it.
 * **A release from a core that is not queued** is ignored (`leaving = deq & queued_now`,
-  `mc_queue.v:76`).
-* **Lost release.** A lane of `PredictionCorrection` that exits through a range violation
-  (states `4'b0000` and `4'b0011`, `PredictionCorrection.v:310-312` and `:344-346`) does not pulse
-  `ip_end`. If that happened, the core would stay the owner until it completes a later pass of
-  the same layer, and other cores would wait. In the monitor run every one of the 716 requests per
-  layer (layers 0-2) was followed by a release before the same core asked again, so this path did
-  not occur in this workload. The package has no check for it.
+  `mc_queue.v:80`).
+* **Release on `Finish` (range violation).** A lane of `PredictionCorrection` that exits through a
+  range violation (states `4'b0000` and `4'b0011`, `PredictionCorrection.v:310-312` and `:344-346`;
+  likewise `PredictionCorrection_L3`) does not pulse `ip_end`, so `mc_lane_join` never pulses
+  `both` for that pass. Without a further release the core would stay the owner until it completed
+  a later pass of the same layer, and the other cores would wait; after the core's last read they
+  would wait forever. mc_top therefore also releases on the core's `Finish` (parameter `RELFIN`,
+  default 1 in this package, WORK-RELFIN-01): `arb_L0..L2` get `.rel (rel_Lk | relfin_v)` with
+  `relfin_v = Finish_v` (`mc_top.v:746`, `:766`, `:793`, `:818`). A range violation always ends the
+  read with `Finish`: with both lanes, the controller reports it and `ReadChunkHandling` leaves
+  state `4'b0100` with `False` and `Finish` (`ReadChunkHandling.v:429-434`); with one lane, the
+  layer goes on with the other lane and the read still ends with `Finish`. So the hold lasts at most
+  until the end of that read. A `Finish` from a core that holds nothing is ignored by the previous
+  item. With `RELFIN = 0` (the MCGEMA project generator default) the old behaviour returns. In the
+  monitor run every one of the 716 requests per layer (layers 0-2) was followed by a normal release
+  before the same core asked again, so no release ever came from `Finish` in this workload; the
+  case is covered by the unit test `sim/unit/tb_relfin.v` (see "Verification").
 * **Rotation (L3 only)** cannot happen in the same clock as a real release (`!(|rel)`), and not
   within 4 clocks of the previous rotation.
 
@@ -412,15 +435,19 @@ one for the queue register, one for core 1's FSM to leave state `010`.
 
 * Active: `arb_L0`, `arb_L1`, `arb_L2` in static FIFO mode. Their `stall` outputs hold the cores
   in state `010` of `Layer0/1/2.v`; their `own` outputs select the owner muxes.
-* `arb_L3`: simulated, but its stall is masked by `TAGGED = 1` (`mc_top.v:847`), and
-  `Interrupt_per_v` is the same zero wire (`:850`). It is removed in the netlist
+* `arb_L3`: simulated, but its stall is masked by `TAGGED = 1` (`mc_top.v:855`), and
+  `Interrupt_per_v` is the same zero wire (`:859`). It is removed in the netlist
   (`top.syr:7605`); so is `join_L3` (`top.syr:7603`). In simulation the masked `arb_L3_stall`
   was 1 for 76,953 core-cycles (monitor count). This only shows what the masked signal does; it is
   not the cost a `TAGGED = 0` build would have, because there the stall would change the schedule.
+* The note "THIS BUILD" in the file header (`mc_layer_arb.v:35-38`) states the same: `arb_L0..L2`
+  with `PREEMPT = 0`, `arb_L3` instantiated but removed by synthesis with `TAGGED = 1`.
+* Release on `Finish`: `RELFIN = 1`, so the `rel` of `arb_L0..L2` is `rel_Lk | relfin_v` (see
+  "Corner cases"). In the package run no release comes from `Finish`.
 * `busy` and `rotated` are unconnected in every instance.
-* `own_L0` and `own_L1` (`mc_top.v:765`, `:792`) select between the shared and the replicated
+* `own_L0` and `own_L1` (`mc_top.v:772`, `:799`) select between the shared and the replicated
   arbiters but are read nowhere; the layer-0/1 muxes use `own_L0_sh` / `own_L1_sh` directly
-  (`mc_top.v:1114-1145`). With `LAYERREP = L1REP = 1` they are equal, so this has no effect here.
+  (`mc_top.v:1126-1157`). With `LAYERREP = L1REP = 1` they are equal, so this has no effect here.
 * No `$display` or simulation-only check in this module. The one-hot property of `own` is
   checked in simulation by every [mc_mux](mc_mux.md) it drives.
 
@@ -430,16 +457,16 @@ one for the queue register, one for core 1's FSM to leave state `010`.
 
 | instance | Slices | Slice Reg | LUTs | LUTRAM | BRAM | DSP |
 |---|---|---|---|---|---|---|
-| `arb_L0` (all in `order`) | 29 | 12 | 65 | 0 | 0 | 0 |
-| `arb_L1` | 29 | 12 | 64 | 0 | 0 | 0 |
-| `arb_L2` | 28 | 12 | 63 | 0 | 0 | 0 |
+| `arb_L0` (all in `order`) | 24 | 12 | 70 | 0 | 0 | 0 |
+| `arb_L1` | 24 | 12 | 70 | 0 | 0 | 0 |
+| `arb_L2` | 23 | 12 | 70 | 0 | 0 | 0 |
 | `arb_L3` | removed by XST | | | | | |
-| **sum** | **86** | **36** | **192** | 0 | 0 | 0 |
+| **sum** | **71** | **36** | **210** | 0 | 0 | 0 |
 
 The 12 registers per arbiter are the queue's four 3-bit place registers. The README row "Layer
-arbiters, lane joins, muxes" (159 / 60 / 552) is this sum plus the three lane joins
+arbiters, lane joins, muxes" (132 / 60 / 558) is this sum plus the three lane joins
 ([mc_lane_join](mc_lane_join.md)) and the 24 owner muxes ([mc_mux](mc_mux.md)). The shared memories
-themselves (group L0-L2) are 4,110 slices, 60 registers, 10,075 LUTs and 471 BRAM (README,
+themselves (group L0-L2) are 4,268 slices, 60 registers, 10,072 LUTs and 471 BRAM (README,
 "Resources").
 
 ## Verification
@@ -448,10 +475,18 @@ themselves (group L0-L2) are 4,110 slices, 60 registers, 10,075 LUTs and 471 BRA
   read identical to GEMA (`sim/check_results.py`). A wrong owner would put another core's address
   on a shared memory, so the per-read compare covers the arbiters indirectly.
 * **In the RTL:** the owner muxes stop the simulation with `FATAL mc_mux` if `own` ever has more
-  than one bit set (`mc_mux.v:71-85`). The arbiter itself has no self-check.
-* There is no separate unit test of `mc_layer_arb` in this package. The counts quoted above
-  (waits, 716 requests and releases, no lost release) come from a one-off monitor run made for this
-  document; the monitor is not in the package.
+  than one bit set (`mc_mux.v:73-89`). The arbiter itself has no self-check.
+* **Unit test of the release on `Finish`** (`sim/unit/tb_relfin.v`, run with
+  `sim/unit/run_relfin.sh`): the bench drives one `mc_layer_arb` (N = 4) with the same `rel_Lk |
+  relfin_v` OR as mc_top. Core 0 takes the layer and never ends it, core 1 asks and waits, core 2
+  finishes while holding nothing (no change), then core 0 finishes and the layer goes to core 1.
+  With `RELFIN=1` it prints `RELFIN UNIT PASS`; with `RELFIN=0` it prints the hand-over `FAIL`
+  line, which reproduces the old behaviour.
+* The system simulation gives the same result (49,614 cycles, 500/500 reads identical to GEMA)
+  with and without the release on `Finish`, and with and without debug ports, because no range
+  violation occurs in this read set.
+* The counts quoted above (waits, 716 requests and releases, every pass released by `ip_end`)
+  come from a one-off monitor run made for this document; the monitor is not in the package.
 
 ## Related
 

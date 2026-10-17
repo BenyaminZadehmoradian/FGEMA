@@ -1,7 +1,8 @@
 //==============================================================================
 //  mc_pins.v  --  WORK-PINS-01: mc_top on real package pins.
 //
-//  mc_system.v measures mc_top behind four pins (an LFSR in, an XOR out), so
+//  mc_system.v (part of the MCGEMA project, not included in this package)
+//  measures mc_top behind four pins (an LFSR in, an XOR out), so
 //  its numbers say nothing about whether mc_top fits the package or what its
 //  pad paths cost. This wrapper puts mc_top's FUNCTIONAL interface on pins and
 //  nothing else, so a UCF can constrain it and MAP/PAR/TRCE see real IOBs.
@@ -36,7 +37,7 @@
 `timescale 1 ns / 1 ps
 module mc_pins #(
     parameter NC    = 4,
-    parameter POOL  = 0,
+    parameter POOL  = 0,         // impl/build.sh passes POOL=1 (and NC=4)
     parameter FEEDW = 1,
     // the same formula mc_top uses for its result_core width
     parameter RIDW  = (NC < 2) ? 1 : (NC < 4) ? 2 : (NC < 8) ? 3 : 4

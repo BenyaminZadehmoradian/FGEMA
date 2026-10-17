@@ -146,9 +146,9 @@
   <polygon points="972.0,560.0 981.0,556.0 981.0,564.0" fill="#c00000"/>
   <text x="1006" y="556" font-size="10" font-weight="bold" text-anchor="start" fill="#c00000">m_data [DW-1:0]</text>
   <rect x="1180" y="90" width="52" height="500" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
-  <text transform="translate(1202,340) rotate(90)" font-size="11" font-weight="bold" text-anchor="middle">DRAM Channel (GEMA interface, unchanged)</text>
-  <text transform="translate(1217,340) rotate(90)" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">IIT: Ch. 3 / 4 direct  ·  pool: Ch. 1 / 2 via a_* / b_*</text>
-  <text x="630" y="697" font-size="14" text-anchor="middle">Fig. 11.  Internal structure of the tagged memory port (mc_port), used for the IIT channels and inside the pool.</text>
+  <text transform="translate(1202,340) rotate(90)" font-size="11" font-weight="bold" text-anchor="middle">DRAM Channel or IIT Interface (GEMA interface, unchanged)</text>
+  <text transform="translate(1217,340) rotate(90)" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">IIT: interface L / H direct  ·  pool: DRAM Ch. 1 / 2 via a_* / b_*</text>
+  <text x="630" y="697" font-size="14" text-anchor="middle">Fig. 11.  Internal structure of the tagged memory port (mc_port), used for the two IIT interfaces and inside the pool.</text>
   <text x="630" y="717" font-size="11" text-anchor="middle" fill="#404040">Built with TAGGED = 1, PREEMPT = 1, MAXOUT = 1, LOCK = 0, PAIR = 0, RANDFIRST = 0, BANKAWARE = 0, GRANTDUP = 0, BENDINJ = 0; the untagged g_plain / g_preempt branches</text>
-  <text x="630" y="732" font-size="11" text-anchor="middle" fill="#404040">are not built. IIT ports tie c_burst = 0, c_bend = 1, c_first = 0 and leave m_burst / m_bend / m_first unconnected. Red: to the DRAM model. Black: to cores / the pool.</text>
+  <text x="630" y="732" font-size="11" text-anchor="middle" fill="#404040">are not built. IIT ports tie c_burst = 0, c_bend = 1, c_first = 0 and leave m_burst / m_bend / m_first unconnected. Red: to the DRAM / IIT model. Black: to cores / the pool.</text>
 </svg>

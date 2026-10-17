@@ -18,7 +18,7 @@ in mc_top. See [Fig. 5](fig05_mc_start.png) and the source
 
 ## Where it sits
 
-There is one instance, `starter`, in mc_top (`mc_top.v:668-681`). In Fig. 1
+There is one instance, `starter`, in mc_top (`mc_top.v:670-683`). In Fig. 1
 ([../fgema_architecture.png](../fgema_architecture.png)) it is the "Staggered Start" block.
 It reads the `ready` outputs of the [read buffers](mc_buffer.md) and the `Pip1` outputs of
 the [GEMA cores](gema_core.md). It drives the cores' `Start` inputs. None of its ports
@@ -26,23 +26,24 @@ reaches the package pins.
 
 | signal in mc_top | port | note |
 |---|---|---|
-| `buf_ready[0]` | `input_ready` | `mc_top.v:670`: buffer 0 holds a complete read |
-| `Pip1_v` | `pip1` | `mc_top.v:671`; from each core's `Pip1` output (`mc_top.v:1646`) |
-| `{NC{1'b0}}` | `rearm` | `mc_top.v:678`: **tied off** (reason in the comment at `mc_top.v:672-677`) |
-| `buf_ready` | `ready` | `mc_top.v:679`; only used by the repeat-start path, which is dead here |
-| `Start_v` | `start` | `mc_top.v:680`; to each core's `Start` (`mc_top.v:1552`) |
-| (open) | `armed` | `mc_top.v:681`, not connected |
+| `buf_ready[0]` | `input_ready` | `mc_top.v:672`: buffer 0 holds a complete read |
+| `Pip1_v` | `pip1` | `mc_top.v:673`; from each core's `Pip1` output (`mc_top.v:1658`) |
+| `{NC{1'b0}}` | `rearm` | `mc_top.v:680`: **tied off** (reason in the comment at `mc_top.v:674-679`) |
+| `buf_ready` | `ready` | `mc_top.v:681`; only used by the repeat-start path, which is dead here |
+| `Start_v` | `start` | `mc_top.v:682`; to each core's `Start` (`mc_top.v:1564`) |
+| (open) | `armed` | `mc_top.v:683`, not connected |
 
 ## Parameters
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 | number of cores | `mc_top.v:668` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
-| `STAGGER` | 0 | extra delay of core *i*'s release: *i* × `STAGGER` clocks after its trigger. **0 = no delay**: the `hold` countdown is loaded with 0 and never runs | `.STAGGER(STAGGER)`, `STAGGER = 0` at `mc_top.v:51` |
+| `N` | 4 | number of cores | `mc_top.v:670` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
+| `STAGGER` | 0 | extra delay of core *i*'s release: *i* × `STAGGER` clocks after its trigger. **0 = no delay**: the `hold` countdown is loaded with 0 and never runs | `.STAGGER(STAGGER)`, `STAGGER = 0` at `mc_top.v:52` |
 
-The comment at `mc_top.v:51` ("hold core i's **repeat** start i*STAGGER cycles") is out of
-date. In `mc_start.v` (comment at lines 50-69, code at 110-131), `STAGGER` delays the
-**first** release.
+The comment at `mc_top.v:52` describes the parameter as it works: it delays core *i*'s
+**one-time** start by *i* × `STAGGER` cycles. In `mc_start.v` (comment at lines 45-66, code at
+109-129), `STAGGER` delays the **first** release; an earlier version that held the repeat start
+was unreachable (comment at lines 45-50).
 
 ## Ports
 
@@ -60,7 +61,7 @@ date. In `mc_start.v` (comment at lines 50-69, code at 110-131), `STAGGER` delay
 
 ### Trigger chain
 
-`rtl/mc_start.v:93-101`
+`rtl/mc_start.v:90-98`
 ```verilog
     // core 0 waits on its own input; core i waits on core i-1
     wire [N-1:0] trigger;
@@ -93,7 +94,7 @@ the first pulse matters here, because `pending` is cleared at the release.
 
 ### Release slice (one per core)
 
-`rtl/mc_start.v:103-137`
+`rtl/mc_start.v:100-135`
 ```verilog
     always @(posedge Clk) begin
         if (Reset) begin
@@ -115,6 +116,7 @@ the first pulse matters here, because `pending` is cleared at the release.
                     start[i]   <= 1'b1;
                     pending[i] <= 1'b0;
                 // every read after that: as soon as the buffer has one
+                // (unused in this build: rearm is tied to 0, so `again` never sets)
                 end else if (again[i] & ready[i]) begin
                     start[i] <= 1'b1;
                     again[i] <= 1'b0;
@@ -151,7 +153,7 @@ trigger is high, and its `Start` is high one clock later.
 With `STAGGER` > 0 (not this build), core *i* would wait *i* × `STAGGER` extra clocks after its
 trigger. Its `Start` would then come *i* × `STAGGER` + 1 clocks after the trigger cycle.
 
-`rtl/mc_start.v:139`
+`rtl/mc_start.v:137`
 ```verilog
     assign armed = pending | again;
 ```
@@ -178,7 +180,7 @@ When a read ends (`Finish`), the state machine goes to `4'b0001`, not to `4'b000
 its buffer and starts the next read alone. It returns to `4'b0000` only when its read counter
 reaches zero (`ZeroReads`, `ReadChunkHandling.v:399-401`). That is why mc_top ties `rearm` to 0:
 
-`rtl/mc_top.v:672-678`
+`rtl/mc_top.v:674-680`
 ```verilog
         // Tied off, deliberately. The external Start is a ONE-TIME release:
         // it feeds ReadChunkHandling, which then drives StartProcess into the
@@ -233,19 +235,21 @@ time from a core's `Start` to its first layer-1 search: loading chunk 0 and runn
 * **Active:** the trigger chain, `pending`, `hold_run`, `start`.
 * **Inactive because `STAGGER = 0`:** the `hold` countdown. It is loaded with 0 and the
   decrement condition `hold != 0` is never true.
-* **Dead because `rearm` = 0** (`mc_top.v:678`): `again`, and with it the `ready` input.
-* **Unused:** `pip1[3]` (no core after core 3), and the output `armed` (open at `mc_top.v:681`).
+* **Dead because `rearm` = 0** (`mc_top.v:680`): `again`, and with it the `ready` input.
+* **Unused:** `pip1[3]` (no core after core 3), and the output `armed` (open at `mc_top.v:683`).
 * No simulation-only check in this module.
-* **Stale comments in `mc_start.v`:**
-  * The header (lines 8-21) says the core needs a new `Start` for every read and that `rearm`
-    provides it. The code of `ReadChunkHandling.v` and the tie-off in mc_top say the
-    opposite (see "Why one pulse is enough"). The port comment `start: one pulse per core,
-    ever` (line 78) matches the build.
-  * Line 74 calls `input_ready` "core 0's first chunk has arrived". mc_top connects it to
-    `buf_ready[0]`, which means a **complete** read is held. The comment at `mc_top.v:665`
-    ("when its own first chunk is there") has the same wording.
-  * Lines 60-61 mention a reference count of 45,784 cycles for `STAGGER = 0`. That number is
-    from an earlier configuration, not the 49,614 cycles of this package.
+* **Comments in `mc_start.v`** match the build (they were corrected; no code token changed):
+  * The header (lines 8-16) says that one `Start` per core is enough, because
+    `ReadChunkHandling` goes back to `4'b0001` after a read, and that mc_top ties `rearm` to 0,
+    so the repeat path is kept but unused (see "Why one pulse is enough"). The port comments
+    say the same: `rearm` "tied to 0 in mc_top" (line 73), `start` "one pulse per core, ever"
+    (line 75).
+  * The port comment of `input_ready` (line 71) says `buf_ready[0]`: a complete read is held in
+    buffer 0.
+  * The reference count of 45,784 cycles for `STAGGER = 0` (lines 48-56) is marked as coming from
+    an older MCGEMA configuration; this package gives 49,614 cycles (lines 57-58).
+* The comment in mc_top above the starter (`mc_top.v:667`) also says core 0 goes "when buffer 0
+  holds a whole read", matching `buf_ready[0]`.
 
 ## Resources
 

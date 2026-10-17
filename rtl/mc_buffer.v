@@ -47,6 +47,9 @@
 //  rs only when it actually gave up a complete read -- releasing a partial
 //  slot (only possible with ws == rs) just restarts that slot's fill, which is
 //  the single-slot behaviour and what tb_mc_buffer pins.
+//
+//  The unit testbenches named in this file (tb_mc_buffer, tb_mc_buffer_bounds)
+//  belong to the MCGEMA project and are not part of this package.
 //==============================================================================
 `timescale 1 ns / 1 ps
 
@@ -168,7 +171,7 @@ module mc_buffer #(
     reg [AW-1:0] cnt1;                  // chunks taken into slot 1
     reg          ws;                    // slot being filled
     reg          rs;                    // slot the core is given
-    reg [AW-1:0] rp;                    // how many chunks of slot rs left
+    reg [AW-1:0] rp;                    // chunks of slot rs read so far (counts up from 0)
 
     // ---- the capacity guard (IMP-BUF-01 / IMP-BUFERR-01) -----------------
     // Two lengths this buffer cannot hold, and both used to pass silently:

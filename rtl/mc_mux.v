@@ -27,8 +27,10 @@
 //
 //  WORK-RTL-02: AND-OR, NOT A PRIORITY CHAIN
 //  ----------------------------------------
-//  `sel` is one-hot (or zero) by contract -- every driver is an arbiter's
-//  `own` register -- so the word is the OR of every input masked by its own
+//  `sel` is one-hot (or zero) by contract -- in mc_top every driver is a layer
+//  arbiter's `own`, i.e. mc_queue's `head`, a decode of its place registers
+//  (head = p==1); inside mc_port's tagged branch it is the port's one-hot
+//  `grant` -- so the word is the OR of every input masked by its own
 //  select bit: N AND gates and one OR tree per output bit, no ordering, no
 //  chain that grows with N and no arm that silently wins a two-hot `sel`.
 //  The old walk-down loop encoded a priority nobody relied on; a two-hot
@@ -69,9 +71,11 @@ module mc_mux #(
     assign dout = acc;
 
     // synthesis translate_off
-    // The contract the AND-OR form relies on. `sel` is driven by registers
-    // that change on the clock edge, so a sample one time unit later sees
-    // the settled value, never a delta-cycle glitch.
+    // The contract the AND-OR form relies on. `sel` is not itself a register:
+    // it is a decode of registers (mc_queue's place registers, head = p==1)
+    // or, in mc_port, a combinational grant. Either way it settles within the
+    // time step of the clock edge, so a sample one time unit later sees the
+    // settled value, never a delta-cycle glitch.
     integer ones, b;
     always @(sel) begin
         #1;

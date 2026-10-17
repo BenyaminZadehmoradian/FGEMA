@@ -33,7 +33,7 @@ Input: read length L = 1024 nt, 2 % errors, 500 reads, 10 M-nt reference.
 | Clock cycles for the 500 reads | **49,614** |
 | Run time at 100 MHz | **496.1 µs** |
 | Results correct | **500 of 500 reads identical to GEMA** (490 mapped, 10 not mapped) |
-| Slice LUTs / Slices / RAMB36 / RAMB18 / DSP48E1 / IOB | 47,596 / 17,121 / 393 / 86 / 544 / 466 |
+| Slice LUTs / Slices / RAMB36 / RAMB18 / DSP48E1 / IOB | 47,815 / 17,576 / 393 / 86 / 544 / 466 |
 
 For reference, the original single-core GEMA takes 162,578 cycles on the same
 500 reads with its own testbench, so four FGEMA cores are 3.28× faster in cycles.
@@ -59,6 +59,7 @@ sim/        behavioural simulation (ISim)
             fgema.prj      fuse project
             isim_run.tcl   ISim batch script
             run_sim.sh     compile, run and check, in one command
+            unit/          tb_relfin.v + run_relfin.sh: unit test of the layer-release fix
             check_results.py   per-read comparison with GEMA's output
             expected_L1024_500_2.txt   GEMA's answer for every read
             ip/            CoreGen wrappers of the 11 layer-memory IP cores + ROM contents (.mif)
@@ -95,19 +96,23 @@ the XST `-generics` in `build.sh`. Every other option is the default in `mc_top.
 | `PIPEFEED` | 1 | one register stage on the chunk feed into the cores (timing) |
 | `LAYERREP`, `L1REP` | 1 | **one** shared copy of the layer-0/1/2 memories, so the model memories use exactly the BRAM of one GEMA |
 | `FEEDW` | 1 | one 42-bit chunk per feed transfer |
+| `RELFIN` | 1 | a core's `Finish` also releases any layer it still holds (fix for the range-violation case, see "Layer release fix" below) |
 | `BUFDEPTH` | 200 | chunks per read buffer (reads up to 4,200 nt) |
 
 ### Memory interface
 
-The testbench drives GEMA's own memory models, unchanged: four channels, the same
-signals, burst behaviour and latency (tRCD = tCAS = 11 ns at a 10 ns clock).
+The testbench drives GEMA's own memory models, unchanged: the same signals, burst
+behaviour and latency (tRCD = tCAS = 11 ns at a 10 ns clock). GEMA's paper describes
+**two DRAM channels** (L and H). GEMA's RTL and testbench also have **two separate IIT
+interfaces**, each with its own memory process in the testbench. FGEMA keeps all four
+exactly as they are:
 
-| Channel | mc_top pins | Data | Used by |
+| Interface | mc_top pins | Data | Used by |
 |---|---|---|---|
-| 1 | `gen_l_*`, `Burst_L`, `BurstEnd_L` | IP-BWT / CPO | both lanes of cores 0 and 1 (channel pool) |
-| 2 | `gen_h_*`, `Burst_H`, `BurstEnd_H` | IP-BWT / CPO | both lanes of cores 2 and 3 (channel pool) |
-| 3 | `ti_l_*` | IIT | the L lane of every core (switched) |
-| 4 | `ti_h_*` | IIT | the H lane of every core (switched) |
+| DRAM channel 1 (L) | `gen_l_*`, `Burst_L`, `BurstEnd_L` | IP-BWT / CPO | both lanes of cores 0 and 1 (channel pool) |
+| DRAM channel 2 (H) | `gen_h_*`, `Burst_H`, `BurstEnd_H` | IP-BWT / CPO | both lanes of cores 2 and 3 (channel pool) |
+| IIT interface L | `ti_l_*` | IIT (transformed index) | the L lane of every core (tagged port) |
+| IIT interface H | `ti_h_*` | IIT (transformed index) | the H lane of every core (tagged port) |
 
 The pin names come from GEMA, where channel 1 carried only the L lane and channel 2
 only the H lane. With `POOL = 1` each of them carries both lanes of two cores.
@@ -143,6 +148,8 @@ per-core debug outputs from mc_top's port list; the testbench does not use them.
   output, `read True False Low High`). For every read the found/not-found flags must
   match. For the 490 found reads, Low and High must also match. For the 10 reads
   GEMA does not find, GEMA does not define Low and High (`-`).
+* The layer-release fix has its own unit test, because this read set never produces a
+  range violation inside a layer: `./sim/unit/run_relfin.sh` (see "Layer release fix").
 * fuse prints some `Port ... is not connected` warnings, and ISim prints a few
   `blk_mem_gen_v7_3 WARNING: Address ... is outside range` lines from GEMA's block
   memories. Both are expected.
@@ -235,20 +242,21 @@ Four placement seeds of the same netlist and constraints (post-PAR, TRCE):
 | 4 | 10.112 ns | 98.892 MHz | 8 / 0 |
 | median | | 98.95 MHz | |
 
-Seed 3 meets 100 MHz with no timing error, and `build.sh 3` reproduces it exactly
-(same period, same resources). The other seeds land 1.0 to 1.4 % short. Place-and-route
-noise between seeds is of that size, so 100 MHz is reached with this seed, not with
-every seed.
+Seeds 1, 2 and 4 are runs of the reported build before the `RELFIN` fix (see "Layer release
+fix"). Seed 3 meets 100 MHz with no timing error both in that build and in this package's
+build with `RELFIN = 1` (`build.sh 3`); the resources below are those of this package's
+build. The other seeds land 1.0 to 1.4 % short. Place-and-route noise between seeds is of
+that size, so 100 MHz is reached with this seed, not with every seed.
 
 ### Resources (seed 3, from `top_map.mrp`)
 
 | Resource | Used | Available | % |
 |---|---|---|---|
-| Slice registers | 24,319 | 508,400 | 4 % |
-| Slice LUTs | 47,596 | 254,200 | 18 % |
-| &nbsp;&nbsp;of which logic | 44,199 | | |
+| Slice registers | 24,317 | 508,400 | 4 % |
+| Slice LUTs | 47,815 | 254,200 | 18 % |
+| &nbsp;&nbsp;of which logic | 44,470 | | |
 | &nbsp;&nbsp;of which memory (LUTRAM) | 1,696 | 90,600 | 1 % |
-| Occupied slices | 17,121 | 63,550 | 26 % |
+| Occupied slices | 17,576 | 63,550 | 27 % |
 | Bonded IOBs | 466 | 500 | 93 % |
 | RAMB36E1 | 393 | 795 | 49 % |
 | RAMB18E1 | 86 | 1,590 | 5 % |
@@ -260,14 +268,14 @@ together, 393 + 86 = 479):
 
 | Block | Slices | Registers | LUTs | LUTRAM | BRAM | DSP |
 |---|---|---|---|---|---|---|
-| GEMA cores, 4 × | 10,855 | 21,680 | 31,556 | 0 | 8 | 544 |
-| Shared model memories (groups L0-L2), one copy | 4,110 | 60 | 10,075 | 0 | 471 | 0 |
-| Layer arbiters, lane joins, muxes | 159 | 60 | 552 | 0 | 0 | 0 |
-| Read buffers, 4 × | 624 | 280 | 2,425 | 1,696 | 0 | 0 |
-| Channel pool (channels 1-2) | 663 | 1,256 | 1,837 | 0 | 0 | 0 |
-| IIT ports, 2 × (channels 3-4) | 349 | 410 | 667 | 0 | 0 | 0 |
-| Result collector | 106 | 308 | 297 | 0 | 0 | 0 |
-| Write scheduler, staggered start, mc_top glue | 212 | 249 | 52 | 0 | 0 | 0 |
+| GEMA cores, 4 × | 11,119 | 21,678 | 31,838 | 0 | 8 | 544 |
+| Shared model memories (groups L0-L2), one copy | 4,268 | 60 | 10,072 | 0 | 471 | 0 |
+| Layer arbiters, lane joins, muxes | 132 | 60 | 558 | 0 | 0 | 0 |
+| Read buffers, 4 × | 638 | 280 | 2,416 | 1,696 | 0 | 0 |
+| Channel pool (channels 1-2) | 645 | 1,256 | 1,828 | 0 | 0 | 0 |
+| IIT ports, 2 × (channels 3-4) | 383 | 410 | 662 | 0 | 0 | 0 |
+| Result collector | 122 | 308 | 242 | 0 | 0 | 0 |
+| Write scheduler, staggered start, mc_top glue | 224 | 249 | 64 | 0 | 0 | 0 |
 
 What the numbers say:
 * **DSP48E1 (544)** are all inside the GEMA cores, 136 per core: the multipliers of
@@ -279,59 +287,96 @@ What the numbers say:
   single GEMA. The other 8 are 2 per core:
   `Layer3_DS_L/H`, working buffers without initial contents that hold the data each
   core fetches from DRAM for layer 3.
-* **LUTs** of the layer memories (10,075) are the output multiplexers of the large
+* **LUTs** of the layer memories (10,072) are the output multiplexers of the large
   block-memory cascades generated by CoreGen.
 * **LUTRAM (1,696)** is the storage of the four read buffers (424 each).
 * **IOB (466)**: every functional mc_top signal is on a pin: configuration, read feed,
   result stream and the four memory channels. This is 93 % of the package; the
   debug outputs would not fit, which is why the macro removes them.
 * The **management layer** (everything except the cores and the layer memories) is
-  about 2,100 slices, 12 % of the design.
+  about 2,140 slices, 12 % of the design.
 
 ### Critical path (seed 3)
 
-TRCE, slow corner: the worst path has **0.000 ns slack** at 10 ns. It is 9.767 ns of
-data path (11 logic levels) plus 0.198 ns clock skew and 0.035 ns clock uncertainty.
-Only **1.43 ns (14.7 %) is logic; 8.34 ns (85.3 %) is wiring.**
+The design meets 10 ns with **no margin**: in the seed-3 build of this package every
+reported setup path has less than 0.01 ns slack. The two worst are 80-84 % wiring; a third
+(core 2, layer-3 multiplier register, 9.866 ns, 21 levels) is mostly logic. Which path ends up worst
+depends on placement, so two builds of almost the same netlist show different worst paths.
+Both kinds below are the same problem: a long combinational path from a core into a large
+shared structure that is spread over the chip.
+
+**This package's build (with `RELFIN = 1`).** TRCE, slow corner: worst slack **0.000 ns**,
+data path 9.960 ns (18 logic levels), clock skew -0.005 ns, uncertainty 0.035 ns;
+**1.57 ns (15.8 %) logic, 8.39 ns (84.2 %) wiring.**
 
 ```
-core 0: ReadChunkManager/InputData_H_7           the read-chunk register of core 0 (fanout 41)
-  -> core 0: Layer 2, PredictionCorrection_L2_H   22-bit compare (carry chain) of the read chunk
-                                                  with the predicted data -> CorrectPrediction (fanout 104)
-  -> core 0: corrected-prediction mux             next model index of layer 2, high lane
-  -> mc_top: mx_NextMB_Index_H_L2                 the shared-memory mux: picks the core that holds layer 2
-  -> NextMB_Index_H_L2 bit 12 (fanout 25)         address bit to the shared memory of layer 3's
-                                                  coefficients (L2_B_Mem = Layer3_Coeff_B, read in layer 2)
-  -> L2_B_Mem: CoreGen address decoder            selects one RAMB36 of the cascade
-  -> RAMB36 enable (L2_B_Mem ramloop[29])         setup at the block RAM
+core 3: ReadChunkManager/InputData_L_20          the read-chunk register of core 3 (fanout 45)
+  -> core 3: Layer 3, MemRangeDet_L3 (L lane)     compare on a carry chain -> CorrectPrediction (fanout 51)
+  -> core 3: MemBurstReadEn_L -> ReadL            the core's DRAM read strobe, lane L (GEMA's own logic)
+  -> mc_top: Read_L_v[3]                          the strobe enters the channel pool
+  -> mc_portpool chan_b (mc_port, tagged)         candidate / round-robin grant over 8 requesters
+                                                  (grant_o fanout 56)
+  -> chan_b g_tagged.p_addr_104 (clock enable)    the latched request address of the granted core
 ```
 
-The next path (slack 0.001 ns) has the same shape and ends on an address pin of the
-layer-2 prediction-error table (`L2_DS`). It runs from core 0's read chunk, through
-layer 2's correction, to the shared address mux `mx_ArrayAddress_L_L2`. One address bit
-then fans out to 276 BRAM pins, with a single 3.15 ns wire from core 0 to the memory.
+The next kind (slack 0.000 ns, 3 logic levels) is a read from the shared layer-2 table:
+`L2_DS` RAMB36 output -> CoreGen output mux -> `ArrayData_H_L2[42]`, broadcast to the cores
+-> `cores[0]` `PredictionCorrection_L2_H/ArrayDataReg`; 1.90 ns logic, 7.69 ns wiring, of which
+one wire from the memory to core 0 is 4.63 ns.
+
+**The reported build before the fix** (same netlist except the `RELFIN` OR gates) had its worst
+path in the address direction of the same shared memories: core 0's read chunk -> layer 2's
+correction compare -> `mx_NextMB_Index_H_L2` (the shared-memory mux) -> the address decoder of
+`L2_B_Mem` (`Layer3_Coeff_B`) -> a RAMB36 enable; 9.767 ns, 11 levels, 85.3 % wiring.
 
 What sets the clock:
 
-1. **Inside one clock cycle, a GEMA core computes a layer-2 memory address from the
-   read chunk and sends it to the memory.** This is GEMA's own datapath; there is no
-   register between the comparison and the BRAM.
-2. **FGEMA adds one mux on that path** (the shared-memory mux in mc_top), so all four
-   cores can use the one copy of the layer-2 memory.
-3. **The memories layer 2 reads are large**: 423 block RAMs (`L2_DS` 138 for its PEC
-   table, `L2_M_Mem` 207 and `L2_B_Mem` 78 for layer 3's coefficients), spread over
-   the chip. Wherever a core is placed, some of these
-   BRAMs are far away, so the address and enable wires are long. That is the 85 %
-   route share.
+1. **A GEMA core turns its read chunk into a memory request in one clock**, with no register
+   between the comparison and the memory (a layer address, or a DRAM strobe). This is GEMA's
+   own datapath.
+2. **FGEMA puts a shared structure at the end of that path**: the shared-memory mux of a layer,
+   or the channel pool's grant over 2 x NC requesters, so that four cores share one copy.
+3. **The shared memories are large and spread out**: the memories layer 2 reads are 423 block
+   RAMs (`L2_DS` 138, `L2_M_Mem` 207, `L2_B_Mem` 78), so some of them are far from any core,
+   in both directions (address out, data back). That is the 85 % wiring share.
 
-The other seeds miss 100 MHz by 0.10 to 0.14 ns:
-* Seeds 1 and 4 fail on the same kind of path: a core's read chunk -> layer 2 -> shared
-  layer-2 memory (`L2_M_Mem`).
-* Seed 2's worst path runs from the channel pool (`chan_b`) into a read buffer (-0.140 ns).
+The other seeds of the reported build missed 100 MHz by 0.10 to 0.14 ns: seeds 1 and 4 on core
+-> layer 2 -> shared layer-2 memory paths, seed 2 on a channel-pool -> read-buffer path.
 
-Cutting the core-to-memory path needs a register between the core's address and the memory, which
-changes when the core sees its data (a GEMA core change, outside FGEMA), or a second
-copy of these memories, which the rule "model memory BRAM = GEMA's" excludes.
+Cutting these paths needs a register between the core and the shared structure, which changes
+when the core sees its data or issues its request (a GEMA core change, outside FGEMA), or a
+second copy of the memories, which the rule "model memory BRAM = GEMA's" excludes.
+
+## Layer release fix (`RELFIN`)
+
+A core holds a shared layer from its request (`ip_start`) until **both** of its lanes
+report the end of the layer (`ip_end`, joined by `mc_lane_join`). A lane that leaves the
+layer through a **range violation** goes back to idle without `ip_end`
+(`rtl/PredictionCorrection.v`, the two `RangeViolation` exits to state `4'b0000`; the same
+in `PredictionCorrection_L3.v`). Without a fix the core keeps the layer: the other cores
+wait until that core passes the same layer normally again, and if that never happens (its
+last read) they wait forever.
+
+A range violation always ends the read with `Finish` (both lanes: the controller reports it
+and `ReadChunkHandling` ends the read as not found; one lane: the layer goes on with the
+other lane and the read still ends with `Finish`). So mc_top also releases on `Finish`:
+
+```verilog
+wire [NC-1:0] relfin_v = (RELFIN != 0) ? Finish_v : {NC{1'b0}};
+...
+.rel   (rel_L0 | relfin_v),      // the same for layers 1 and 2
+```
+
+A release from a core that holds nothing is ignored by the arbiter's queue, so normal reads
+are not affected.
+
+* System simulation: unchanged, 49,614 cycles and 500 of 500 reads identical to GEMA (this
+  read set has no range violation, so no release came from `Finish`).
+* Unit test `./sim/unit/run_relfin.sh`: core 0 takes a layer and never ends it, core 1
+  waits; a `Finish` from a core that holds nothing changes nothing; core 0's `Finish` hands
+  the layer to core 1. `RELFIN=1` prints `RELFIN UNIT PASS`; `RELFIN=0` prints the failed
+  hand-over, which is the old behaviour.
+* It is a management-layer change; the GEMA core is not touched.
 
 ## The GEMA core files
 
@@ -456,10 +501,12 @@ edges only and adds no hand-tuned delays.
 
 * The cycle counts depend on GEMA's memory model in the testbench, which has no DRAM
   row behaviour. Keep it unchanged to compare with the numbers above.
-* `mc_top.v` is produced by the FGEMA generator. In this copy three defaults are set
+* `mc_top.v` is produced by the FGEMA generator. In this copy four defaults are set
   to the reported configuration (`POOLHOLDFIX = 1`, `PIPEFEED = 1`,
-  `POOLLOOKAHEAD = 1`); everything else is the generator's default.
-* The IP wrappers, netlists and `.mif` files are byte-identical to the sources of the
-  reported 100 MHz run. The RTL differs from those sources only in comments: the change
-  markers against GEMA. Rebuilding with `impl/build.sh 3` after the markers were added
-  gives the same result again: 100.000 MHz, 0 timing errors, same resources.
+  `POOLLOOKAHEAD = 1`, `RELFIN = 1`); everything else is the generator's default.
+* The IP wrappers, netlists and `.mif` files are still byte-identical to the sources of
+  the previous 100 MHz run. The RTL now differs from those sources by the `RELFIN` release
+  fix (in `mc_top.v`: the `RELFIN` parameter, the `relfin_v` wire and `| relfin_v` on the
+  arbiter releases) and by corrected comments (among them the change markers against
+  GEMA). `impl/build.sh 3` with this RTL gives 100.000 MHz, 0 timing errors and the
+  resources in the tables above.

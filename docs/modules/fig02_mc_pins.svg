@@ -108,7 +108,7 @@
   <polygon points="720.0,360.0 729.0,356.0 729.0,364.0" fill="#c00000"/>
   <text x="734" y="355" font-size="10" font-weight="bold">ti_l_data[24], ti_l_ready</text>
   <polyline points="968,323 974,323 974,364 968,364" fill="none" stroke="#7f7f7f" stroke-width="1.2"/>
-  <text x="980" y="339.5" font-size="11" font-weight="bold">Ch. 3 (ti_l)</text>
+  <text x="980" y="339.5" font-size="11" font-weight="bold">IIT L (ti_l)</text>
   <text x="980" y="353.5" font-size="11" font-weight="bold" fill="#c00000">50 pins</text>
   <rect x="956" y="396" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
   <polyline points="720,400 956,400" fill="none" stroke="#c00000" stroke-width="1.6"/>
@@ -119,7 +119,7 @@
   <polygon points="720.0,425.0 729.0,421.0 729.0,429.0" fill="#c00000"/>
   <text x="734" y="420" font-size="10" font-weight="bold">ti_h_data[24], ti_h_ready</text>
   <polyline points="968,388 974,388 974,429 968,429" fill="none" stroke="#7f7f7f" stroke-width="1.2"/>
-  <text x="980" y="404.5" font-size="11" font-weight="bold">Ch. 4 (ti_h)</text>
+  <text x="980" y="404.5" font-size="11" font-weight="bold">IIT H (ti_h)</text>
   <text x="980" y="418.5" font-size="11" font-weight="bold" fill="#c00000">50 pins</text>
   <rect x="956" y="451" width="8" height="8" fill="#ffffff" stroke="#c00000" stroke-width="1.5"/>
   <polyline points="720,455 956,455" fill="none" stroke="#c00000" stroke-width="1.6"/>
@@ -129,9 +129,9 @@
   <text x="980" y="450.5" font-size="11" font-weight="bold">Burst sideband</text>
   <text x="980" y="464.5" font-size="11" font-weight="bold" fill="#c00000">6 pins</text>
   <text x="980" y="492" font-size="10" font-weight="bold" fill="#404040">Memory total: 292 pins</text>
-  <text x="980" y="505" font-size="9" font-weight="bold" fill="#404040">4 DRAM channels exactly as</text>
-  <text x="980" y="516" font-size="9" font-weight="bold" fill="#404040">mc_top drives them (no register,</text>
-  <text x="980" y="527" font-size="9" font-weight="bold" fill="#404040">no adapter, same signals)</text>
+  <text x="980" y="505" font-size="9" font-weight="bold" fill="#404040">2 DRAM channels + 2 IIT interfaces</text>
+  <text x="980" y="516" font-size="9" font-weight="bold" fill="#404040">exactly as mc_top drives them</text>
+  <text x="980" y="527" font-size="9" font-weight="bold" fill="#404040">(no register, no adapter, same signals)</text>
   <polyline points="520,475 520,528" fill="none" stroke="#000" stroke-width="1.6"/>
   <circle cx="520" cy="533" r="5" fill="#ffffff" stroke="#000" stroke-width="1.4"/>
   <line x1="516.5" y1="529.5" x2="523.5" y2="536.5" stroke="#000" stroke-width="1.2"/><line x1="523.5" y1="529.5" x2="516.5" y2="536.5" stroke="#000" stroke-width="1.2"/>

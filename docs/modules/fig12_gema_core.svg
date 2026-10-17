@@ -179,8 +179,8 @@
   <polygon points="962.0,605.0 971.0,601.0 971.0,609.0" fill="#000"/>
   <text x="968" y="600" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">MemData_H</text>
   <rect x="1100" y="642" width="170" height="60" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
-  <text x="1185" y="668" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">DRAM Ch. 3</text>
-  <text x="1185" y="685" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">IIT (L)</text>
+  <text x="1185" y="668" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">IIT Interface L</text>
+  <text x="1185" y="685" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">transformed index</text>
   <polyline points="800,660 1098,660" fill="none" stroke="#000" stroke-width="1.6"/>
   <polygon points="1098.0,660.0 1089.0,664.0 1089.0,656.0" fill="#000"/>
   <text x="968" y="655" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">TIAddressReg_L</text>
@@ -188,17 +188,17 @@
   <polygon points="962.0,687.0 971.0,683.0 971.0,691.0" fill="#000"/>
   <text x="968" y="682" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">TransformedIndex_L</text>
   <rect x="1100" y="712" width="170" height="60" fill="#fde4ef" stroke="#c0006a" stroke-width="2"/>
-  <text x="1185" y="738" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">DRAM Ch. 4</text>
-  <text x="1185" y="755" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">IIT (H)</text>
+  <text x="1185" y="738" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">IIT Interface H</text>
+  <text x="1185" y="755" font-size="10" font-weight="bold" text-anchor="middle" fill="#404040">transformed index</text>
   <polyline points="800,730 1098,730" fill="none" stroke="#000" stroke-width="1.6"/>
   <polygon points="1098.0,730.0 1089.0,734.0 1089.0,726.0" fill="#000"/>
   <text x="968" y="725" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">TIAddressReg_H</text>
   <polyline points="1100,757 962,757" fill="none" stroke="#000" stroke-width="1.6"/>
   <polygon points="962.0,757.0 971.0,753.0 971.0,761.0" fill="#000"/>
   <text x="968" y="752" font-size="9.5" font-weight="bold" text-anchor="start" fill="#000">TransformedIndex_H</text>
-  <text x="1185" y="790" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">GEMA's four channels;</text>
-  <text x="1185" y="803" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">shared by all cores outside</text>
-  <text x="1185" y="816" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">the core (mc_portpool, mc_port)</text>
+  <text x="1185" y="790" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">GEMA's 2 DRAM channels + 2 IIT</text>
+  <text x="1185" y="803" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">interfaces; shared by all cores</text>
+  <text x="1185" y="816" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">outside the core (mc_portpool, mc_port)</text>
   <rect x="20" y="190" width="180" height="140" fill="#ffffff" stroke="#00b0a0" stroke-width="2"/>
   <text x="110" y="258.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#000">Layer Arbiters</text>
   <text x="110" y="274.0" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#404040">(mc_layer_arb, one per layer)</text>

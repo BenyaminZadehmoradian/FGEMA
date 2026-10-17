@@ -14,7 +14,7 @@ could overwrite the first. See [Fig. 6](fig06_mc_result.png) and the source
 
 ## Where it sits
 
-There is one instance, `results`, in `mc_top` (`mc_top.v:721`). In Fig. 1
+There is one instance, `results`, in `mc_top` (`mc_top.v:723`). In Fig. 1
 ([../fgema_architecture.png](../fgema_architecture.png)) it is the "Result Collector" block.
 On its input side are the `Finish`, `True`, `False`, `ChunkCounter`, `OutLow` and `OutHigh`
 outputs of the four GEMA cores, plus the read id of the read in each core's
@@ -24,25 +24,25 @@ there to the package pins in [mc_pins](mc_pins.md), or to the testbench). It sen
 
 | signal in mc_top | port of `results` | note |
 |---|---|---|
-| `finish_c` (= `Finish_v`, because `PIPEFIN = 0`) | `finish` | `mc_top.v:715`, `mc_top.v:723` |
-| `result_payload_c` (= `result_payload`) | `payload` | packed at `mc_top.v:684-694`, passed at `mc_top.v:714` |
-| `result_core` (top-level output) | `core_id` | `mc_top.v:725` |
-| `result_word` | `result` | split into `result_id`, `result_chunks`, `result_low`, `result_high`, `result_true`, `result_false` at `mc_top.v:731-732` |
-| `result_valid` (top-level output) | `valid` | also used by `cfg_ready` (`mc_top.v:535`) and the result counter (`mc_top.v:575`) |
+| `finish_c` (= `Finish_v`, because `PIPEFIN = 0`) | `finish` | `mc_top.v:717`, `mc_top.v:725` |
+| `result_payload_c` (= `result_payload`) | `payload` | packed at `mc_top.v:686-696`, passed at `mc_top.v:716` |
+| `result_core` (top-level output) | `core_id` | `mc_top.v:727` |
+| `result_word` | `result` | split into `result_id`, `result_chunks`, `result_low`, `result_high`, `result_true`, `result_false` at `mc_top.v:733-734` |
+| `result_valid` (top-level output) | `valid` | also used by `cfg_ready` (`mc_top.v:537`) and the result counter (`mc_top.v:577`) |
 | `result_ready` (top-level input) | `ready` | the testbench ties it to `1'b1` (`sim/tb_fgema.v:254`) |
-| `result_queued` | `queued` | gates `InputDataReady_v` (`mc_top.v:476`) |
+| `result_queued` | `queued` | gates `InputDataReady_v` (`mc_top.v:478`) |
 
 ## Parameters
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 | number of cores | `mc_top.v:721` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
-| `RW` | 74 | width of one core's result | `mc_top.v:721` (`.RW(RW)`); `RW = RDIW + NBNC + 2*MIW + 2` = 16 + 8 + 2·24 + 2 at `mc_top.v:93` |
-| `IDW` | 3 | width of `core_id` (values 1..N, 0 = none) | default formula, `mc_result.v:46` |
-| `PW` | 3 | width of one place in the queue; equals `IDW` | default, `mc_result.v:47`. It must match the `PW` that `mc_queue` derives from `N`. Both use the same formula, so they match |
+| `N` | 4 | number of cores | `mc_top.v:723` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
+| `RW` | 74 | width of one core's result | `mc_top.v:723` (`.RW(RW)`); `RW = RDIW + NBNC + 2*MIW + 2` = 16 + 8 + 2·24 + 2 at `mc_top.v:95` |
+| `IDW` | 3 | width of `core_id` (values 1..N, 0 = none) | default formula, `mc_result.v:48` |
+| `PW` | 3 | width of one place in the queue; equals `IDW` | default, `mc_result.v:49`. It must match the `PW` that `mc_queue` derives from `N`. Both use the same formula, so they match |
 
-Related `mc_top` parameters: `PIPEFIN = 0` (`mc_top.v:62`). With `PIPEFIN = 0` the optional
-register stage `g_pipefin` (`mc_top.v:703-712`) is **not built**: `finish` and `payload`
+Related `mc_top` parameters: `PIPEFIN = 0` (`mc_top.v:63`). With `PIPEFIN = 0` the optional
+register stage `g_pipefin` (`mc_top.v:705-714`) is **not built**: `finish` and `payload`
 come straight from the cores, and `finish_q` is 0.
 
 ## Ports
@@ -61,8 +61,8 @@ come straight from the cores, and `finish_q` is 0.
 
 ### Result format
 
-`mc_top` packs each core's result like this (`mc_top.v:687-692`), and splits the output word
-in the same order (`mc_top.v:731-732`):
+`mc_top` packs each core's result like this (`mc_top.v:689-694`), and splits the output word
+in the same order (`mc_top.v:733-734`):
 
 | bits of the 74-bit word | width | field | source in core i | output pin |
 |---|---|---|---|---|
@@ -74,14 +74,14 @@ in the same order (`mc_top.v:731-732`):
 | 0 | 1 | False (read not found) | `False_v` | `result_false` |
 
 The read id is the number `mc_top` gives a read when the feed admits it. It counts from 0
-in admission order (`read_seq`, `mc_top.v:431-434`). The core id is not in the word; it
+in admission order (`read_seq`, `mc_top.v:433-436`). The core id is not in the word; it
 comes out separately on `core_id`.
 
 ## How it works
 
 ### 1. The finish order is kept by mc_queue
 
-`rtl/mc_result.v:72-76`
+`rtl/mc_result.v:74-78`
 ```verilog
     mc_queue #(.N(N)) order (
         .Clk(Clk), .Reset(Reset),
@@ -104,7 +104,7 @@ high therefore takes one result per clock, back to back.
 
 ### 2. `queued`: who still has a result in here
 
-`rtl/mc_result.v:79-84`
+`rtl/mc_result.v:81-86`
 ```verilog
     genvar q;
     generate
@@ -117,18 +117,18 @@ high therefore takes one result per clock, back to back.
 `queued[i]` is 1 from the clock after core i finishes until the clock after its result is
 taken. This is the "pos[i] ≠ 0" block in Fig. 6.
 
-`mc_top` uses it to stop the feed to that core (`rtl/mc_top.v:476`):
+`mc_top` uses it to stop the feed to that core (`rtl/mc_top.v:478`):
 ```verilog
     assign InputDataReady_v = buf_valid_c & ~(result_queued | finish_q);
 ```
 A core that gets no `InputDataReady` cannot start its next read, so it cannot finish again
 while its last result is still waiting. This matters because mc_queue has only **one** place
 per core (see step 3 and "Behaviour in this build"). `finish_q` is 0 in this build
-(`PIPEFIN = 0`, `mc_top.v:716`).
+(`PIPEFIN = 0`, `mc_top.v:718`).
 
 ### 3. The payload is latched when the core finishes
 
-`rtl/mc_result.v:89-95`
+`rtl/mc_result.v:91-97`
 ```verilog
     reg [RW-1:0] hold [0:N-1];
     integer i;
@@ -142,12 +142,12 @@ per core (see step 3 and "Behaviour in this build"). `finish_q` is 0 in this bui
 `hold[i]` is one 74-bit register per core ("Payload Hold" in Fig. 6). It is written on the
 clock edge where `finish[i]` is 1, because the core's outputs are valid only then. The read id
 is latched on that same edge, before `mc_buffer` moves on to the next read (`release_read` is
-also `Finish_v`, `mc_top.v:478`, and acts only after the edge; see the comment at
-`mc_top.v:696-699`). `hold` has no reset; nothing reads it while the queue is empty.
+also `Finish_v`, `mc_top.v:480`, and acts only after the edge; see the comment at
+`mc_top.v:698-701`). `hold` has no reset; nothing reads it while the queue is empty.
 
 ### 4. The head is put on the output
 
-`rtl/mc_result.v:98-112`
+`rtl/mc_result.v:100-114`
 ```verilog
     reg [IDW-1:0] sel;
     reg [RW-1:0]  out;
@@ -176,7 +176,7 @@ also `Finish_v`, `mc_top.v:478`, and acts only after the edge; see the comment a
 
 ### 5. Simulation-only check
 
-`rtl/mc_result.v:131-139` (inside `synthesis translate_off`)
+`rtl/mc_result.v:133-141` (inside `synthesis translate_off`)
 ```verilog
     integer f;
     always @(posedge Clk)
@@ -233,21 +233,21 @@ Corner cases, from the code:
 
 * **Active:** the order queue, the four `hold` registers, the output mux, `queued`, and the
   feed gate in `mc_top`.
-* **Not built:** the `PIPEFIN` register stage (`g_pipefin`, `mc_top.v:703-712`), because
-  `PIPEFIN = 0`. `finish_q` is tied to 0 (`mc_top.v:716`).
-* **`waiting`** of the inner mc_queue is not connected (`mc_result.v:72-76`).
+* **Not built:** the `PIPEFIN` register stage (`g_pipefin`, `mc_top.v:705-714`), because
+  `PIPEFIN = 0`. `finish_q` is tied to 0 (`mc_top.v:718`).
+* **`waiting`** of the inner mc_queue is not connected (`mc_result.v:74-78`).
 * **Backpressure is not used by the testbench.** `sim/tb_fgema.v` ties `result_ready` to
   `1'b1` (line 254) and takes one result per clock while `result_valid` is high (change #24,
   `sim/tb_fgema.v:1064`). In the package simulation a result is therefore always taken in
   the first clock it is offered. The `ready = 0` behaviour (cycle 2 of the example) follows
   from the code but is **not exercised** by `sim/run_sim.sh`.
 * **`result_core`** is an output of `mc_top` and is on a package pin in `mc_pins`
-  (`impl/mc_pins.v:59`, `121`). The testbench does not connect it; it identifies reads by
+  (`impl/mc_pins.v:60`, `122`). The testbench does not connect it; it identifies reads by
   `result_id`.
 * **Other users of `result_valid` in mc_top:** `cfg_ready` is 0 while a result is offered
-  (`mc_top.v:535`), so a new configuration is not accepted until the last result has left.
-  `reads_done_r` counts transfers (`valid & ready`), not clocks of `valid` (`mc_top.v:575`).
-* **Simulation-only:** the `FATAL mc_result` check (`mc_result.v:114-140`, `translate_off`).
+  (`mc_top.v:537`), so a new configuration is not accepted until the last result has left.
+  `reads_done_r` counts transfers (`valid & ready`), not clocks of `valid` (`mc_top.v:577`).
+* **Simulation-only:** the `FATAL mc_result` check (`mc_result.v:116-142`, `translate_off`).
 * **`Finish` must be one clock wide per read.** mc_result relies on this. `Finish` comes
   from the core's state machines (`ReadChunkHandling`, `PredictionBlock`). If it stayed high
   for a second clock, the core would already be queued in that clock and the FATAL check
@@ -261,10 +261,10 @@ From `impl_s3_mc_pins/top_map.mrp`, Section 13 "Utilization by Hierarchy" (seed 
 
 | instance | Slices | Slice Reg | LUTs | LUTRAM | BRAM/FIFO | DSP48E1 |
 |---|---|---|---|---|---|---|
-| `mc_pins/core/results` | 85/**106** | 296/**308** | 235/**297** | 0/0 | 0/0 | 0/0 |
-| `mc_pins/core/results/order` (its mc_queue) | 21/21 | 12/12 | 62/62 | 0/0 | 0/0 | 0/0 |
+| `mc_pins/core/results` | 107/**122** | 296/**308** | 180/**242** | 0/0 | 0/0 | 0/0 |
+| `mc_pins/core/results/order` (its mc_queue) | 15/15 | 12/12 | 62/62 | 0/0 | 0/0 | 0/0 |
 
-The total for `results` is **106 slices, 308 registers, 297 LUTs**, with no LUTRAM, BRAM or
+The total for `results` is **122 slices, 308 registers, 242 LUTs**, with no LUTRAM, BRAM or
 DSP. This is the "Result collector" row of the README table. The 296 own registers are the
 four 74-bit `hold` registers (4 × 74 = 296). The 12 registers of `order` are the four 3-bit
 place registers.

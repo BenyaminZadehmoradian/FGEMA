@@ -24,14 +24,21 @@
 //  and REPLAYED the moment the token comes back. The core cannot tell the
 //  difference -- it is waiting for DataReady either way and simply waits
 //  longer. One pending slot per core is enough because a core has at most
-//  one outstanding request per stream (it waits for DataReady before
-//  issuing the next, and a burst streams from a single request).
+//  one outstanding request per stream (it waits for its Ready before
+//  issuing the next; a burst is one strobe PER WORD, each answered by its
+//  own Ready, with BurstEnd marking the end of each eight-word group).
 //
 //  What the port tells the arbiter (`idle`) is the safety interlock:
 //  ownership may only move when there is NO transaction in flight and NO
 //  burst open. Moving it mid-flight would deliver an untagged response to
 //  the wrong core -- the exact hazard that tagging (IMP-MEM-01) exists to
 //  remove, and which this change deliberately does NOT rely on.
+//
+//  THIS BUILD: mc_top instantiates the port with TAGGED=1, MAXOUT=1 and
+//  LOCK=0 (PORT_LOCK), i.e. the tagged branch (g_tagged) with one request in
+//  flight and no burst lock; the PREEMPT branches are not built. Unit benches
+//  named below (tb_mc_port_*) and sim_run.tcl belong to the MCGEMA project,
+//  not to this package.
 //==============================================================================
 `timescale 1 ns / 1 ps
 
@@ -50,6 +57,8 @@ module mc_port #(
     // removed, so the only sound depth against the reference blocking block
     // is MAXOUT=1 -- one request in flight, which the suspended block can
     // never miss. sim_run.tcl refuses any larger PORT_MAXOUT.
+    // The defaults below (TAGGED=0, MAXOUT=4) are overridden by mc_top, which
+    // passes TAGGED=1 and MAXOUT=PORT_MAXOUT=1 in this build.
     parameter TAGGED  = 0,
     parameter MAXOUT  = 4,
     // WORK-ARB-02 (lane pairing, TAGGED only). GEMA drives its Low and High
@@ -62,7 +71,8 @@ module mc_port #(
     // (`peer_grant`) is eligible here it is taken as-is, else own arbitration.
     // LOCK=0 drops the burst lock (data-safe under tags: every strobe carries
     // its address and each lane holds its own word; the lock only shaped the
-    // reference model's ninth-word timing). Both default to the old behaviour.
+    // reference model's ninth-word timing). Both default to the old behaviour;
+    // mc_top overrides LOCK with PORT_LOCK=0 (no burst lock) in this build.
     parameter PAIR    = 0,
     parameter LOCK    = 1,
     // N1 (WORK-RANDFIRST-01). A RANDOM read blocks the core that issued it for a
@@ -534,11 +544,12 @@ module mc_port #(
                 nout <= nout + (fire ? 1'b1 : 1'b0) - (pop ? 1'b1 : 1'b0);
                 // fairness: look first at the core after the one just served
                 if (fire) cur <= (choice_f == N - 1) ? {SW{1'b0}} : choice_f + 1'b1;
-                // burst lock. GEMA's controller asserts BurstEnd on End_L in
-                // states that send NO strobe, and the reference memory reads
-                // BurstEnd only inside `if(Read_L)` -- so in this protocol a
-                // burst has no closing strobe; it just STOPS, and the next thing
-                // the core sends is a random read. A lock that waited for a
+                // burst lock (LOCK=1; disabled in this build, LOCK=0). NOTE:
+                // the original explanation here said GEMA's controller asserts
+                // BurstEnd in states that send no strobe; MemoryController does
+                // not -- BurstEnd_L always rides on a Read_L strobe (on End_L,
+                // the last word, and on BL8_L, the end of each eight-word
+                // group). The history below is kept as recorded. A lock that waited for a
                 // `bend` strobe held the port for ever; with two ports, two
                 // cores held each other's and the gate run stalled at 13
                 // results (L1024) and 25 (L4116). The lock therefore ends
@@ -588,7 +599,7 @@ module mc_port #(
                     $finish;
                 end
             if (m_ready && nout == 0) begin
-                $display("FATAL mc_port(tagged): an answer arrived with nothing in flight -- the memory behind this port is not the in-order pipelined model");
+                $display("FATAL mc_port(tagged): an answer arrived with nothing in flight -- the memory behind this port answered a request that was never issued");
                 $finish;
             end
         end
@@ -685,11 +696,13 @@ module mc_port #(
 
         // ---- the interlock: TOTAL port silence ----------------------------
         // An earlier version tracked "in flight" as strobe-until-answer plus a
-        // burst flag. That was not enough and the gate caught it: a BURST
-        // answers ONE strobe with MANY readies, so the in-flight flag cleared
-        // on the first word and ownership could rotate while the rest of the
-        // burst was still streaming -- delivering the tail of core A's burst
-        // to core B. The symptom was the nastiest kind: exactly 500 results,
+        // burst flag. That was not enough and the gate caught it: a burst is
+        // a run of strobes (one PER WORD, each answered by its own Ready), so
+        // the in-flight flag cleared between words and ownership could rotate
+        // in the middle of the run -- delivering the tail of core A's burst
+        // to core B. (An earlier version of this comment said a burst answers
+        // ONE strobe with MANY readies; that is wrong, see MemoryController
+        // states 0001/0011/0100.) The symptom was the nastiest kind: exactly 500 results,
         // all plausible, mapped multiset WRONG, and only on the burst-heavy
         // L1024 workload.
         //
@@ -720,8 +733,8 @@ module mc_port #(
         // drop that PREEMPT=0 does to every tokenless read, which is the whole
         // thing this mode exists to stop doing. One slot is enough only while
         // a core really does have at most one outstanding request per stream:
-        // it waits for DataReady before issuing the next, and a burst streams
-        // from a single request.
+        // it waits for its Ready before issuing the next, and that holds
+        // inside a burst too (one strobe per word, each with its own Ready).
         //
         // That is a property of the GEMA core, not of this module, so nothing
         // here enforces it -- and if a future core pipelines two requests, the
