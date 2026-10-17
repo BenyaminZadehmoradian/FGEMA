@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1090" height="700" viewBox="0 0 1090 700" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<rect width="1090" height="700" fill="#ffffff"/>
+<text x="375.0" y="40" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">n</text>
+<line x1="300" y1="48" x2="300" y2="610" stroke="#d9d9d9" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="525.0" y="40" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">n+1</text>
+<line x1="450" y1="48" x2="450" y2="610" stroke="#d9d9d9" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="675.0" y="40" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">n+2</text>
+<line x1="600" y1="48" x2="600" y2="610" stroke="#d9d9d9" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="825.0" y="40" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">n+3</text>
+<line x1="750" y1="48" x2="750" y2="610" stroke="#d9d9d9" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="975.0" y="40" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">n+4</text>
+<line x1="900" y1="48" x2="900" y2="610" stroke="#d9d9d9" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="1050" y1="48" x2="1050" y2="610" stroke="#d9d9d9" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="20" y="85" font-size="12" text-anchor="start" fill="#000" font-weight="bold">Clk</text>
+<polyline points="300,92 300,68 375.0,68 375.0,92 450,92 450,68 525.0,68 525.0,92 600,92 600,68 675.0,68 675.0,92 750,92 750,68 825.0,68 825.0,92 900,92 900,68 975.0,68 975.0,92 1050,92" fill="none" stroke="#000" stroke-width="1.4"/>
+<rect x="12" y="106" width="270" height="22" rx="0" fill="#ffffff" stroke="#ffffff" stroke-width="0"/>
+<text x="20" y="122" font-size="13" text-anchor="start" fill="#404040" font-weight="bold">GEMA (reference)</text>
+<text x="20" y="161" font-size="12" text-anchor="start" fill="#000" font-weight="bold">ReadChunkManager P_State</text>
+<polygon points="300,156 306,144 444,144 450,156 444,168 306,168" fill="#ffffff" stroke="#000" stroke-width="1.6"/>
+<text x="375.0" y="161" font-size="12" text-anchor="middle" fill="#000" font-weight="bold">4'b0101</text>
+<polygon points="450,156 456,144 1044,144 1050,156 1044,168 456,168" fill="#ffffff" stroke="#000" stroke-width="1.6"/>
+<text x="750.0" y="161" font-size="12" text-anchor="middle" fill="#000" font-weight="bold">4'b0111</text>
+<text x="20" y="201" font-size="12" text-anchor="start" fill="#000" font-weight="bold">StartDataFetching</text>
+<polyline points="300,184 450,184 450,208 600,208 750,208 900,208 1050,208" fill="none" stroke="#000" stroke-width="1.8"/>
+<text x="20" y="241" font-size="12" text-anchor="start" fill="#000" font-weight="bold">PredictionState</text>
+<polyline points="300,224 450,224 600,224 750,224 900,224 1050,224" fill="none" stroke="#000" stroke-width="1.8"/>
+<text x="20" y="281" font-size="12" text-anchor="start" fill="#000" font-weight="bold">Predictor P_State</text>
+<polygon points="300,276 306,264 444,264 450,276 444,288 306,288" fill="#ffffff" stroke="#000" stroke-width="1.6"/>
+<text x="375.0" y="281" font-size="12" text-anchor="middle" fill="#000" font-weight="bold">4'b0000</text>
+<polygon points="450,276 456,264 1044,264 1050,276 1044,288 456,288" fill="#ffffff" stroke="#000" stroke-width="1.6"/>
+<text x="750.0" y="281" font-size="12" text-anchor="middle" fill="#000" font-weight="bold">4'b0100 ...</text>
+<line x1="12" y1="304" x2="1070" y2="304" stroke="#bfbfbf" stroke-width="1"/>
+<text x="20" y="324" font-size="13" text-anchor="start" fill="#404040" font-weight="bold">FGEMA (this build)</text>
+<text x="20" y="363" font-size="12" text-anchor="start" fill="#000" font-weight="bold">ReadChunkManager P_State</text>
+<polygon points="300,358 306,346 444,346 450,358 444,370 306,370" fill="#ffffff" stroke="#000" stroke-width="1.6"/>
+<text x="375.0" y="363" font-size="12" text-anchor="middle" fill="#000" font-weight="bold">4'b0101</text>
+<polygon points="450,358 456,346 594,346 600,358 594,370 456,370" fill="#fff4ec" stroke="#ed7d31" stroke-width="1.6"/>
+<text x="525.0" y="363" font-size="12" text-anchor="middle" fill="#ed7d31" font-weight="bold">4'b1001</text>
+<polygon points="600,358 606,346 1044,346 1050,358 1044,370 606,370" fill="#ffffff" stroke="#000" stroke-width="1.6"/>
+<text x="825.0" y="363" font-size="12" text-anchor="middle" fill="#000" font-weight="bold">4'b0111</text>
+<text x="20" y="403" font-size="12" text-anchor="start" fill="#ed7d31" font-weight="bold">Switch_start</text>
+<polyline points="300,386 450,386 450,410 600,410 750,410 900,410 1050,410" fill="none" stroke="#ed7d31" stroke-width="1.8"/>
+<text x="20" y="443" font-size="12" text-anchor="start" fill="#ed7d31" font-weight="bold">Interrupt_per (tied 0)</text>
+<polyline points="300,450 450,450 600,450 750,450 900,450 1050,450" fill="none" stroke="#ed7d31" stroke-width="1.8"/>
+<text x="20" y="483" font-size="12" text-anchor="start" fill="#000" font-weight="bold">StartDataFetching</text>
+<polyline points="300,490 450,490 450,466 600,466 600,490 750,490 900,490 1050,490" fill="none" stroke="#000" stroke-width="1.8"/>
+<text x="20" y="523" font-size="12" text-anchor="start" fill="#000" font-weight="bold">PredictionState</text>
+<polyline points="300,506 450,506 450,530 600,530 600,506 750,506 900,506 1050,506" fill="none" stroke="#000" stroke-width="1.8"/>
+<text x="20" y="563" font-size="12" text-anchor="start" fill="#000" font-weight="bold">Predictor P_State</text>
+<polygon points="300,558 306,546 594,546 600,558 594,570 306,570" fill="#ffffff" stroke="#000" stroke-width="1.6"/>
+<text x="450.0" y="563" font-size="12" text-anchor="middle" fill="#000" font-weight="bold">4'b0000</text>
+<polygon points="600,558 606,546 1044,546 1050,558 1044,570 606,570" fill="#ffffff" stroke="#000" stroke-width="1.6"/>
+<text x="825.0" y="563" font-size="12" text-anchor="middle" fill="#000" font-weight="bold">4'b0100 ...</text>
+<text x="545.0" y="650" font-size="14" text-anchor="middle" fill="#000" font-style="italic">Fig. 47.  Switch from E-RMI to prefetching: GEMA versus FGEMA (one extra clock in 4'b1001).</text>
+<text x="545.0" y="674" font-size="11" text-anchor="middle" fill="#404040" font-style="italic">n = the clock in which ReadChunkHandling is in 4'b0101 and (OneDifference | EqualRange) &amp; ~LastChunk holds. Outputs are decoded from P_State, so they are valid for the whole clock.</text>
+</svg>

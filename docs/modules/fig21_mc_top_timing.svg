@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="995" viewBox="0 0 1100 995" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<rect width="1100" height="995" fill="#ffffff"/>
+<text x="20.0" y="30.0" font-size="13" text-anchor="start" fill="#000" font-weight="bold">(a) Configuration, fill of buffer 0, start of core 0  (cycles 3-9 and 52-64)</text>
+<line x1="190.0" y1="56" x2="190.0" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="210.5" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">3</text>
+<line x1="231.0" y1="56" x2="231.0" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="251.5" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">4</text>
+<line x1="272.0" y1="56" x2="272.0" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="292.5" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">5</text>
+<line x1="313.0" y1="56" x2="313.0" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="333.5" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">6</text>
+<line x1="354.0" y1="56" x2="354.0" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="374.5" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">7</text>
+<line x1="395.0" y1="56" x2="395.0" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="415.5" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">8</text>
+<line x1="436.0" y1="56" x2="436.0" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="456.5" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">9</text>
+<text x="489.3" y="52.0" font-size="13" text-anchor="middle" fill="#404040">//</text>
+<text x="489.3" y="470.0" font-size="13" text-anchor="middle" fill="#404040">//</text>
+<line x1="501.6" y1="56" x2="501.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="522.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">52</text>
+<line x1="542.6" y1="56" x2="542.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="563.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">53</text>
+<line x1="583.6" y1="56" x2="583.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="604.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">54</text>
+<line x1="624.6" y1="56" x2="624.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="645.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">55</text>
+<line x1="665.6" y1="56" x2="665.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="686.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">56</text>
+<line x1="706.6" y1="56" x2="706.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="727.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">57</text>
+<line x1="747.6" y1="56" x2="747.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="768.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">58</text>
+<line x1="788.6" y1="56" x2="788.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="809.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">59</text>
+<line x1="829.6" y1="56" x2="829.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="850.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">60</text>
+<line x1="870.6" y1="56" x2="870.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="891.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">61</text>
+<line x1="911.6" y1="56" x2="911.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="932.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">62</text>
+<line x1="952.6" y1="56" x2="952.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="973.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">63</text>
+<line x1="993.6" y1="56" x2="993.6" y2="474" stroke="#d9d9d9" stroke-width="1"/>
+<text x="1014.1" y="52.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">64</text>
+<text x="182.0" y="82.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">Clk</text>
+<polyline points="190.0,84 190.0,71 210.5,71 210.5,84 231.0,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="231.0,84 231.0,71 251.5,71 251.5,84 272.0,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="272.0,84 272.0,71 292.5,71 292.5,84 313.0,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="313.0,84 313.0,71 333.5,71 333.5,84 354.0,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="354.0,84 354.0,71 374.5,71 374.5,84 395.0,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="395.0,84 395.0,71 415.5,71 415.5,84 436.0,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="436.0,84 436.0,71 456.5,71 456.5,84 477.0,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="501.6,84 501.6,71 522.1,71 522.1,84 542.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="542.6,84 542.6,71 563.1,71 563.1,84 583.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="583.6,84 583.6,71 604.1,71 604.1,84 624.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="624.6,84 624.6,71 645.1,71 645.1,84 665.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="665.6,84 665.6,71 686.1,71 686.1,84 706.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="706.6,84 706.6,71 727.1,71 727.1,84 747.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="747.6,84 747.6,71 768.1,71 768.1,84 788.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="788.6,84 788.6,71 809.1,71 809.1,84 829.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="829.6,84 829.6,71 850.1,71 850.1,84 870.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="870.6,84 870.6,71 891.1,71 891.1,84 911.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="911.6,84 911.6,71 932.1,71 932.1,84 952.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="952.6,84 952.6,71 973.1,71 973.1,84 993.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="993.6,84 993.6,71 1014.1,71 1014.1,84 1034.6,84" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="182.0" y="106.0" font-size="11" text-anchor="end" fill="#c00000" font-weight="bold">Reset</text>
+<polyline points="190.0,95 231.0,95 272.0,95 272.0,95 272.0,108 313.0,108 354.0,108 395.0,108 436.0,108 477.0,108" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<polyline points="501.6,108 542.6,108 583.6,108 624.6,108 665.6,108 706.6,108 747.6,108 788.6,108 829.6,108 870.6,108 911.6,108 952.6,108 993.6,108 1034.6,108" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<text x="182.0" y="130.0" font-size="11" text-anchor="end" fill="#c00000" font-weight="bold">cfg_valid</text>
+<polyline points="190.0,132 231.0,132 272.0,132 272.0,132 272.0,119 313.0,119 313.0,119 313.0,132 354.0,132 395.0,132 436.0,132 477.0,132" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<polyline points="501.6,132 542.6,132 583.6,132 624.6,132 665.6,132 706.6,132 747.6,132 788.6,132 829.6,132 870.6,132 911.6,132 952.6,132 993.6,132 1034.6,132" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<text x="182.0" y="154.0" font-size="11" text-anchor="end" fill="#c00000" font-weight="bold">cfg_ready</text>
+<polyline points="190.0,143 231.0,143 272.0,143 313.0,143 354.0,143 354.0,143 354.0,156 395.0,156 436.0,156 477.0,156" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<polyline points="501.6,156 542.6,156 583.6,156 624.6,156 665.6,156 706.6,156 747.6,156 788.6,156 829.6,156 870.6,156 911.6,156 952.6,156 993.6,156 1034.6,156" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<text x="182.0" y="178.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">cfg_NumOfChunks_q</text>
+<polygon points="190.0,173.5 193.0,167 310.0,167 313.0,173.5 310.0,180 193.0,180" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="251.5" y="177.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">0</text>
+<polygon points="313.0,173.5 316.0,167 474.0,167 477.0,173.5 474.0,180 316.0,180" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="395.0" y="177.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">49</text>
+<polygon points="501.6,173.5 504.6,167 1031.6,167 1034.6,173.5 1031.6,180 504.6,180" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="768.1" y="177.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">49</text>
+<text x="182.0" y="202.0" font-size="11" text-anchor="end" fill="#c00000" font-weight="bold">fill_valid</text>
+<polyline points="190.0,204 231.0,204 272.0,204 313.0,204 313.0,204 313.0,191 354.0,191 395.0,191 436.0,191 477.0,191" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<polyline points="501.6,191 542.6,191 583.6,191 624.6,191 665.6,191 706.6,191 747.6,191 788.6,191 829.6,191 870.6,191 911.6,191 952.6,191 993.6,191 1034.6,191" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<text x="182.0" y="226.0" font-size="11" text-anchor="end" fill="#c00000" font-weight="bold">fill_ready</text>
+<polyline points="190.0,228 231.0,228 272.0,228 313.0,228 313.0,228 313.0,215 354.0,215 395.0,215 436.0,215 477.0,215" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<polyline points="501.6,215 542.6,215 583.6,215 624.6,215 665.6,215 706.6,215 747.6,215 788.6,215 829.6,215 870.6,215 911.6,215 952.6,215 993.6,215 1034.6,215" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<text x="182.0" y="250.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">buf_sel</text>
+<polygon points="190.0,245.5 193.0,239 310.0,239 313.0,245.5 310.0,252 193.0,252" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="251.5" y="249.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">0000</text>
+<polygon points="313.0,245.5 316.0,239 474.0,239 477.0,245.5 474.0,252 316.0,252" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="395.0" y="249.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">0001</text>
+<polygon points="501.6,245.5 504.6,239 621.6,239 624.6,245.5 621.6,252 504.6,252" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="563.1" y="249.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">0001</text>
+<polygon points="624.6,245.5 627.6,239 1031.6,239 1034.6,245.5 1031.6,252 627.6,252" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="829.6" y="249.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">0010</text>
+<text x="182.0" y="274.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">buf_wr_last[0]</text>
+<polyline points="190.0,276 231.0,276 272.0,276 313.0,276 354.0,276 395.0,276 436.0,276 477.0,276" fill="none" stroke="#000" stroke-width="1.6"/>
+<polyline points="501.6,276 542.6,276 583.6,276 583.6,276 583.6,263 624.6,263 624.6,263 624.6,276 665.6,276 706.6,276 747.6,276 788.6,276 829.6,276 870.6,276 911.6,276 952.6,276 993.6,276 1034.6,276" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="298.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">read_seq</text>
+<polygon points="190.0,293.5 193.0,287 474.0,287 477.0,293.5 474.0,300 193.0,300" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="333.5" y="297.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">0</text>
+<polygon points="501.6,293.5 504.6,287 621.6,287 624.6,293.5 621.6,300 504.6,300" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="563.1" y="297.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">0</text>
+<polygon points="624.6,293.5 627.6,287 1031.6,287 1034.6,293.5 1031.6,300 627.6,300" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="829.6" y="297.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">1</text>
+<text x="182.0" y="322.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">buf_ready[0]</text>
+<polyline points="190.0,324 231.0,324 272.0,324 313.0,324 354.0,324 395.0,324 436.0,324 477.0,324" fill="none" stroke="#000" stroke-width="1.6"/>
+<polyline points="501.6,324 542.6,324 583.6,324 624.6,324 624.6,324 624.6,311 665.6,311 706.6,311 747.6,311 788.6,311 829.6,311 870.6,311 911.6,311 952.6,311 993.6,311 1034.6,311" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="346.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">Start_v[0]</text>
+<polyline points="190.0,348 231.0,348 272.0,348 313.0,348 354.0,348 395.0,348 436.0,348 477.0,348" fill="none" stroke="#000" stroke-width="1.6"/>
+<polyline points="501.6,348 542.6,348 583.6,348 624.6,348 665.6,348 665.6,348 665.6,335 706.6,335 706.6,335 706.6,348 747.6,348 788.6,348 829.6,348 870.6,348 911.6,348 952.6,348 993.6,348 1034.6,348" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="370.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">fv_q[0] (PIPEFEED)</text>
+<polyline points="190.0,372 231.0,372 272.0,372 313.0,372 354.0,372 395.0,372 436.0,372 477.0,372" fill="none" stroke="#000" stroke-width="1.6"/>
+<polyline points="501.6,372 542.6,372 583.6,372 624.6,372 665.6,372 665.6,372 665.6,359 706.6,359 747.6,359 788.6,359 788.6,359 788.6,372 829.6,372 829.6,372 829.6,359 870.6,359 911.6,359 952.6,359 993.6,359 1034.6,359" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="394.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">InputDataReady_v[0]</text>
+<polyline points="190.0,396 231.0,396 272.0,396 313.0,396 354.0,396 395.0,396 436.0,396 477.0,396" fill="none" stroke="#000" stroke-width="1.6"/>
+<polyline points="501.6,396 542.6,396 583.6,396 624.6,396 665.6,396 665.6,396 665.6,383 706.6,383 747.6,383 788.6,383 788.6,383 788.6,396 829.6,396 829.6,396 829.6,383 870.6,383 911.6,383 952.6,383 993.6,383 1034.6,383" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="418.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">InputDataReceived_v[0]</text>
+<polyline points="190.0,420 231.0,420 272.0,420 313.0,420 354.0,420 395.0,420 436.0,420 477.0,420" fill="none" stroke="#000" stroke-width="1.6"/>
+<polyline points="501.6,420 542.6,420 583.6,420 624.6,420 665.6,420 706.6,420 747.6,420 747.6,420 747.6,407 788.6,407 788.6,407 788.6,420 829.6,420 870.6,420 911.6,420 952.6,420 993.6,420 1034.6,420" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="442.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">ip_start_L0_v[0]</text>
+<polyline points="190.0,444 231.0,444 272.0,444 313.0,444 354.0,444 395.0,444 436.0,444 477.0,444" fill="none" stroke="#000" stroke-width="1.6"/>
+<polyline points="501.6,444 542.6,444 583.6,444 624.6,444 665.6,444 706.6,444 747.6,444 788.6,444 829.6,444 870.6,444 911.6,444 911.6,444 911.6,431 952.6,431 952.6,431 952.6,444 993.6,444 1034.6,444" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="466.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">own_L0_sh[0] (arb_L0)</text>
+<polyline points="190.0,468 231.0,468 272.0,468 313.0,468 354.0,468 395.0,468 436.0,468 477.0,468" fill="none" stroke="#000" stroke-width="1.6"/>
+<polyline points="501.6,468 542.6,468 583.6,468 624.6,468 665.6,468 706.6,468 747.6,468 788.6,468 829.6,468 870.6,468 911.6,468 952.6,468 952.6,468 952.6,455 993.6,455 1034.6,455" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="303.5" y="490.0" font-size="10" text-anchor="start" fill="#404040">edge 6: cfg accepted (cfg_valid &amp; cfg_ready in cycle 5)</text>
+<text x="563.6" y="504.0" font-size="10" text-anchor="start" fill="#404040">49 chunks written on edges 7 ... 55; wr_last in cycle 54 = last chunk of read 0</text>
+<text x="563.6" y="518.0" font-size="10" text-anchor="start" fill="#404040">fv_q drops for one cycle after the acknowledge (cycle 59): the stale-chunk clear of PIPEFEED</text>
+<text x="20.0" y="552.0" font-size="13" text-anchor="start" fill="#000" font-weight="bold">(b) End of read 0 on core 0: Finish, result out, next read  (cycles 2452-2460)</text>
+<line x1="190.0" y1="578" x2="190.0" y2="900" stroke="#d9d9d9" stroke-width="1"/>
+<text x="222.0" y="574.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">2452</text>
+<line x1="254.0" y1="578" x2="254.0" y2="900" stroke="#d9d9d9" stroke-width="1"/>
+<text x="286.0" y="574.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">2453</text>
+<line x1="318.0" y1="578" x2="318.0" y2="900" stroke="#d9d9d9" stroke-width="1"/>
+<text x="350.0" y="574.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">2454</text>
+<line x1="382.0" y1="578" x2="382.0" y2="900" stroke="#d9d9d9" stroke-width="1"/>
+<text x="414.0" y="574.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">2455</text>
+<line x1="446.0" y1="578" x2="446.0" y2="900" stroke="#d9d9d9" stroke-width="1"/>
+<text x="478.0" y="574.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">2456</text>
+<line x1="510.0" y1="578" x2="510.0" y2="900" stroke="#d9d9d9" stroke-width="1"/>
+<text x="542.0" y="574.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">2457</text>
+<line x1="574.0" y1="578" x2="574.0" y2="900" stroke="#d9d9d9" stroke-width="1"/>
+<text x="606.0" y="574.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">2458</text>
+<line x1="638.0" y1="578" x2="638.0" y2="900" stroke="#d9d9d9" stroke-width="1"/>
+<text x="670.0" y="574.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">2459</text>
+<line x1="702.0" y1="578" x2="702.0" y2="900" stroke="#d9d9d9" stroke-width="1"/>
+<text x="734.0" y="574.0" font-size="10" text-anchor="middle" fill="#404040" font-weight="bold">2460</text>
+<text x="182.0" y="604.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">Clk</text>
+<polyline points="190.0,606 190.0,593 222.0,593 222.0,606 254.0,606" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="254.0,606 254.0,593 286.0,593 286.0,606 318.0,606" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="318.0,606 318.0,593 350.0,593 350.0,606 382.0,606" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="382.0,606 382.0,593 414.0,593 414.0,606 446.0,606" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="446.0,606 446.0,593 478.0,593 478.0,606 510.0,606" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="510.0,606 510.0,593 542.0,593 542.0,606 574.0,606" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="574.0,606 574.0,593 606.0,593 606.0,606 638.0,606" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="638.0,606 638.0,593 670.0,593 670.0,606 702.0,606" fill="none" stroke="#000" stroke-width="1.5"/>
+<polyline points="702.0,606 702.0,593 734.0,593 734.0,606 766.0,606" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="182.0" y="628.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">InputDataReceived_v[0]</text>
+<polyline points="190.0,630 254.0,630 318.0,630 382.0,630 382.0,630 382.0,617 446.0,617 446.0,617 446.0,630 510.0,630 574.0,630 574.0,630 574.0,617 638.0,617 638.0,617 638.0,630 702.0,630 766.0,630" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="652.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">Finish_v[0]</text>
+<polyline points="190.0,654 254.0,654 318.0,654 382.0,654 382.0,654 382.0,641 446.0,641 446.0,641 446.0,654 510.0,654 574.0,654 638.0,654 702.0,654 766.0,654" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="676.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">True_v[0]</text>
+<polyline points="190.0,678 254.0,678 318.0,678 382.0,678 382.0,678 382.0,665 446.0,665 446.0,665 446.0,678 510.0,678 574.0,678 638.0,678 702.0,678 766.0,678" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="700.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">buf_rd_id[0]</text>
+<polygon points="190.0,695.5 193.0,689 443.0,689 446.0,695.5 443.0,702 193.0,702" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="318.0" y="699.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">0</text>
+<polygon points="446.0,695.5 449.0,689 763.0,689 766.0,695.5 763.0,702 449.0,702" fill="#ffffff" stroke="#000" stroke-width="1.3"/>
+<text x="606.0" y="699.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">4</text>
+<text x="182.0" y="724.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">result_queued[0]</text>
+<polyline points="190.0,726 254.0,726 318.0,726 382.0,726 446.0,726 446.0,726 446.0,713 510.0,713 510.0,713 510.0,726 574.0,726 638.0,726 702.0,726 766.0,726" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="748.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">fv_q[0] (PIPEFEED)</text>
+<polyline points="190.0,737 254.0,737 318.0,737 382.0,737 446.0,737 446.0,737 446.0,750 510.0,750 510.0,750 510.0,737 574.0,737 638.0,737 638.0,737 638.0,750 702.0,750 702.0,750 702.0,737 766.0,737" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="772.0" font-size="11" text-anchor="end" fill="#000" font-weight="bold">InputDataReady_v[0]</text>
+<polyline points="190.0,761 254.0,761 318.0,761 382.0,761 446.0,761 446.0,761 446.0,774 510.0,774 510.0,774 510.0,761 574.0,761 638.0,761 638.0,761 638.0,774 702.0,774 702.0,774 702.0,761 766.0,761" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="182.0" y="796.0" font-size="11" text-anchor="end" fill="#c00000" font-weight="bold">result_valid</text>
+<polyline points="190.0,798 254.0,798 318.0,798 382.0,798 446.0,798 446.0,798 446.0,785 510.0,785 510.0,785 510.0,798 574.0,798 638.0,798 702.0,798 766.0,798" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<text x="182.0" y="820.0" font-size="11" text-anchor="end" fill="#c00000" font-weight="bold">result_core</text>
+<polygon points="190.0,815.5 193.0,809 443.0,809 446.0,815.5 443.0,822 193.0,822" fill="#ffffff" stroke="#c00000" stroke-width="1.3"/>
+<text x="318.0" y="819.0" font-size="10" text-anchor="middle" fill="#c00000" font-weight="bold">0</text>
+<polygon points="446.0,815.5 449.0,809 507.0,809 510.0,815.5 507.0,822 449.0,822" fill="#ffffff" stroke="#c00000" stroke-width="1.3"/>
+<text x="478.0" y="819.0" font-size="10" text-anchor="middle" fill="#c00000" font-weight="bold">1</text>
+<polygon points="510.0,815.5 513.0,809 763.0,809 766.0,815.5 763.0,822 513.0,822" fill="#ffffff" stroke="#c00000" stroke-width="1.3"/>
+<text x="638.0" y="819.0" font-size="10" text-anchor="middle" fill="#c00000" font-weight="bold">0</text>
+<text x="182.0" y="844.0" font-size="11" text-anchor="end" fill="#c00000" font-weight="bold">result_id</text>
+<polygon points="190.0,839.5 193.0,833 763.0,833 766.0,839.5 763.0,846 193.0,846" fill="#ffffff" stroke="#c00000" stroke-width="1.3"/>
+<text x="478.0" y="843.0" font-size="10" text-anchor="middle" fill="#c00000" font-weight="bold">0</text>
+<text x="182.0" y="868.0" font-size="11" text-anchor="end" fill="#c00000" font-weight="bold">result_low</text>
+<polygon points="190.0,863.5 193.0,857 443.0,857 446.0,863.5 443.0,870 193.0,870" fill="#ffffff" stroke="#c00000" stroke-width="1.3"/>
+<text x="318.0" y="867.0" font-size="10" text-anchor="middle" fill="#c00000" font-weight="bold">0</text>
+<polygon points="446.0,863.5 449.0,857 507.0,857 510.0,863.5 507.0,870 449.0,870" fill="#ffffff" stroke="#c00000" stroke-width="1.3"/>
+<text x="478.0" y="867.0" font-size="10" text-anchor="middle" fill="#c00000" font-weight="bold">5078458</text>
+<polygon points="510.0,863.5 513.0,857 763.0,857 766.0,863.5 763.0,870 513.0,870" fill="#ffffff" stroke="#c00000" stroke-width="1.3"/>
+<text x="638.0" y="867.0" font-size="10" text-anchor="middle" fill="#c00000" font-weight="bold">0</text>
+<text x="182.0" y="892.0" font-size="11" text-anchor="end" fill="#c00000" font-weight="bold">result_ready (tb)</text>
+<polyline points="190.0,881 254.0,881 318.0,881 382.0,881 446.0,881 510.0,881 574.0,881 638.0,881 702.0,881 766.0,881" fill="none" stroke="#c00000" stroke-width="1.6"/>
+<text x="784.0" y="592.0" font-size="10" text-anchor="start" fill="#404040">2455: last chunk taken, Finish, True;</text>
+<text x="784.0" y="607.0" font-size="10" text-anchor="start" fill="#404040">          buffer releases read 0</text>
+<text x="784.0" y="622.0" font-size="10" text-anchor="start" fill="#404040">2456: result in mc_result (core id 1,</text>
+<text x="784.0" y="637.0" font-size="10" text-anchor="start" fill="#404040">          read id 0, Low = High = 5,078,458);</text>
+<text x="784.0" y="652.0" font-size="10" text-anchor="start" fill="#404040">          feed to core 0 withheld</text>
+<text x="784.0" y="667.0" font-size="10" text-anchor="start" fill="#404040">          (result_queued, fv_q clear)</text>
+<text x="784.0" y="682.0" font-size="10" text-anchor="start" fill="#404040">edge 2457: the testbench takes it</text>
+<text x="784.0" y="697.0" font-size="10" text-anchor="start" fill="#404040">          (result_valid &amp; result_ready)</text>
+<text x="784.0" y="712.0" font-size="10" text-anchor="start" fill="#404040">2458: core 0 takes chunk 1 of read 4</text>
+<text x="550.0" y="940.0" font-size="14" text-anchor="middle" fill="#000">Fig. 21.  mc_top at cycle level: one read enters (a) and leaves (b) the accelerator (NC = 4, ISim, L = 1024, read 0 on core 0).</text>
+<text x="550.0" y="960.0" font-size="11" text-anchor="middle" fill="#404040">Cycle N = the clock period after rising edge N (the testbench counter ccc). Red: mc_top pins driven by / seen by the testbench. Values are sampled from the simulation of this package;</text>
+<text x="550.0" y="975.0" font-size="11" text-anchor="middle" fill="#404040">cycles 10-51 (chunks 5-46 of read 0, written one per cycle) are cut. result_id shows 0 in every cycle here: read 0 is the only one leaving, and the output is 0 when nothing is queued.</text>
+</svg>

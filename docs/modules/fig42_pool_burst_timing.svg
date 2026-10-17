@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="722" height="606" viewBox="0 0 722 606" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+  <rect width="722" height="606" fill="#ffffff"/>
+  <text x="220" y="127.0" font-size="11" font-weight="bold" text-anchor="end" fill="#000">Clk (rising edge n)</text>
+  <text x="220" y="153.0" font-size="11" font-weight="bold" text-anchor="end" fill="#000">l_read[0] = h_read[0]</text>
+  <text x="220" y="179.0" font-size="11" font-weight="bold" text-anchor="end" fill="#000">l_addr[0] = h_addr[0]</text>
+  <text x="220" y="205.0" font-size="11" font-weight="bold" text-anchor="end" fill="#000">l_burst[0] = h_burst[0]</text>
+  <text x="220" y="231.0" font-size="11" font-weight="bold" text-anchor="end" fill="#000">accept</text>
+  <text x="220" y="257.0" font-size="11" font-weight="bold" text-anchor="end" fill="#000">pend[0]</text>
+  <text x="220" y="283.0" font-size="11" font-weight="bold" text-anchor="end" fill="#000">hold[0]</text>
+  <text x="220" y="309.0" font-size="11" font-weight="bold" text-anchor="end" fill="#c00000">gen_l_en</text>
+  <text x="220" y="335.0" font-size="11" font-weight="bold" text-anchor="end" fill="#c00000">gen_l_addr</text>
+  <text x="220" y="361.0" font-size="11" font-weight="bold" text-anchor="end" fill="#c00000">Burst_L</text>
+  <text x="220" y="387.0" font-size="11" font-weight="bold" text-anchor="end" fill="#c00000">gen_l_ready</text>
+  <text x="220" y="413.0" font-size="11" font-weight="bold" text-anchor="end" fill="#000">l_ready[0] = h_ready[0]</text>
+  <text x="220" y="439.0" font-size="11" font-weight="bold" text-anchor="end" fill="#000">mine</text>
+  <text x="220" y="465.0" font-size="11" font-weight="bold" text-anchor="end" fill="#000">l_data[0] = h_data[0]</text>
+  <rect x="226" y="64" width="470" height="418" fill="#f4f8fc" stroke="#2e75b6" stroke-width="2"/>
+  <text x="461.0" y="80" font-size="12.5" font-weight="bold" text-anchor="middle">core 0, both lanes in lockstep on one burst</text>
+  <line x1="230" y1="106" x2="230" y2="474" stroke="#c8d3df" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="296" y1="106" x2="296" y2="474" stroke="#c8d3df" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="296" y="100" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#2e75b6">1</text>
+  <line x1="362" y1="106" x2="362" y2="474" stroke="#c8d3df" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="362" y="100" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#2e75b6">2</text>
+  <line x1="428" y1="106" x2="428" y2="474" stroke="#c8d3df" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="428" y="100" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#2e75b6">3</text>
+  <line x1="494" y1="106" x2="494" y2="474" stroke="#c8d3df" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="494" y="100" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#2e75b6">4</text>
+  <line x1="560" y1="106" x2="560" y2="474" stroke="#c8d3df" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="560" y="100" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#2e75b6">5</text>
+  <line x1="626" y1="106" x2="626" y2="474" stroke="#c8d3df" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="626" y="100" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#2e75b6">6</text>
+  <line x1="692" y1="106" x2="692" y2="474" stroke="#c8d3df" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="692" y="100" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#2e75b6">7</text>
+  <polyline points="230.0,115.0 263.0,115.0 263.0,131.0 296.0,131.0 296.0,115.0 296.0,115.0 329.0,115.0 329.0,131.0 362.0,131.0 362.0,115.0 362.0,115.0 395.0,115.0 395.0,131.0 428.0,131.0 428.0,115.0 428.0,115.0 461.0,115.0 461.0,131.0 494.0,131.0 494.0,115.0 494.0,115.0 527.0,115.0 527.0,131.0 560.0,131.0 560.0,115.0 560.0,115.0 593.0,115.0 593.0,131.0 626.0,131.0 626.0,115.0 626.0,115.0 659.0,115.0 659.0,131.0 692.0,131.0 692.0,115.0" fill="none" stroke="#000" stroke-width="1.5"/>
+  <polyline points="230.0,141.0 296.0,141.0 296.0,141.0 296.0,157.0 362.0,157.0 428.0,157.0 428.0,157.0 428.0,141.0 494.0,141.0 560.0,141.0 626.0,141.0 692.0,141.0" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polygon points="230.0,175.0 236.0,167.0 290.0,167.0 296.0,175.0 290.0,183.0 236.0,183.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="263.0" y="178.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">A0</text>
+  <line x1="296" y1="175.0" x2="428" y2="175.0" stroke="#9aa5b1" stroke-width="1.4"/>
+  <polygon points="428.0,175.0 434.0,167.0 488.0,167.0 494.0,175.0 488.0,183.0 434.0,183.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="461.0" y="178.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">A1</text>
+  <polygon points="494.0,175.0 500.0,167.0 554.0,167.0 560.0,175.0 554.0,183.0 500.0,183.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="527.0" y="178.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">A2</text>
+  <polygon points="560.0,175.0 566.0,167.0 620.0,167.0 626.0,175.0 620.0,183.0 566.0,183.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="593.0" y="178.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">A3</text>
+  <polygon points="626.0,175.0 632.0,167.0 686.0,167.0 692.0,175.0 686.0,183.0 632.0,183.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="659.0" y="178.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">A4</text>
+  <polyline points="230.0,209.0 296.0,209.0 362.0,209.0 428.0,209.0 428.0,209.0 428.0,193.0 494.0,193.0 560.0,193.0 626.0,193.0 692.0,193.0" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polyline points="230.0,219.0 296.0,219.0 296.0,219.0 296.0,235.0 362.0,235.0 428.0,235.0 428.0,235.0 428.0,219.0 494.0,219.0 560.0,219.0 626.0,219.0 692.0,219.0" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polyline points="230.0,261.0 296.0,261.0 296.0,261.0 296.0,245.0 362.0,245.0 428.0,245.0 428.0,245.0 428.0,261.0 494.0,261.0 494.0,261.0 494.0,245.0 560.0,245.0 626.0,245.0 692.0,245.0" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polygon points="230.0,279.0 236.0,271.0 290.0,271.0 296.0,279.0 290.0,287.0 236.0,287.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="263.0" y="282.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">old</text>
+  <polygon points="296.0,279.0 302.0,271.0 488.0,271.0 494.0,279.0 488.0,287.0 302.0,287.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="395.0" y="282.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">A0</text>
+  <polygon points="494.0,279.0 500.0,271.0 554.0,271.0 560.0,279.0 554.0,287.0 500.0,287.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="527.0" y="282.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">A1</text>
+  <polygon points="560.0,279.0 566.0,271.0 620.0,271.0 626.0,279.0 620.0,287.0 566.0,287.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="593.0" y="282.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">A2</text>
+  <polygon points="626.0,279.0 632.0,271.0 686.0,271.0 692.0,279.0 686.0,287.0 632.0,287.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="659.0" y="282.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">A3</text>
+  <polyline points="230.0,297.0 296.0,297.0 296.0,297.0 296.0,313.0 362.0,313.0 428.0,313.0 428.0,313.0 428.0,297.0 494.0,297.0 560.0,297.0 626.0,297.0 692.0,297.0" fill="none" stroke="#c00000" stroke-width="1.8"/>
+  <polygon points="230.0,331.0 236.0,323.0 422.0,323.0 428.0,331.0 422.0,339.0 236.0,339.0" fill="#fde4ef" stroke="#c00000" stroke-width="1.4"/>
+  <text x="329.0" y="334.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#c00000">A0</text>
+  <polygon points="428.0,331.0 434.0,323.0 488.0,323.0 494.0,331.0 488.0,339.0 434.0,339.0" fill="#fde4ef" stroke="#c00000" stroke-width="1.4"/>
+  <text x="461.0" y="334.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#c00000">A1</text>
+  <polygon points="494.0,331.0 500.0,323.0 554.0,323.0 560.0,331.0 554.0,339.0 500.0,339.0" fill="#fde4ef" stroke="#c00000" stroke-width="1.4"/>
+  <text x="527.0" y="334.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#c00000">A2</text>
+  <polygon points="560.0,331.0 566.0,323.0 620.0,323.0 626.0,331.0 620.0,339.0 566.0,339.0" fill="#fde4ef" stroke="#c00000" stroke-width="1.4"/>
+  <text x="593.0" y="334.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#c00000">A3</text>
+  <polygon points="626.0,331.0 632.0,323.0 686.0,323.0 692.0,331.0 686.0,339.0 632.0,339.0" fill="#fde4ef" stroke="#c00000" stroke-width="1.4"/>
+  <text x="659.0" y="334.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#c00000">A4</text>
+  <polyline points="230.0,365.0 296.0,365.0 362.0,365.0 428.0,365.0 428.0,365.0 428.0,349.0 494.0,349.0 560.0,349.0 626.0,349.0 692.0,349.0" fill="none" stroke="#c00000" stroke-width="1.8"/>
+  <polyline points="230.0,391.0 296.0,391.0 362.0,391.0 362.0,391.0 362.0,375.0 428.0,375.0 428.0,375.0 428.0,391.0 494.0,391.0 494.0,391.0 494.0,375.0 560.0,375.0 626.0,375.0 692.0,375.0" fill="none" stroke="#c00000" stroke-width="1.8"/>
+  <polyline points="230.0,417.0 296.0,417.0 362.0,417.0 362.0,417.0 362.0,401.0 428.0,401.0 428.0,401.0 428.0,417.0 494.0,417.0 494.0,417.0 494.0,401.0 560.0,401.0 626.0,401.0 692.0,401.0" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polyline points="230.0,443.0 296.0,443.0 362.0,443.0 362.0,443.0 362.0,427.0 428.0,427.0 428.0,427.0 428.0,443.0 494.0,443.0 494.0,443.0 494.0,427.0 560.0,427.0 626.0,427.0 692.0,427.0" fill="none" stroke="#000" stroke-width="1.8"/>
+  <polygon points="230.0,461.0 236.0,453.0 356.0,453.0 362.0,461.0 356.0,469.0 236.0,469.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="296.0" y="464.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">old</text>
+  <polygon points="362.0,461.0 368.0,453.0 488.0,453.0 494.0,461.0 488.0,469.0 368.0,469.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="428.0" y="464.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">D(A0)</text>
+  <polygon points="494.0,461.0 500.0,453.0 554.0,453.0 560.0,461.0 554.0,469.0 500.0,469.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="527.0" y="464.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">D(A1)</text>
+  <polygon points="560.0,461.0 566.0,453.0 620.0,453.0 626.0,461.0 620.0,469.0 566.0,469.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="593.0" y="464.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">D(A2)</text>
+  <polygon points="626.0,461.0 632.0,453.0 686.0,453.0 692.0,461.0 686.0,469.0 632.0,469.0" fill="#fff9c4" stroke="#000" stroke-width="1.4"/>
+  <text x="659.0" y="464.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">D(A3)</text>
+  <text x="361.0" y="508" font-size="14" text-anchor="middle">Fig. 42.  Channel pool: merged burst words (POOLMERGE = 2), as GEMA's MemoryController issues them.</text>
+  <text x="361.0" y="528" font-size="11" text-anchor="middle" fill="#404040">Column n is the clock period that ends at rising edge n. A0: state 0001, Burst = 0, BurstEnd = 0, pays tCAS. State 0010 waits for Ready;</text>
+  <text x="361.0" y="544" font-size="11" text-anchor="middle" fill="#404040">A1 is strobed in state 0011, one cycle after A0's Ready. In state 0100 each next word is strobed in the cycle of the previous Ready (Mealy):</text>
+  <text x="361.0" y="560" font-size="11" text-anchor="middle" fill="#404040">edges 5-7, where accept = take &amp; (!pend | mine) must fire together with mine, so pend stays 1. Assumed: BurstCounter below 9 (no tCAS on A1-A4).</text>
+  <text x="361.0" y="576" font-size="11" text-anchor="middle" fill="#404040">The burst continues after A4 (not shown). Burst_L is 0 on edges without a strobe (the grant mux outputs 0).</text>
+</svg>

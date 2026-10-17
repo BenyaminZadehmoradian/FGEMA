@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="726" viewBox="0 0 1180 726" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+  <rect width="1180" height="726" fill="#ffffff"/>
+  <text x="590.0" y="26" font-size="14" font-weight="bold" text-anchor="middle" fill="#000">mc_queue: two clock steps worked out from the code (N = 4, PW = 3)</text>
+  <rect x="20" y="40" width="1140" height="300" fill="none" stroke="#2e75b6" stroke-width="2"/>
+  <text x="32" y="60" font-size="13" font-weight="bold" text-anchor="start" fill="#000">Step A: the head rotates (deq + enq of core 2), core 0 leaves from the middle, core 1 joins</text>
+  <text x="110" y="82" font-size="12" font-weight="bold" text-anchor="start" fill="#000">before the edge</text>
+  <rect x="110" y="90" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="145" y="144" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 1</text>
+  <rect x="114" y="94" width="62" height="32" fill="#fde9f3" stroke="#c0007a" stroke-width="2"/>
+  <text x="145" y="115" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">core 2</text>
+  <rect x="188" y="90" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="223" y="144" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 2</text>
+  <rect x="192" y="94" width="62" height="32" fill="#ddebf7" stroke="#2e75b6" stroke-width="2"/>
+  <text x="223" y="115" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">core 0</text>
+  <rect x="266" y="90" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="301" y="144" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 3</text>
+  <rect x="270" y="94" width="62" height="32" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
+  <text x="301" y="115" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">core 3</text>
+  <rect x="344" y="90" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="379" y="144" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 4</text>
+  <text x="379" y="115" font-size="12" font-weight="bold" text-anchor="middle" fill="#404040">-</text>
+  <text x="104" y="115" font-size="10" font-weight="bold" text-anchor="end" fill="#404040">head</text>
+  <text x="830" y="82" font-size="12" font-weight="bold" text-anchor="start" fill="#000">after the edge</text>
+  <rect x="830" y="90" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="865" y="144" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 1</text>
+  <rect x="834" y="94" width="62" height="32" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
+  <text x="865" y="115" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">core 3</text>
+  <rect x="908" y="90" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="943" y="144" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 2</text>
+  <rect x="912" y="94" width="62" height="32" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <text x="943" y="115" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">core 1</text>
+  <rect x="986" y="90" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="1021" y="144" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 3</text>
+  <rect x="990" y="94" width="62" height="32" fill="#fde9f3" stroke="#c0007a" stroke-width="2"/>
+  <text x="1021" y="115" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">core 2</text>
+  <rect x="1064" y="90" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="1099" y="144" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 4</text>
+  <text x="1099" y="115" font-size="12" font-weight="bold" text-anchor="middle" fill="#404040">-</text>
+  <text x="824" y="115" font-size="10" font-weight="bold" text-anchor="end" fill="#404040">head</text>
+  <polyline points="440,110 750,110" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="760,110 750,105 750,115" fill="#000"/>
+  <text x="600" y="102" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">one rising edge</text>
+  <text x="600" y="130" font-size="11" text-anchor="middle" fill="#404040">remain = 1 (core 3 survives)</text>
+  <rect x="177.5" y="165" width="825" height="44" fill="#f2f2f2" stroke="#7f7f7f" stroke-width="1"/>
+  <text x="207.5" y="191" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">core</text>
+  <text x="272.5" y="191" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">p before</text>
+  <text x="332.5" y="191" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">deq</text>
+  <text x="382.5" y="191" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">enq</text>
+  <text x="450.0" y="191" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">queued_now</text>
+  <text x="527.5" y="191" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">leaving</text>
+  <text x="597.5" y="191" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">joining</text>
+  <text x="662.5" y="191" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">ahead</text>
+  <text x="747.5" y="184" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">np after</text>
+  <text x="747.5" y="198" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">departures</text>
+  <text x="867.5" y="184" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">arrival:</text>
+  <text x="867.5" y="198" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">remain+rank+1</text>
+  <text x="967.5" y="191" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">p after</text>
+  <rect x="177.5" y="209" width="825" height="22" fill="#ffffff" stroke="#bfbfbf" stroke-width="1"/>
+  <text x="207.5" y="224" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">0</text>
+  <text x="272.5" y="224" font-size="11" text-anchor="middle" fill="#000">2</text>
+  <text x="332.5" y="224" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="382.5" y="224" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="450.0" y="224" font-size="11" text-anchor="middle" fill="#000">1</text>
+  <text x="527.5" y="224" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="597.5" y="224" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="662.5" y="224" font-size="11" text-anchor="middle" fill="#000">-</text>
+  <text x="747.5" y="224" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="867.5" y="224" font-size="11" text-anchor="middle" fill="#000">-</text>
+  <text x="967.5" y="224" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">0</text>
+  <rect x="177.5" y="231" width="825" height="22" fill="#ffffff" stroke="#bfbfbf" stroke-width="1"/>
+  <text x="207.5" y="246" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">1</text>
+  <text x="272.5" y="246" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="332.5" y="246" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="382.5" y="246" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="450.0" y="246" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="527.5" y="246" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="597.5" y="246" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="662.5" y="246" font-size="11" text-anchor="middle" fill="#000">-</text>
+  <text x="747.5" y="246" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="867.5" y="246" font-size="11" text-anchor="middle" fill="#000">1+0+1 = 2</text>
+  <text x="967.5" y="246" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">2</text>
+  <rect x="177.5" y="253" width="825" height="22" fill="#ffffff" stroke="#bfbfbf" stroke-width="1"/>
+  <text x="207.5" y="268" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">2</text>
+  <text x="272.5" y="268" font-size="11" text-anchor="middle" fill="#000">1</text>
+  <text x="332.5" y="268" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="382.5" y="268" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="450.0" y="268" font-size="11" text-anchor="middle" fill="#000">1</text>
+  <text x="527.5" y="268" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="597.5" y="268" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="662.5" y="268" font-size="11" text-anchor="middle" fill="#000">-</text>
+  <text x="747.5" y="268" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="867.5" y="268" font-size="11" text-anchor="middle" fill="#000">1+1+1 = 3</text>
+  <text x="967.5" y="268" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">3</text>
+  <rect x="177.5" y="275" width="825" height="22" fill="#ffffff" stroke="#bfbfbf" stroke-width="1"/>
+  <text x="207.5" y="290" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">3</text>
+  <text x="272.5" y="290" font-size="11" text-anchor="middle" fill="#000">3</text>
+  <text x="332.5" y="290" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="382.5" y="290" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="450.0" y="290" font-size="11" text-anchor="middle" fill="#000">1</text>
+  <text x="527.5" y="290" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="597.5" y="290" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="662.5" y="290" font-size="11" text-anchor="middle" fill="#000">2</text>
+  <text x="747.5" y="290" font-size="11" text-anchor="middle" fill="#000">3-2 = 1</text>
+  <text x="867.5" y="290" font-size="11" text-anchor="middle" fill="#000">-</text>
+  <text x="967.5" y="290" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">1</text>
+  <line x1="237.5" y1="165" x2="237.5" y2="297" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="307.5" y1="165" x2="307.5" y2="297" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="357.5" y1="165" x2="357.5" y2="297" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="407.5" y1="165" x2="407.5" y2="297" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="492.5" y1="165" x2="492.5" y2="297" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="562.5" y1="165" x2="562.5" y2="297" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="632.5" y1="165" x2="632.5" y2="297" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="692.5" y1="165" x2="692.5" y2="297" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="802.5" y1="165" x2="802.5" y2="297" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="932.5" y1="165" x2="932.5" y2="297" stroke="#bfbfbf" stroke-width="1"/>
+  <text x="177.5" y="317" font-size="11" text-anchor="start" fill="#404040">Core 3 had two leavers ahead of it (places 1 and 2), so it moves from 3 to 1. Joiners take places 2 and 3 in index order (core 1, then core 2).</text>
+  <text x="177.5" y="332" font-size="11" text-anchor="start" fill="#404040">Core 2 counts as a joiner although it was queued, because it also leaves this clock: joining = enq &amp; (~queued_now | deq).</text>
+  <rect x="20" y="360" width="1140" height="300" fill="none" stroke="#2e75b6" stroke-width="2"/>
+  <text x="32" y="380" font-size="13" font-weight="bold" text-anchor="start" fill="#000">Step B (next clock): core 1 leaves from the middle; a deq of a core not in the queue and an enq of a queued core are ignored</text>
+  <text x="110" y="402" font-size="12" font-weight="bold" text-anchor="start" fill="#000">before the edge</text>
+  <rect x="110" y="410" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="145" y="464" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 1</text>
+  <rect x="114" y="414" width="62" height="32" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
+  <text x="145" y="435" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">core 3</text>
+  <rect x="188" y="410" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="223" y="464" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 2</text>
+  <rect x="192" y="414" width="62" height="32" fill="#e2f7e9" stroke="#00b050" stroke-width="2"/>
+  <text x="223" y="435" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">core 1</text>
+  <rect x="266" y="410" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="301" y="464" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 3</text>
+  <rect x="270" y="414" width="62" height="32" fill="#fde9f3" stroke="#c0007a" stroke-width="2"/>
+  <text x="301" y="435" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">core 2</text>
+  <rect x="344" y="410" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="379" y="464" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 4</text>
+  <text x="379" y="435" font-size="12" font-weight="bold" text-anchor="middle" fill="#404040">-</text>
+  <text x="104" y="435" font-size="10" font-weight="bold" text-anchor="end" fill="#404040">head</text>
+  <text x="830" y="402" font-size="12" font-weight="bold" text-anchor="start" fill="#000">after the edge</text>
+  <rect x="830" y="410" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="865" y="464" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 1</text>
+  <rect x="834" y="414" width="62" height="32" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
+  <text x="865" y="435" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">core 3</text>
+  <rect x="908" y="410" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="943" y="464" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 2</text>
+  <rect x="912" y="414" width="62" height="32" fill="#fde9f3" stroke="#c0007a" stroke-width="2"/>
+  <text x="943" y="435" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">core 2</text>
+  <rect x="986" y="410" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="1021" y="464" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 3</text>
+  <text x="1021" y="435" font-size="12" font-weight="bold" text-anchor="middle" fill="#404040">-</text>
+  <rect x="1064" y="410" width="70" height="40" fill="#ffffff" stroke="#7f7f7f" stroke-width="1.5"/>
+  <text x="1099" y="464" font-size="9" font-weight="bold" text-anchor="middle" fill="#404040">place 4</text>
+  <text x="1099" y="435" font-size="12" font-weight="bold" text-anchor="middle" fill="#404040">-</text>
+  <text x="824" y="435" font-size="10" font-weight="bold" text-anchor="end" fill="#404040">head</text>
+  <polyline points="440,430 750,430" fill="none" stroke="#000" stroke-width="1.6"/>
+  <polygon points="760,430 750,425 750,435" fill="#000"/>
+  <text x="600" y="422" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">one rising edge</text>
+  <text x="600" y="450" font-size="11" text-anchor="middle" fill="#404040">remain = 2 (cores 2, 3), no joiner</text>
+  <rect x="177.5" y="485" width="825" height="44" fill="#f2f2f2" stroke="#7f7f7f" stroke-width="1"/>
+  <text x="207.5" y="511" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">core</text>
+  <text x="272.5" y="511" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">p before</text>
+  <text x="332.5" y="511" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">deq</text>
+  <text x="382.5" y="511" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">enq</text>
+  <text x="450.0" y="511" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">queued_now</text>
+  <text x="527.5" y="511" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">leaving</text>
+  <text x="597.5" y="511" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">joining</text>
+  <text x="662.5" y="511" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">ahead</text>
+  <text x="747.5" y="504" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">np after</text>
+  <text x="747.5" y="518" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">departures</text>
+  <text x="867.5" y="504" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">arrival:</text>
+  <text x="867.5" y="518" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">remain+rank+1</text>
+  <text x="967.5" y="511" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">p after</text>
+  <rect x="177.5" y="529" width="825" height="22" fill="#ffffff" stroke="#bfbfbf" stroke-width="1"/>
+  <text x="207.5" y="544" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">0</text>
+  <text x="272.5" y="544" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="332.5" y="544" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="382.5" y="544" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="450.0" y="544" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="527.5" y="544" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="597.5" y="544" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="662.5" y="544" font-size="11" text-anchor="middle" fill="#000">-</text>
+  <text x="747.5" y="544" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="867.5" y="544" font-size="11" text-anchor="middle" fill="#000">-</text>
+  <text x="967.5" y="544" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">0</text>
+  <rect x="177.5" y="551" width="825" height="22" fill="#ffffff" stroke="#bfbfbf" stroke-width="1"/>
+  <text x="207.5" y="566" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">1</text>
+  <text x="272.5" y="566" font-size="11" text-anchor="middle" fill="#000">2</text>
+  <text x="332.5" y="566" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="382.5" y="566" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="450.0" y="566" font-size="11" text-anchor="middle" fill="#000">1</text>
+  <text x="527.5" y="566" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="597.5" y="566" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="662.5" y="566" font-size="11" text-anchor="middle" fill="#000">-</text>
+  <text x="747.5" y="566" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="867.5" y="566" font-size="11" text-anchor="middle" fill="#000">-</text>
+  <text x="967.5" y="566" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">0</text>
+  <rect x="177.5" y="573" width="825" height="22" fill="#ffffff" stroke="#bfbfbf" stroke-width="1"/>
+  <text x="207.5" y="588" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">2</text>
+  <text x="272.5" y="588" font-size="11" text-anchor="middle" fill="#000">3</text>
+  <text x="332.5" y="588" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="382.5" y="588" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="450.0" y="588" font-size="11" text-anchor="middle" fill="#000">1</text>
+  <text x="527.5" y="588" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="597.5" y="588" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="662.5" y="588" font-size="11" text-anchor="middle" fill="#000">1</text>
+  <text x="747.5" y="588" font-size="11" text-anchor="middle" fill="#000">3-1 = 2</text>
+  <text x="867.5" y="588" font-size="11" text-anchor="middle" fill="#000">-</text>
+  <text x="967.5" y="588" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">2</text>
+  <rect x="177.5" y="595" width="825" height="22" fill="#ffffff" stroke="#bfbfbf" stroke-width="1"/>
+  <text x="207.5" y="610" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">3</text>
+  <text x="272.5" y="610" font-size="11" text-anchor="middle" fill="#000">1</text>
+  <text x="332.5" y="610" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="382.5" y="610" font-size="11" text-anchor="middle" fill="#c00000">1</text>
+  <text x="450.0" y="610" font-size="11" text-anchor="middle" fill="#000">1</text>
+  <text x="527.5" y="610" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="597.5" y="610" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="662.5" y="610" font-size="11" text-anchor="middle" fill="#000">0</text>
+  <text x="747.5" y="610" font-size="11" text-anchor="middle" fill="#000">1-0 = 1</text>
+  <text x="867.5" y="610" font-size="11" text-anchor="middle" fill="#000">-</text>
+  <text x="967.5" y="610" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">1</text>
+  <line x1="237.5" y1="485" x2="237.5" y2="617" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="307.5" y1="485" x2="307.5" y2="617" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="357.5" y1="485" x2="357.5" y2="617" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="407.5" y1="485" x2="407.5" y2="617" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="492.5" y1="485" x2="492.5" y2="617" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="562.5" y1="485" x2="562.5" y2="617" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="632.5" y1="485" x2="632.5" y2="617" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="692.5" y1="485" x2="692.5" y2="617" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="802.5" y1="485" x2="802.5" y2="617" stroke="#bfbfbf" stroke-width="1"/>
+  <line x1="932.5" y1="485" x2="932.5" y2="617" stroke="#bfbfbf" stroke-width="1"/>
+  <text x="177.5" y="637" font-size="11" text-anchor="start" fill="#404040">deq[0] is dropped (core 0 is not queued: leaving = deq &amp; queued_now). enq[3] is dropped (core 3 is queued and not leaving).</text>
+  <text x="177.5" y="652" font-size="11" text-anchor="start" fill="#404040">The head (core 3) does not move: nobody ahead of it left. Only core 2, behind the leaver, moves up.</text>
+  <text x="590.0" y="690" font-size="14" text-anchor="middle" fill="#000">Fig. 31.  Order queue state updates: rotation, departure from the middle, simultaneous arrivals, ignored requests.</text>
+  <text x="590.0" y="710" font-size="11" text-anchor="middle" fill="#404040">Red: the request bits that are set. Every value is computed with the formulas of rtl/mc_queue.v:101-128 from the places before the edge.</text>
+</svg>

@@ -20,6 +20,9 @@ is used, either by the simulation or by the implementation.
 
 ![FGEMA architecture](docs/fgema_architecture.svg)
 
+Every module is documented in its own file, with code and figures: see
+[docs/modules/README.md](docs/modules/README.md).
+
 ## Results at a glance
 
 Input: read length L = 1024 nt, 2 % errors, 500 reads, 10 M-nt reference.
@@ -66,7 +69,8 @@ impl/       implementation on package pins
             ip/            netlists (.ngc) of the 11 layer-memory IP cores
 data/       inputs, xz-compressed (genome, transformed index, 21 prediction tables,
             the read set), sha256 lists and unpack.sh
-docs/       fgema_architecture.svg/.png (Fig. 1) and modules/: one figure per block, SVG + PNG
+docs/       fgema_architecture.svg/.png (Fig. 1) and modules/: one document per module
+            (modules/README.md is the index) and the figures, SVG + PNG
             fig02 mc_pins, fig03 mc_buffer, fig04 mc_sched, fig05 mc_start, fig06 mc_result,
             fig07 mc_queue, fig08 shared layer memories, fig09 mc_layer_arb/lane_join/mux,
             fig10 mc_portpool, fig11 mc_port, fig12 the GEMA core in FGEMA (changes vs GEMA
