@@ -1,0 +1,15 @@
+% Cycles spent in each RMI layer per chunk (mean, error bar = one standard deviation);
+% data/layer_time.csv
+\begin{tikzpicture}
+\begin{axis}[gemastyle, ybar, bar width=22pt, height=4.6cm, width=0.7\linewidth,
+  xlabel={Layer}, ylabel={Clock cycles per chunk}, ymin=0, ymax=80,
+  xtick={0,1,2,3}, xticklabels={L0,L1,L2,L3}, enlarge x limits=0.18]
+\addplot[fill=blue!55, draw=blue!70!black,
+  error bars/.cd, y dir=both, y explicit, error bar style={black, line width=0.6pt}]
+  table [x=layer, y=mean, y error=std] {data/layer_time.csv};
+\node[font=\footnotesize, above] at (axis cs:0,31.4) {$29.85\pm1.50$};
+\node[font=\footnotesize, above] at (axis cs:1,28.4) {$26.86\pm1.45$};
+\node[font=\footnotesize, above] at (axis cs:2,25.1) {$25.00\pm0.05$};
+\node[font=\footnotesize, above] at (axis cs:3,68.9) {$58.33\pm10.54$};
+\end{axis}
+\end{tikzpicture}

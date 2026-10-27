@@ -5,11 +5,11 @@ Mapping a chunk using GEMA involves several sequential stages, including process
 
 \subsection{Average Clock Cycles for Mapping a Chunk}
 
-The average number of clock cycles required to map a $K$-length chunk ($K = 21$) using the GEMA accelerator is examined in Figure~\ref{fig:avg-clock-cycles} \cite{sharei2024gema}. The analysis utilized a dataset of 10K chunks and employed a four-layer structure for GEMA. The horizontal axis represents the number of clock cycles, while the vertical axis shows the frequency of occurrence for each value. The average total time to map a single chunk is 153 clock cycles, which is also highlighted in the figure with a square marker.
+The average number of clock cycles required to map a $K$-length chunk ($K = 21$) using the GEMA accelerator is examined in Figure~\ref{fig:avg-clock-cycles} \cite{sharei2024gema}. The analysis utilized a dataset of 10K chunks and employed a four-layer structure for GEMA. The horizontal axis represents the number of clock cycles, while the vertical axis shows the frequency of occurrence for each value. The average total time to map a single chunk is 153 clock cycles, which is also highlighted in the figure with \old{a square marker}\new{a dashed line}.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\linewidth]{figures/fig03_avg_clock_cycles.png}
+  \input{plots/chunk_hist}
   \caption{The average number of clock cycles needed to map a 21-length chunk using GEMA obtained for a dataset of 10K sequences.}
   \label{fig:avg-clock-cycles}
 \end{figure}
@@ -18,8 +18,8 @@ Figure~\ref{fig:layer-time-contribution} presents the average computation time o
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\linewidth]{figures/fig04_layer_time_contribution.png}
-  \caption{The average time contribution of each layer for processing a chunk. \new{The error bars show the minimum and maximum over the 10K chunks.}}
+  \input{plots/layer_time}
+  \caption{The average time contribution of each layer for processing a chunk. \new{The error bars show one standard deviation over the 10K chunks.}}
   \label{fig:layer-time-contribution}
 \end{figure}
 
@@ -70,14 +70,14 @@ Reviewer~3 asked why a simpler pipelined design, with one worker per layer (and 
 \new{
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{fig08_shared_layers.pdf}
+  \input{figures/tikz/shared_layers}
   \caption{One shared copy of the layer memories: per-layer arbiters, lane joins and multiplexers (four cores). The BRAM count of each memory is shown; the shaded multiplexers are on the timing-critical path of the previous build (Section~\ref{sec:results}).}
   \label{fig:shared-layers}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{fig35_layer0_handover.pdf}
+  \input{figures/tikz/layer0_handover}
   \caption{Hand-over of layer 0 from core 0 to core 1, taken from the simulation of the published design (four cores, 1,024-nucleotide reads).}
   \label{fig:handover}
 \end{figure}

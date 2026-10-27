@@ -1,0 +1,65 @@
+%% portpool.tex -- channel pool of DRAM channels 1 and 2 (rtl/mc_portpool.v, N = 4).
+%% Top: which core uses which channel (SPLIT = (N+1)/2 = 2, contiguous halves).
+%% Bottom: the lane-pair unit of one core (merge compare, H request register,
+%% merge record / answer match, H Ready/data mux).
+\begin{tikzpicture}[fg,
+    cbox/.style={core, minimum width=13mm, minimum height=7mm},
+    pbox/.style={mgmt, minimum width=19mm, minimum height=7mm},
+    lane/.style={->},
+  ]
+  %% ---------------- overview ----------------
+  \foreach \g in {0,1,2,3} {
+    \node[cbox] (c\g) at (0.65,-\g*0.95) {Core \g};
+    \node[pbox] (u\g) at (3.35,-\g*0.95) {lane-pair unit};
+    \draw[lane] ([yshift=1.6mm]c\g.east) -- node[lbl,above]{L} ([yshift=1.6mm]u\g.west);
+    \draw[lane] ([yshift=-1.6mm]c\g.east) -- node[lbl,below]{H} ([yshift=-1.6mm]u\g.west);
+  }
+  \node[mgmt, minimum width=24mm, minimum height=15mm] (pa) at (6.75,-0.475)
+       {channel port 1\\[-1pt]{\scriptsize (mc\_port: round robin,}\\[-2pt]{\scriptsize 1 request in flight)}};
+  \node[mgmt, minimum width=24mm, minimum height=15mm] (pb) at (6.75,-2.375)
+       {channel port 2\\[-1pt]{\scriptsize (mc\_port: round robin,}\\[-2pt]{\scriptsize 1 request in flight)}};
+  \foreach \g/\p in {0/pa,1/pa,2/pb,3/pb}
+    \draw[<->] (u\g.east) -- (u\g.east -| \p.west);
+  \node[ext, minimum width=20mm, minimum height=15mm] (da) at (11.6,-0.475) {DRAM\\channel 1};
+  \node[ext, minimum width=20mm, minimum height=15mm] (db) at (11.6,-2.375) {DRAM\\channel 2};
+  \foreach \p/\d in {pa/da,pb/db} {
+    \draw[->] ([yshift=3mm]\p.east) -- node[lbl,above,align=center]{address, strobe,\\Burst, BurstEnd} ([yshift=3mm]\p.east -| \d.west);
+    \draw[<-] ([yshift=-3mm]\p.east) -- node[lbl,below]{data, Ready} ([yshift=-3mm]\p.east -| \d.west);
+  }
+  \begin{scope}[on background layer]
+    \node[region=fgmgmt, fit=(u0)(u3)(pa)(pb), inner ysep=9pt, yshift=1pt] (pool) {};
+  \end{scope}
+  \node[rlabel=fgmgmt, anchor=south west] at ([xshift=2pt,yshift=-1pt]pool.north west) {channel pool (mc\_portpool)};
+  \node[lbl, anchor=north, text=fgmgmt] at ([yshift=-1pt]pool.south)
+       {SPLIT $=(N{+}1)/2=2$: cores 0--1 $\to$ channel 1, cores 2--3 $\to$ channel 2};
+
+  %% ---------------- lane-pair unit of core g ----------------
+  \begin{scope}[yshift=3mm]
+  \node[core, minimum width=6mm, minimum height=35mm, inner sep=1pt] (cg) at (0.3,-6.5)
+       {\rotatebox{90}{GEMA core $g$}};
+  \node[mgmt, minimum width=6mm, minimum height=35mm, inner sep=1pt] (pg) at (12.3,-6.5)
+       {\rotatebox{90}{channel port of core $g$}};
+
+  \node[mgmt, minimum width=29mm, minimum height=12mm] (cmp) at (3.05,-5.3)
+       {merge compare\\[-1pt]{\scriptsize both strobes in one cycle,}\\[-2pt]{\scriptsize same address, Burst, BurstEnd?}};
+  \node[mgmt, minimum width=27mm] (hq) at (7.5,-5.6) {H request register\\[-1pt]{\scriptsize (+1 cycle)}};
+  \node[mgmt, minimum width=29mm] (mt) at (7.5,-7.35) {merge record + answer match\\[-1pt]{\scriptsize (pend, hold $\to$ mine)}};
+  \node[mgmt, minimum width=25mm, minimum height=12mm] (mx) at (2.9,-7.65) {H Ready/data mux\\[-1pt]{\scriptsize (+ merged-word hold)}};
+
+  % requests
+  \draw[->] (cg.east |- 0,-5.0) -- node[lbl,above]{L} (cmp.west |- 0,-5.0);
+  \draw[->] (cg.east |- 0,-5.6) -- node[lbl,above]{H} (cmp.west |- 0,-5.6);
+  \draw[->] (cmp.east |- 0,-5.0) -- node[lbl,above,pos=0.62]{L request (always sent)} (pg.west |- 0,-5.0);
+  \draw[->] (cmp.east |- hq.west) -- node[lbl,below]{not merged} (hq.west);
+  \draw[->] (hq.east) -- node[lbl,above]{H request} (hq.east -| pg.west);
+  \draw[->] (4.25,-5.9) |- node[lbl,right,pos=0.38]{merged} (mt.west);
+  % answers
+  \draw[->] (pg.west |- 0,-6.55) -- node[lbl,above,pos=0.25]{L answer (Ready, data)} (cg.east |- 0,-6.55);
+  \fill (8.5,-6.55) circle (1.2pt);
+  \draw[->] (8.5,-6.55) -- (8.5,-6.55 |- mt.north);
+  \draw[->] (mt.west |- 0,-7.5) -- node[lbl,below]{mine} (mx.east |- 0,-7.5);
+  \draw[->] (pg.west |- 0,-8.0) -- node[lbl,below,pos=0.3]{H answer (own request)} (mx.east |- 0,-8.0);
+  \draw[->] (mx.west) -- node[lbl,above]{H} (mx.west -| cg.east);
+  \node[rlabel=fgmgmt, anchor=south west] at (1.0,-4.62) {Lane-pair unit of core $g$ (one per core)};
+  \end{scope}
+\end{tikzpicture}

@@ -1,0 +1,104 @@
+%% gema_core.tex -- the GEMA core (rtl/LISA.v, one of NC) in the revised architecture.
+%% Black: GEMA as published. Orange: interface changed for sharing (MCGEMA CHANGE blocks
+%% in the RTL). Dashed orange: layer memories of layers 0-2 moved out of the core
+%% (one shared copy in mc_top, reached through new ports).
+\begin{tikzpicture}[fg,
+    gb/.style={blk, fill=white, minimum height=5mm},
+    sm/.style={draw=black, rounded corners=1pt, fill=white, font=\scriptsize, inner sep=1pt,
+               minimum width=7.9mm, minimum height=4.2mm},
+    ch/.style={->, draw=fgmgmt},
+    chl/.style={lbl, text=fgmgmt},
+  ]
+  %% ---------------- E-RMI layers ----------------
+  \foreach \k/\t in {0/PMM,1/PMM,2/PMM,3/PML} {
+    \pgfmathsetmacro{\xw}{2.55+\k*2.08}
+    \node[gb, anchor=north west, minimum width=18mm, minimum height=21mm] (L\k) at (\xw,-2.05) {};
+    \node[anchor=north, inner sep=1pt, align=center] at ([yshift=-1.5pt]L\k.north) {Layer \k\ {\scriptsize(\t)}};
+    \node[sm] (mL\k) at ([xshift=-4.35mm,yshift=-8.2mm]L\k.north) {MIC L};
+    \node[sm] (mH\k) at ([xshift= 4.35mm,yshift=-8.2mm]L\k.north) {MIC H};
+    \node[sm] (pL\k) at ([xshift=-4.35mm,yshift=-13.2mm]L\k.north) {PEC L};
+    \node[sm] (pH\k) at ([xshift= 4.35mm,yshift=-13.2mm]L\k.north) {PEC H};
+  }
+  \foreach \k in {0,1,2}
+    \node[chl, anchor=south] at ([yshift=1.5pt]L\k.south) {stall in, ip out};
+  \node[sm, minimum width=16.6mm, anchor=south] (mc) at ([yshift=1.5pt]L3.south) {MemController};
+  \foreach \a/\b in {0/1,1/2,2/3} \draw[->] (L\a.east) -- (L\b.west);
+  \begin{scope}[on background layer]
+    \node[draw=black, rounded corners=2pt, fill=white!70!fgcorebg, fit=(L0)(L3), inner sep=4pt,
+          inner ysep=5pt, yshift=5pt] (ermi) {};
+  \end{scope}
+  \node[anchor=north, inner sep=1.5pt, font=\scriptsize\bfseries] at (L2.south |- ermi.south)
+       {E-RMI (LISA\_Datapath)};
+
+  %% ---------------- shared layer memories (moved out) ----------------
+  \foreach \k in {0,1,2} {
+    \node[mgmtd, minimum width=18mm, minimum height=7.5mm, align=center] (M\k) at (L\k.north |- 0,-0.4)
+         {Layer \k\\[-1pt]memory};
+    \draw[ch] ([xshift=-3.5mm]L\k.north) -- node[chl, left, pos=0.85]{addr} ([xshift=-3.5mm]M\k.south);
+    \draw[ch] ([xshift=3.5mm]M\k.south) -- node[chl, right, pos=0.15]{data} ([xshift=3.5mm]L\k.north);
+  }
+  \node[lbl, text=fgmgmt, align=left, anchor=west] at ([xshift=1.5mm]M2.east)
+       {moved out of the core:\\error table, next M and B;\\one copy in mc\_top,\\shared by all cores};
+
+  %% ---------------- control, prefetching, channel mux ----------------
+  \node[gb, minimum width=16mm] (ctl) at (3.45,-4.95) {Controller};
+  \node[gb, minimum width=28.5mm, minimum height=22mm, anchor=north west] (rch) at (2.55,-5.65) {};
+  \node[anchor=north, inner sep=1pt] at ([yshift=-1.5pt]rch.north) {ReadChunkHandling};
+  \node[chl, align=center, anchor=south] at ([yshift=2pt]rch.south)
+       {+ wait state before\\prefetching;\\+ Interrupt\_per in,\\Switch\_start out};
+  \draw[->] ([xshift=-3mm]rch.north -| ctl) -- node[lbl,left]{StartProcess} ([xshift=-3mm]ctl.south);
+  \draw[<-] ([xshift=3mm]rch.north -| ctl) -- node[lbl,right]{Corrected} ([xshift=3mm]ctl.south);
+  \draw[<->] (ctl.north) -- node[lbl,right]{Start / Corrected per layer} (ctl.north |- ermi.south);
+
+  \node[gb, minimum width=30mm, minimum height=27mm, anchor=north west] (pf) at (5.95,-5.15) {};
+  \node[anchor=north, inner sep=1pt] at ([yshift=-1.5pt]pf.north) {Prefetching (Prediction)};
+  \node[sm, minimum width=12mm, align=center] (pbL) at ([xshift=-7mm,yshift=-9mm]pf.north) {Prediction-\\[-2pt]Block L};
+  \node[sm, minimum width=12mm, align=center] (pbH) at ([xshift= 7mm,yshift=-9mm]pf.north) {Prediction-\\[-2pt]Block H};
+  \node[chl, anchor=south, align=center] at ([yshift=2pt]pf.south) {+ Switch\_end, Req\_p out};
+  \draw[->] (rch.east |- 0,-6.2) -- node[lbl,above]{start} (pf.west |- 0,-6.2);
+  \draw[<-] (rch.east |- 0,-6.8) -- node[lbl,below]{done} (pf.west |- 0,-6.8);
+
+  \draw[fill=white] (9.95,-5.3) -- (10.4,-5.05) -- (10.4,-6.45) -- (9.95,-6.2) -- cycle;
+  \coordinate (muxN) at (10.175,-5.175);
+  \coordinate (muxS) at (10.175,-6.325);
+  \coordinate (muxR) at (10.4,-5.05);
+  \draw[->] (mc.south -| muxN) -- node[lbl,left,pos=0.7]{Address\_L/H} (muxN);
+  \draw[->] (pf.east |- 0,-5.75) -- node[lbl,above]{address} (9.95,-5.75);
+  \node[lbl, anchor=north] at (muxS) {sel: PredictionState};
+
+  %% ---------------- core box ----------------
+  \begin{scope}[on background layer]
+    \node[draw=fgcore, fill=fgcorebg!60, rounded corners=3pt, fit=(ermi)(rch)(pf)(muxR), inner sep=4pt,
+          inner ysep=6pt, yshift=4pt] (core) {};
+  \end{scope}
+  \node[anchor=north west, inner sep=2pt, font=\footnotesize\bfseries, text=fgcore] at (core.north west)
+       {GEMA core (LISA.v)\ \ {\mdseries\scriptsize one of NC}};
+
+  %% ---------------- management layer (left) ----------------
+  \path let \p1=(core.north), \p2=(core.south) in
+    node[mgmt, minimum width=6mm, minimum height=\y1-\y2, inner sep=1pt, anchor=north west] (mg) at (0,\y1)
+       {\rotatebox{90}{management layer (mc\_top)}};
+  \draw[ch] (mg.east |- 0,-2.5) -- node[chl,above,align=center]{stall\\(Interrupt\_Lk)} (ermi.west |- 0,-2.5);
+  \draw[ch] (ermi.west |- 0,-3.25) -- node[chl,above,align=center]{ip\_start /\\ip\_end} (mg.east |- 0,-3.25);
+  \draw[ch] (ermi.west |- 0,-3.85) -- node[chl,above]{Pip1} (mg.east |- 0,-3.85);
+  \draw[->] (mg.east |- 0,-5.95) -- node[lbl,above]{Start} (rch.west |- 0,-5.95);
+  \draw[->] (mg.east |- 0,-6.55) -- node[lbl,above]{read chunks} (rch.west |- 0,-6.55);
+  \draw[<-] (mg.east |- 0,-7.15) -- node[lbl,above]{result} (rch.west |- 0,-7.15);
+
+  %% ---------------- memory interfaces (right) ----------------
+  \foreach \n/\t/\y in {d1/DRAM ch.\ 1/-5.35, d2/DRAM ch.\ 2/-5.95, i1/IIT L/-6.95, i2/IIT H/-7.5}
+    \node[ext, minimum width=14mm, minimum height=4.4mm, anchor=east] (\n) at (13.65,\y) {\t};
+  \draw[<->] (10.4,-5.35) -- (d1.west);
+  \draw[<->] (10.4,-5.95) -- (d2.west);
+  \draw[<->] (pf.east |- i1) -- (i1.west);
+  \draw[<->] (pf.east |- i2) -- (i2.west);
+  \node[lbl, anchor=south, align=center] at ([yshift=1pt]d1.north) {GEMA's memory\\interfaces};
+
+  %% ---------------- legend ----------------
+  \begin{scope}[yshift=-8.4cm]
+    \draw[->] (2.55,0) -- ++(0.7,0) node[right, font=\scriptsize]{GEMA as published};
+    \draw[ch] (5.7,0) -- ++(0.7,0) node[right, font=\scriptsize, text=fgmgmt]{interface changed for sharing};
+    \node[mgmtd, minimum width=6mm, minimum height=3mm, inner sep=0pt] at (10.65,0) {};
+    \node[right, font=\scriptsize, text=fgmgmt] at (10.95,0) {moved out of the core};
+  \end{scope}
+\end{tikzpicture}

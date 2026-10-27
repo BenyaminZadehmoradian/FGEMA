@@ -1,0 +1,31 @@
+%% style.tex -- shared TikZ style of every figure in the paper (all figures are drawn
+%% here, in the paper's own font, at their final size: never scale a figure).
+%% Text: \footnotesize (8 pt) by default, \scriptsize (7 pt) only for small annotations.
+\usetikzlibrary{positioning,calc,arrows.meta,fit,backgrounds,shapes.geometric,shapes.misc,decorations.pathreplacing}
+\definecolor{fgcore}{RGB}{31,94,168}      % GEMA core (computation unchanged)
+\definecolor{fgcorebg}{RGB}{222,234,248}
+\definecolor{fgmgmt}{RGB}{214,110,20}     % management layer / changed interface
+\definecolor{fgmgmtbg}{RGB}{253,236,218}
+\definecolor{fgmem}{RGB}{40,130,70}       % memories (BRAM / ROM)
+\definecolor{fgmembg}{RGB}{224,242,228}
+\definecolor{fgext}{RGB}{110,110,110}     % external memories, I/O
+\definecolor{fgextbg}{RGB}{238,238,238}
+\definecolor{fgdec}{RGB}{176,130,0}       % decisions in flow charts
+\definecolor{fgdecbg}{RGB}{255,246,204}
+\definecolor{fgsig}{RGB}{180,30,60}       % highlighted signals / critical path
+\tikzset{
+  fg/.style={font=\footnotesize, >={Stealth[length=4pt,width=3pt]}, line width=0.6pt},
+  blk/.style={draw=black, rounded corners=1.5pt, align=center, inner sep=3pt, minimum height=6mm},
+  core/.style={blk, draw=fgcore, fill=fgcorebg},
+  mgmt/.style={blk, draw=fgmgmt, fill=fgmgmtbg},
+  mgmtd/.style={blk, draw=fgmgmt, fill=fgmgmtbg, dashed},
+  mem/.style={blk, draw=fgmem, fill=fgmembg},
+  ext/.style={blk, draw=fgext, fill=fgextbg},
+  dec/.style={diamond, aspect=2, draw=fgdec, fill=fgdecbg, align=center, inner sep=1pt},
+  term/.style={rounded rectangle, draw=black, fill=white, align=center, inner sep=3pt, minimum height=5mm},
+  region/.style={draw=#1, dashed, rounded corners=3pt, inner sep=5pt},
+  rlabel/.style={font=\footnotesize\bfseries, text=#1, inner sep=1pt},
+  sig/.style={->},
+  bus/.style={->, line width=1.2pt},
+  lbl/.style={font=\scriptsize, inner sep=1pt},
+}

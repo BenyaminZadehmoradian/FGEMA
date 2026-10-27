@@ -1,0 +1,126 @@
+%% layer0_handover.tex -- hand-over of layer 0 from core 0 to core 1 (waveform).
+%% Values: docs/modules/fig35_layer0_handover.svg and the "Contested request" table of
+%% docs/modules/mc_layer_arb.md (package simulation, NC = 4, L = 1024, 500 reads).
+\begin{tikzpicture}[fg,
+    cw/.store in=\cw, cw=1.25,           % width of one clock cycle (cm)
+    wv/.style={line width=0.7pt},
+    grd/.style={draw=black!25, dashed, line width=0.3pt},
+    bval/.style={font=\footnotesize, inner sep=0pt},
+    tag/.style={draw=#1, fill=#1!12, rounded corners=1.5pt, inner sep=1.5pt,
+                minimum height=3.6mm, text height=1.5ex, text depth=0.3ex, font=\scriptsize\bfseries},
+    cause/.style={->, draw=fgsig, line width=0.6pt},
+    sname/.style={anchor=base west, font=\footnotesize, inner sep=0pt},
+    ssub/.style={anchor=base west, font=\scriptsize\itshape, text=black!70, inner sep=0pt},
+  ]
+  \colorlet{stallbg}{fgsig!12}
+  \def\hh{0.16}   % half height of a waveform
+  \def\sl{0.07}   % slope of a bus transition
+  % row y positions (cm): 0.6 below a row with a subtitle, 0.5 below one without
+  \def\ylist{{0,-0.5,-1.1,-1.6,-2.2,-2.8,-3.4,-3.9,-4.5,-5.1,-5.7,-6.3,-6.9}}
+  \newcommand\Y[1]{\ylist[#1]}
+  % \sig{row}{name}{subtitle}
+  \newcommand\sig[3]{%
+    \pgfmathsetmacro\yy{\Y{#1}}%
+    \node[sname] at (-3.45,\yy+0.0) {#2};
+    \node[ssub]  at (-3.45,\yy-0.25) {#3};}
+  \newcommand\signs[2]{%
+    \pgfmathsetmacro\yy{\Y{#1}}%
+    \node[sname] at (-3.45,\yy-0.09) {#2};}
+  % \bit{row}{list of high cycles}: single-bit wave, low elsewhere (441..448)
+  \newcommand\ishigh[2]{\global\def\hi{0}\foreach \h in {#2}{\ifnum\h=#1\relax\global\def\hi{1}\fi}}
+  \newcommand\bit[2]{%
+    \pgfmathsetmacro\yy{\Y{#1}}%
+    \foreach \c in {441,...,448}{%
+      \ishigh{\c}{#2}\let\cur\hi
+      \pgfmathtruncatemacro\p{\c-1}\ishigh{\p}{#2}\let\prv\hi
+      \pgfmathsetmacro\xa{(\c-441)*\cw}\pgfmathsetmacro\xb{(\c-440)*\cw}%
+      \ifnum\cur=1 \def\ly{\yy+\hh}\else\def\ly{\yy-\hh}\fi
+      \draw[wv, line cap=rect] (\xa,\ly) -- (\xb,\ly);
+      \ifnum\c>441 \ifnum\cur=\prv\else
+        \draw[wv, line cap=rect] (\xa,\yy-\hh) -- (\xa,\yy+\hh);\fi\fi
+    }}
+  % \bus{row}{from cycle}{to cycle (exclusive)}{value}{fill}
+  \newcommand\bus[5]{%
+    \pgfmathsetmacro\yy{\Y{#1}}%
+    \pgfmathsetmacro\xa{(#2-441)*\cw}\pgfmathsetmacro\xb{(#3-441)*\cw}%
+    \filldraw[wv, fill=#5] (\xa,\yy) -- (\xa+\sl,\yy+\hh) -- (\xb-\sl,\yy+\hh)
+      -- (\xb,\yy) -- (\xb-\sl,\yy-\hh) -- (\xa+\sl,\yy-\hh) -- cycle;
+    \node[bval] at ({(\xa+\xb)/2},\yy) {#4};}
+
+  % ---------------- header: cycle numbers and phase tags ----------------
+  \node[anchor=east, font=\scriptsize, text=black!70] at (-0.15,0.92) {clock count ccc};
+  \foreach \c in {441,...,448}
+    \node[font=\footnotesize\bfseries] at ({(\c-440.5)*\cw},0.92) {\c};
+  \foreach \c in {441,...,449}
+    \draw[grd] ({(\c-441)*\cw},0.7) -- ({(\c-441)*\cw},-7.12);
+  \node[tag=fgdec, minimum width=1.15cm]  at ({(443-440.5)*\cw},0.45) {request};
+  \node[tag=fgsig, minimum width=2.4cm]   at ({(444-441)*\cw+\cw},0.45) {core 1 stalled};
+  \node[tag=fgmem, minimum width=1.15cm]  at ({(446-440.5)*\cw},0.45) {grant};
+  \node[tag=fgcore, minimum width=1.15cm] at ({(447-440.5)*\cw},0.45) {first read};
+
+  % ---------------- clock ----------------
+  \signs{0}{Clk}
+  \draw[wv] (0,-\hh)
+    \foreach \c in {0,...,7}{ -- ({\c*\cw},-\hh) -- ({\c*\cw},\hh) -- ({(\c+0.5)*\cw},\hh)
+      -- ({(\c+0.5)*\cw},-\hh) } -- ({8*\cw},-\hh);
+
+  % ---------------- core 1 request ----------------
+  \sig{1}{ip\_start\_L0[1]}{core 1 (Layer0.v state 001)}
+  \bit{1}{443}
+  \signs{2}{core 1: Layer0 P\_State}
+  \bus{2}{441}{443}{000}{white}
+  \bus{2}{443}{444}{001}{white}
+  \bus{2}{444}{447}{010}{stallbg}
+  \bus{2}{447}{448}{011}{white}
+  \bus{2}{448}{449}{100}{white}
+
+  % ---------------- core 0 release ----------------
+  \sig{3}{ip\_end\_H\_L0[0]}{core 0, high lane}
+  \bit{3}{443}
+  \sig{4}{ip\_end\_L\_L0[0]}{core 0, low lane}
+  \bit{4}{445}
+  \sig{5}{rel\_L0[0]}{join\_L0.both (mc\_lane\_join)}
+  \bit{5}{445}
+  \signs{6}{core 0: Layer0 P\_State}
+  \bus{6}{441}{444}{100}{white}
+  \bus{6}{444}{446}{101}{white}
+  \bus{6}{446}{449}{000}{white}
+
+  % ---------------- arbiter ----------------
+  \sig{7}{own\_L0}{arb\_L0.own (one-hot)}
+  \bus{7}{441}{446}{0001}{fgcorebg}
+  \bus{7}{446}{449}{0010}{fgmembg}
+  \sig{8}{Interrupt\_L0}{arb\_L0.stall}
+  \bus{8}{441}{444}{0000}{white}
+  \bus{8}{444}{446}{0010}{stallbg}
+  \bus{8}{446}{449}{0000}{white}
+
+  % ---------------- layer-0 memory ports ----------------
+  \sig{9}{MemReadEn\_L\_L0}{L0\_DS port A enable}
+  \bit{9}{443,447}
+  \sig{10}{ArrayAddress\_L\_L0}{mx\_ArrayAddress\_L\_L0.dout}
+  \bus{10}{441}{443}{224}{white}
+  \bus{10}{443}{444}{246}{white}
+  \bus{10}{444}{446}{224}{white}
+  \bus{10}{446}{449}{309}{white}
+  \sig{11}{MemReadEn\_H\_L0}{L0\_DS port B enable}
+  \bit{11}{441,447}
+  \sig{12}{ArrayAddress\_H\_L0}{mx\_ArrayAddress\_H\_L0.dout}
+  \bus{12}{441}{442}{246}{white}
+  \bus{12}{442}{446}{224}{white}
+  \bus{12}{446}{449}{309}{white}
+
+  % ---------------- cause and effect ----------------
+  % \xc{cycle}{fraction of the cycle}
+  \newcommand\xc[2]{{(#1-441+#2)*\cw}}
+  % request (443) -> stall (444)
+  \draw[cause] (\xc{443}{0.8},{\Y{1}+\hh+0.02}) -- (\xc{444}{0.35},{\Y{8}+\hh+0.02});
+  % second lane done (445) -> release
+  \draw[cause] (\xc{445}{0.5},{\Y{4}-\hh+0.02}) -- (\xc{445}{0.5},{\Y{5}+\hh+0.02});
+  \node[anchor=west, font=\scriptsize, text=fgsig, inner sep=1pt]
+    at (\xc{446}{0.08},{\Y{5}+0.02}) {both lanes done};
+  % release (445) -> own moves (446)
+  \draw[cause] (\xc{445}{0.85},{\Y{5}+\hh+0.02}) -- (\xc{446}{0.35},{\Y{7}+\hh+0.02});
+  % own (446) -> first read (447)
+  \draw[cause] (\xc{446}{0.6},{\Y{7}-\hh-0.02}) -- (\xc{447}{0.4},{\Y{9}+\hh+0.02});
+\end{tikzpicture}

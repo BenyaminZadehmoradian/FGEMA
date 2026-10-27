@@ -10,7 +10,7 @@
 \new{
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{fgema_architecture.pdf}
+  \input{figures/tikz/fgema_architecture}
   \caption{The architecture of the revised four-core accelerator. Blue: GEMA cores (computation as in GEMA; interface adapted for the shared memories). Dashed: management layer. The two DRAM channels and the two IIT interfaces are GEMA's own and unchanged; all cores share them through the channel pool and the IIT ports.}
   \label{fig:arch}
 \end{figure}
@@ -64,7 +64,7 @@ As previously mentioned, the GEMA-based read mapper reduces data movement by sto
 \new{
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.95\linewidth]{fig03_mc_buffer.pdf}
+  \input{figures/tikz/mc_buffer}
   \caption{The read buffer of one core: two slots that each hold a whole read, with write, read and release control.}
   \label{fig:buffer}
 \end{figure}
@@ -83,7 +83,7 @@ As previously mentioned, the GEMA-based read mapper reduces data movement by sto
 \new{
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{fig10_mc_portpool.pdf}
+  \input{figures/tikz/portpool}
   \caption{The channel pool of DRAM channels 1 and 2: both lanes of a core use one channel, and a Low/High pair that asks for the same word in the same cycle is sent as one request.}
   \label{fig:pool}
 \end{figure}
@@ -100,8 +100,8 @@ As previously mentioned, the GEMA-based read mapper reduces data movement by sto
 \new{
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{fig12_gema_core.pdf}
-  \caption{The GEMA core in the revised architecture, drawn like Fig.~14 of \cite{sharei2024gema}. Black: GEMA as published; orange: interface changed for sharing (marked in the RTL); dashed orange: memories moved out of the core.}
+  \input{figures/tikz/gema_core}
+  \caption{The GEMA core \cite{sharei2024gema} in the revised architecture. Black: GEMA as published; orange: interface changed for sharing (marked in the RTL); dashed orange: memories moved out of the core.}
   \label{fig:core}
 \end{figure}
 }

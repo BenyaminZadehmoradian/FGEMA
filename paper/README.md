@@ -20,14 +20,16 @@ tables/           GENERATED table rows and numbers (scripts/make_data.py) -- do 
                   numbers.tex      every summary number used in the text (\SpdMin, ...)
                   tab_*_rows.tex   table bodies; tab_sota_ours.tex comparison rows
 plots/            pgfplots charts (MATLAB-like style of the GEMA / GEMA+ papers), read data/
+                  (chunk_hist / layer_time: GEMA profile, data from scripts/make_gema_profile.py)
 data/             GENERATED csv files: points.csv (all 33 read sets), speedup_e*.csv,
                   ncsweep.csv / nc_L*.csv (1-8 cores), pool.csv (channel pool on/off)
-figures/          figures: fig0x_*.png from the submitted version, *.pdf converted from
-                  the SVGs in ../docs (embedded captions removed, scripts/strip_svg_caption.py)
+figures/tikz/     every figure, drawn in TikZ in the paper's own font at its final size
+                  (style.tex = shared style; test_fig.sh NAME compiles one figure alone)
 scripts/          run_pkg_point.sh   simulate the package for one read set (any length,
                                      NC=, MON=1 adds an observe-only channel monitor)
                   run_pkg_point_gen.sh  the same with extra generics (GEN="-generic_top POOL=0")
                   collect.py, make_data.py   per-read comparison with GEMA, data, tables
+                  make_gema_profile.py       GEMA chunk-cycle histogram (10K chunks) and layer times
 references.bib
 ```
 
@@ -48,6 +50,7 @@ references.bib
 
 ```bash
 python3 scripts/make_data.py        # data/ and tables/ from the runs (paths at the top)
+python3 scripts/make_gema_profile.py
 latexmk -pdf -outdir=build main.tex # marked version
 latexmk -pdf -outdir=build_clean -jobname=main_clean \
         -pdflatex='pdflatex %O "\def\cleanversion{}\input{%S}"' main.tex   # clean version

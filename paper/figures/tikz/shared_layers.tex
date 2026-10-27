@@ -1,0 +1,61 @@
+%% shared_layers.tex -- one shared copy of the layer memories (mc_top.v:749-859, 1125-1269):
+%% per layer group L0-L2 one mc_lane_join, one mc_layer_arb and 8 mc_mux; BRAM counts from
+%% docs/modules/mc_layer_arb.md (impl_s3_mc_pins/top_map.mrp). Shaded: layer-2 muxes on the
+%% critical path of the previous build (docs/modules/mc_mux.md, "Critical path").
+\begin{tikzpicture}[fg,
+  smem/.style={mem, minimum height=5mm, text width=29mm, align=left, inner sep=2pt},
+  sblk/.style={mgmtd, text width=22mm, minimum height=7mm, inner sep=2pt},
+]
+  % ---------------- GEMA cores (x4, stacked) ----------------
+  \foreach \o in {0.24,0.16,0.08}
+    \draw[draw=fgcore, fill=fgcorebg, rounded corners=1.5pt] (-\o,0.5+\o) rectangle (1.9-\o,-9.35+\o);
+  \draw[draw=fgcore, fill=fgcorebg, rounded corners=1.5pt] (0,0.5) rectangle (1.9,-9.35);
+  \node[font=\footnotesize\bfseries, align=center] at (0.95,0.1) {GEMA cores\\[-1pt]\normalfont\scriptsize ($\times$4, LISA)};
+  \node[anchor=north east, font=\footnotesize\bfseries, text=fgmem] at (12.75,0.55) {one shared copy: 6 + 42 + 423 = 471 BRAM};
+
+  % ---------------- one row per layer group ----------------
+  % \r = row, \T = top y of the row, \ma..\mc = memories, \ba..\bc = their BRAM, \Tot = group total
+  \foreach \r/\T/\ma/\mb/\mc/\ba/\bb/\bc/\Tot in {%
+      0/-0.5/L0\_DS/L0\_M\_Mem/L0\_B\_Mem/2/3/1/6,%
+      1/-3.25/L1\_DS/L1\_M\_Mem/L1\_B\_Mem/14/21/7/42,%
+      2/-6.0/L2\_DS/L2\_M\_Mem/L2\_B\_Mem/138/207/78/423} {
+    % stage label inside the core column
+    \node[text=fgcore, align=center] at (0.95,\T-1.2) {layer-\r\\stage};
+    % lane join and arbiter
+    \node[sblk] (J\r) at (5.0,\T-0.75) {Lane join\\[-1pt]\scriptsize mc\_lane\_join};
+    \node[sblk] (A\r) at (5.0,\T-1.75) {Layer arbiter\\[-1pt]\scriptsize mc\_layer\_arb};
+    \draw[sig] (J\r) -- node[lbl, right, xshift=1pt] {release} (A\r);
+    % core -> join / arbiter, arbiter -> core
+    \draw[sig] (1.9,\T-0.75) -- node[lbl, above right, pos=0] {both lanes end} (J\r.west);
+    \draw[sig] (1.9,\T-1.6) -- node[lbl, above right, pos=0] {request} (A\r.west |- 0,\T-1.6);
+    \draw[sig] (A\r.west |- 0,\T-1.95) -- node[lbl, below right, pos=1] {stall} (1.9,\T-1.95);
+    % the eight one-hot muxes (one symbol); layer 2 shaded (critical path, previous build)
+    \ifnum\r=2
+      \filldraw[draw=fgsig, fill=fgsig!22, rounded corners=0.5pt]
+        (7.1,\T+0.05) -- (7.85,\T-0.25) -- (7.85,\T-1.75) -- (7.1,\T-2.05) -- cycle;
+    \else
+      \filldraw[draw=fgmgmt, fill=fgmgmtbg, dashed, rounded corners=0.5pt]
+        (7.1,\T+0.05) -- (7.85,\T-0.25) -- (7.85,\T-1.75) -- (7.1,\T-2.05) -- cycle;
+    \fi
+    \node[rotate=90, font=\scriptsize] at (7.475,\T-1.0) {mc\_mux $\times$8};
+    % core addresses -> mux, owner -> mux select
+    \draw[bus] (1.9,\T-0.1) -- node[lbl, above right, pos=0] {addresses and read enables (L, H) of the 4 cores} (7.1,\T-0.1);
+    \draw[sig] (A\r.east |- 0,\T-1.75) -- node[lbl, above] {owner} (7.1,\T-1.75);
+    % memories
+    \node[smem] (M\r-a) at (10.0,\T-0.4) {\ma\hfill\ba\ BRAM};
+    \node[smem] (M\r-b) at (10.0,\T-1.0) {\mb\hfill\bb\ BRAM};
+    \node[smem] (M\r-c) at (10.0,\T-1.6) {\mc\hfill\bc\ BRAM};
+    \foreach \m in {a,b,c} \draw[sig] (7.85,0 |- M\r-\m.west) -- (M\r-\m.west);
+    % data broadcast back to all cores
+    \draw (M\r-a.east) -- (11.8,\T-0.4) (M\r-b.east) -- (11.8,\T-1.0) (M\r-c.east) -- (11.8,\T-1.6);
+    \draw[bus] (11.8,\T-0.4) -- (11.8,\T-2.45) -- node[lbl, above left, pos=0] {data (L, H), broadcast to all cores} (1.9,\T-2.45);
+    \fill (11.8,\T-1.0) circle (1.1pt) (11.8,\T-1.6) circle (1.1pt);
+    % group label
+    \node[rotate=90, font=\scriptsize\bfseries, text=fgmem, align=center] at (12.3,\T-1.2) {group L\r\\\Tot\ BRAM};
+  }
+  % ---------------- layer 3 ----------------
+  \node[text=fgcore, align=center] at (0.95,-8.95) {layer-3\\stage};
+  \node[anchor=west, align=left, font=\scriptsize] at (2.0,-8.95)
+    {Layer 3 has no shared BRAM: its PEC data come from DRAM through the memory ports,\\
+     and each core keeps its own small buffers Layer3\_DS\_L/H (2 BRAM per core).};
+\end{tikzpicture}
