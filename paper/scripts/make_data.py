@@ -14,6 +14,7 @@ quoted from other papers (marked in the table files) and the per-seed frequencie
 read from the timing reports listed next to them.
 """
 import csv
+import glob
 import json
 import os
 import re
@@ -21,7 +22,7 @@ import statistics
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-RUNS = '/home/benyamin/Desktop/MCGEMMA/hardware/.work/paper-runs/runs'
+RUNS = '/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER-01/fgema_pkg/runs'   # study FGEMA, WORK-PAPER-01
 SWEEPS = ['/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER-01/sweep_fix',
           '/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER-01/sweep']
 GEMA_LONG = '/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER-01/gema_long'
@@ -31,11 +32,29 @@ GEMA_V2 = '/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER
 V2 = {(756, 2), (756, 10), (756, 50), (100, 2), (100, 50)}
 T_NS = 10.0                       # 100 MHz, the reported build
 READS = 500
-# post-PAR Fmax (MHz) per MAP seed 1..4; hardware/evidence/artifacts-WORK-PINS-01/impl/
-# g1p_n3_s*, g1p_n4_s*, g1p_s* (NC=6), top.twr "Maximum frequency".
-FMAX = {3: [92.251, 100.040, 94.233, 90.449],
-        4: [99.010, 98.619, 100.000, 98.892],
-        6: [90.179, 91.920, 84.660, 95.611]}
+# post-PAR Fmax (MHz) per MAP seed. The core-count sweep of the package build (study FGEMA,
+# WORK-PAPER-01, hardware/.work/paper-runs/run_impl_nc_all.sh) is read from IMPL_NC/nc<N>_s<S>/
+# impl_metrics.json when it exists; until then the earlier pinned builds are used:
+# hardware/evidence/artifacts-WORK-PINS-01/impl/g1p_n3_s*, g1p_n4_s*, g1p_s* (NC=6), seeds 1..4.
+IMPL_NC = '/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER-01/impl_nc2'
+FMAX_OLD = {3: {1: 92.251, 2: 100.040, 3: 94.233, 4: 90.449},
+            4: {1: 99.010, 2: 98.619, 3: 100.000, 4: 98.892},
+            6: {1: 90.179, 2: 91.920, 3: 84.660, 4: 95.611}}
+
+
+def fmax_seeds(n):
+    """{seed: Fmax} for n cores: the WORK-PAPER-01 sweep if any build of it exists, else FMAX_OLD."""
+    out = {}
+    for d in glob.glob(os.path.join(IMPL_NC, 'nc%d_s*' % n)):
+        try:
+            f = json.load(open(os.path.join(d, 'impl_metrics.json')))['timing']['max_freq_mhz']
+        except Exception:
+            continue
+        if f:
+            out[int(d.rsplit('_s', 1)[1])] = float(f)
+    return out or FMAX_OLD.get(n, {})
+
+
 PAT = re.compile(r'\s*(?:(\d+)\s+)?Low = (\d+)\s+High = (\d+)\s+False = (\d+)\s+True = (\d+)')
 
 
@@ -137,13 +156,14 @@ for L in (21, 250, 1024):
             continue
         clk, s, b = m
         g_cyc = by[(L, 2)]['gema_cycles']
-        fm = FMAX.get(N)
+        fs = fmax_seeds(N)
+        fm = list(fs.values())
         nc_rows.append(dict(L=L, NC=N, cycles=clk, speedup=g_cyc / clk,
                             ch1_busy=b[0] / clk, ch2_busy=b[1] / clk, busy_max=max(b[0], b[1]) / clk,
                             dram_requests=s[0] + s[1], iit_requests=s[2] + s[3],
-                            fmax_median=statistics.median(fm) if fm else None,
+                            fmax_seeds=len(fm),
                             fmax_best=max(fm) if fm else None,
-                            time_us_median=clk / statistics.median(fm) if fm else None,
+                            fmax_best_seed=max(fs, key=fs.get) if fs else None,
                             time_us_best=clk / max(fm) if fm else None))
 with open(os.path.join(ROOT, 'data', 'ncsweep.csv'), 'w', newline='') as fh:
     w = csv.DictWriter(fh, fieldnames=list(nc_rows[0].keys()))
@@ -202,8 +222,8 @@ for N in range(1, 9):
     r1 = [r for r in nc_rows if r['L'] == 1024 and r['NC'] == N][0]
     r2 = [r for r in nc_rows if r['L'] == 21 and r['NC'] == N][0]
     r3 = [r for r in nc_rows if r['L'] == 250 and r['NC'] == N][0]
-    fm = ('%.1f / %.1f' % (r1['fmax_median'], r1['fmax_best'])) if r1['fmax_median'] else '--'
-    tm = ('%.0f / %.0f' % (r1['time_us_median'], r1['time_us_best'])) if r1['time_us_median'] else '--'
+    fm = ('%.1f' % r1['fmax_best']) if r1['fmax_best'] else '--'
+    tm = ('%.0f' % r1['time_us_best']) if r1['time_us_best'] else '--'
     t.append('%d & %s & %.2f & %.0f\\%% & %s & %.2f & %.0f\\%% & %s & %.2f & %.0f\\%% & %s & %s \\\\' % (
         N, '{:,}'.format(r2['cycles']), r2['speedup'], 100 * r2['busy_max'],
         '{:,}'.format(r3['cycles']), r3['speedup'], 100 * r3['busy_max'],
@@ -226,6 +246,11 @@ cmds = {
     'CycOneCoreTwentyOne': '{:,}'.format([r for r in nc_rows if r['L'] == 21 and r['NC'] == 1][0]['cycles']),
     'CycOneCoreTenTwentyFour': '{:,}'.format([r for r in nc_rows if r['L'] == 1024 and r['NC'] == 1][0]['cycles']),
     'BusyEightTenTwentyFour': '%.0f' % (100 * [r for r in nc_rows if r['L'] == 1024 and r['NC'] == 8][0]['busy_max']),
+    **{'FmaxBest' + w: ('%.1f' % r['fmax_best']) for w, n in (('One', 1), ('Two', 2), ('Three', 3), ('Four', 4), ('Five', 5), ('Six', 6), ('Seven', 7), ('Eight', 8))
+       for r in nc_rows if r['L'] == 1024 and r['NC'] == n and r['fmax_best']},
+    **{'TimeBest' + w: ('%.0f' % r['time_us_best']) for w, n in (('One', 1), ('Two', 2), ('Three', 3), ('Four', 4), ('Five', 5), ('Six', 6), ('Seven', 7), ('Eight', 8))
+       for r in nc_rows if r['L'] == 1024 and r['NC'] == n and r['time_us_best']},
+    'FmaxSeeds': str(max(r['fmax_seeds'] for r in nc_rows)),
     'BusyEightTwentyOne': '%.0f' % (100 * [r for r in nc_rows if r['L'] == 21 and r['NC'] == 8][0]['busy_max']),
 }
 with open(os.path.join(ROOT, 'tables', 'numbers.tex'), 'w') as fh:

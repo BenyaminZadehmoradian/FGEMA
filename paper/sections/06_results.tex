@@ -46,6 +46,7 @@ The read sets are those of GEMA \cite{sharei2024gema}: sets of 500 reads randoml
 \textbf{Correctness.} For every read of every set, the found/not-found decision of MCGEMA and, for every found read, its Low and High indexes are compared with GEMA's. They are identical for all reads except one: read 0 of the 42-nucleotide set with 2\% error is an exact read (it is not among the reads with an injected error, and it is the same sequence as read 0 of the 10\% set), which GEMA's testbench reports as not found in the 2\% set but as found at index 3,028,982 in the 10\% set; MCGEMA finds it at that index in both sets.
 
 \subsection{Results}
+\label{sec:results-main}
 
 To compare the performance of MCGEMA with that of GEMA, the average number of clock cycles needed to process one nucleotide (NT) is obtained from the wall-clock cycle count of the whole batch, as in \cite{sharei2024gema}:
 \begin{equation}
@@ -74,7 +75,7 @@ where $\#ClockCycles$ counts every clock from the start of the simulation, inclu
   $^{*}$Measured in this work with GEMA's original RTL and testbench on the same read sets, counting the whole batch from the start of the simulation as for MCGEMA. The values printed in \cite{sharei2024gema} divide the sum of the per-read cycle counts, which leaves out 509 cycles of reset and start-up; counted that way, our measurements give the printed values for every set except the 42-nucleotide set with 2\% error (4.231 versus 4.239).
 \end{table}
 
-Table~\ref{tab:clock-cycles-per-nt} and Table~\ref{tab:speedup} show that the four-core MCGEMA is \SpdMin{} to \SpdMax{} times faster than GEMA for every read length and error rate (\SpdMeanMain{} on average over the \NumMainSets{} sets of Table~\ref{tab:clock-cycles-per-nt}): \SpdTwentyOne{}$\times$ on average for 21-nucleotide reads, \SpdTenTwentyFour{}$\times$ for 1,024-nucleotide reads and \SpdFourOneOneSix{}$\times$ for 4,116-nucleotide reads. Because the memory channels are shared per request (Section~\ref{sec:proposed-architecture}), the long prefetching phase of one core does not block the others, and the speedup decreases only slowly with the read length (Figure~\ref{fig:speedup}). The decrease comes from the external memory: long reads spend most of their time in the prefetching block, whose accesses all go to the two DRAM channels, which the four cores share. The lowest speedup, \SpdMin{}, is measured for 4,116-nucleotide reads with 50\% error: at this length GEMA needs 17\% fewer cycles with 50\% than with 2\% error, whereas MCGEMA needs only 2.4\% fewer. Figure~\ref{fig:throughput} shows the resulting throughput, which grows with the read length for both accelerators.
+Table~\ref{tab:clock-cycles-per-nt} and Table~\ref{tab:speedup} show that the four-core MCGEMA is \SpdMin{} to \SpdMax{} times faster than GEMA for every read length and error rate (\SpdMeanMain{} on average over the \NumMainSets{} sets of Table~\ref{tab:clock-cycles-per-nt}): \SpdTwentyOne{}$\times$ on average for 21-nucleotide reads, \SpdTenTwentyFour{}$\times$ for 1,024-nucleotide reads and \SpdFourOneOneSix{}$\times$ for 4,116-nucleotide reads. Because the memory channels are shared per request (Section~\ref{sec:proposed-architecture}), the long prefetching phase of one core does not block the others, and the speedup decreases only slowly with the read length (Figure~\ref{fig:speedup}). The decrease comes from the external memory: long reads spend most of their time in the prefetching block, whose accesses all go to the two DRAM channels, which the four cores share. For 4,116-nucleotide reads another limit appears, the read input: the testbench writes one 21-nucleotide chunk per clock into the read buffers, so 500 reads of 196 chunks take at least 98,000 clocks, and MCGEMA needs 101,191 (2\% error) and 98,766 cycles (50\% error). A read is always written completely, also when its mapping ends at the first mismatch, so the reads with an error do not shorten the run. GEMA instead takes each chunk from the testbench only when it needs it, and needs 17\% fewer cycles with 50\% than with 2\% error at this length; this gives the lowest speedup, \SpdMin{}. The limit is set by the width of the input interface (one chunk per clock, a parameter of the design) and not by the cores; for the other lengths the input is not the limit (for 4,096-nucleotide reads, also 196 chunks per read, MCGEMA needs 125,544 cycles). Two further runs confirm this. With an input of two chunks per clock (the top-level parameter of the input width; cores and memory side unchanged), the 4,116-nucleotide set with 50\% error takes 83,095 instead of 98,766 cycles, a speedup of 3.04, in line with the neighbouring lengths. For the other read sets of GEMA with 196 chunks per read and 50\% error, the speedup follows how close the run is to the input floor: 3.01 for 4,099 nucleotides (the floor is 89\% of the run) and 2.71 for 4,110 nucleotides (98\%). In all these runs the result of every read is identical to GEMA's. Figure~\ref{fig:throughput} shows the resulting throughput, which grows with the read length for both accelerators.
 
 \begin{table}[htbp]
   \centering
@@ -94,14 +95,14 @@ Table~\ref{tab:clock-cycles-per-nt} and Table~\ref{tab:speedup} show that the fo
 \begin{figure}[htbp]
   \centering
   \input{plots/speedup_vs_length}
-  \caption{Speedup of MCGEMA (four cores) over GEMA for different read lengths and error percentages (500 reads per set, same clock frequency).}
+  \caption{Speedup of MCGEMA (four cores) over GEMA for different read lengths and error percentages (500 reads per set, same clock frequency). $^{*}$Length is a multiple of $K = 21$: no padding of the last chunk, so both accelerators need fewer cycles per nucleotide than for the neighbouring lengths. The drop at 4,116 nucleotides with 50\% error is caused by the read input (Section~\ref{sec:results-main}).}
   \label{fig:speedup}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \input{plots/throughput_vs_length}
-  \caption{Throughput of GEMA and MCGEMA (four cores) at 100\,MHz for reads with 2\% error.}
+  \caption{Throughput of GEMA and MCGEMA (four cores) at 100\,MHz for reads with 2\% error. $^{*}$Length is a multiple of $K = 21$ (no padding).}
   \label{fig:throughput}
 \end{figure}
 
@@ -111,7 +112,7 @@ To find what limits the scalability of the design---computation, the bandwidth o
 
 \begin{table*}[htbp]
   \centering
-  \caption{Scaling with the number of cores (500 reads, 2\% error). Spd.: speedup over GEMA at the same clock. Busy: share of the clock cycles in which the busier DRAM channel is in use. $f_{\max}$ and time: median / best of four placement seeds, for the core counts that were implemented.}
+  \caption{Scaling with the number of cores (500 reads, 2\% error). Spd.: speedup over GEMA at the same clock. Busy: share of the clock cycles in which the busier DRAM channel is in use. $f_{\max}$: highest post-route frequency over \FmaxSeeds{} placement seeds of the pinned implementation; time: the 1,024-nucleotide set at that frequency (--: core count not implemented).}
   \label{tab:nc}
   \footnotesize
   \setlength{\tabcolsep}{3.2pt}
@@ -119,7 +120,7 @@ To find what limits the scalability of the design---computation, the bandwidth o
     \toprule
      & \multicolumn{3}{c}{$L = 21$} & \multicolumn{3}{c}{$L = 250$} & \multicolumn{3}{c}{$L = 1024$} & & \\
     \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
-    Cores & Cycles & Spd. & Busy & Cycles & Spd. & Busy & Cycles & Spd. & Busy & $f_{\max}$ (MHz) & Time ($\mu$s), $L{=}1024$ \\
+    Cores & Cycles & Spd. & Busy & Cycles & Spd. & Busy & Cycles & Spd. & Busy & $f_{\max}$ (MHz) & Time ($\mu$s) \\
     \midrule
     \tabinput{tables/tab_nc_rows.tex}
     \bottomrule
@@ -142,7 +143,7 @@ To find what limits the scalability of the design---computation, the bandwidth o
 
 The results identify two different limits. For long reads, the design becomes memory-bound: with 1,024-nucleotide reads the busier DRAM channel is in use in 68\% of the cycles with four cores and in \BusyEightTenTwentyFour\% with eight, and the speedup grows from 3.28 to only 5.37 between four and eight cores. In roofline terms, the long reads sit on the bandwidth roof of GEMA's two DRAM channels, and more cores need more memory bandwidth, not more logic. For short reads, the limit is the shared on-chip memory: 21-nucleotide reads never leave the E-RMI layers, the busier channel is in use in at most \BusyEightTwentyOne\% of the cycles, and yet the speedup saturates at about five cores (4.88 with six cores, 5.09 with eight). Here the cores queue for the memory of layer 0, which can serve one core at a time and which every chunk needs for about 30 of the roughly 150 cycles it takes in GEMA (measured on 10,000 chunks); this bounds the throughput at about five chunks in flight.
 
-The number of cores also affects the clock: the median maximum frequency over four placement seeds is 93.2, 99.0 and 91.0\,MHz for three, four and six cores. Measured as time, six cores are faster than four (398 versus 501\,$\mu$s for 1,024-nucleotide reads at the median frequencies); four cores are reported because, of the core counts implemented (three, four and six), four is the largest that met 100\,MHz, and the only one whose median over the seeds is within 1.1\% of it. The resources do not limit the core count in the reported range: each core adds 136 DSP blocks and about 2,800 slices, so the device could hold 11 cores by its DSP blocks, while the block RAM does not grow with the number of cores. With a single core, MCGEMA is slower than GEMA (\CycOneCoreTwentyOne{} versus 77,153 cycles for 21-nucleotide reads, and \CycOneCoreTenTwentyFour{} versus 162,578 for 1,024-nucleotide reads): the management layer adds a few cycles per read, and the channel pool puts both lanes of the only core on one channel. The design is meant for several cores; with two cores it is already 1.7 to 1.9 times faster than GEMA.
+The number of cores also affects the clock. For each implemented core count we tried \FmaxSeeds{} placement seeds and report the highest frequency reached: \FmaxBestThree{}, \FmaxBestFour{} and \FmaxBestSix{}\,MHz for three, four and six cores. Measured as time at these frequencies, six cores are faster than four (\TimeBestSix{} versus \TimeBestFour{}\,$\mu$s for 1,024-nucleotide reads); four cores are reported because, of the core counts implemented, four is the largest that meets 100\,MHz. The resources do not limit the core count in the reported range: each core adds 136 DSP blocks and about 2,800 slices, so the device could hold 11 cores by its DSP blocks, while the block RAM does not grow with the number of cores. With a single core, MCGEMA is slower than GEMA (\CycOneCoreTwentyOne{} versus 77,153 cycles for 21-nucleotide reads, and \CycOneCoreTenTwentyFour{} versus 162,578 for 1,024-nucleotide reads): the management layer adds a few cycles per read, and the channel pool puts both lanes of the only core on one channel. The design is meant for several cores; with two cores it is already 1.7 to 1.9 times faster than GEMA.
 
 \subsection{Discussion}
 

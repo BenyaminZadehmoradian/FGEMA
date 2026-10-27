@@ -23,6 +23,7 @@ scripts/          run_pkg_point.sh   simulate the package for one read set (any 
                                      NC=, MON=1 adds an observe-only channel monitor)
                   run_pkg_point_gen.sh  the same with extra generics (GEN="-generic_top POOL=0")
                   collect.py, make_data.py   per-read comparison with GEMA, data, tables
+                  run_impl_nc_all.sh         pinned builds, 1-8 cores x 8 seeds (Table 5)
 references.bib
 ```
 
@@ -41,8 +42,10 @@ references.bib
   found reads): identical for all 22,500 reads except read 0 of the 42-nt 2 % set, an
   exact read that GEMA reports as not found there but finds in the 10 % set (same
   sequence); MCGEMA finds it in both.
-* **Frequency**: post-PAR static timing (TRCE) of the pinned implementation
-  (`impl/build.sh`), four placement seeds per core count.
+* **Frequency**: post-PAR static timing (TRCE) of the pinned implementation; Table 5 reports
+  the highest Fmax over the placement seeds per core count. The 1-8 core sweep (8 seeds) is
+  `scripts/run_impl_nc_all.sh` (needs the ISE license server); until it has run, the table
+  holds the earlier builds of 3, 4 and 6 cores (4 seeds).
 
 ## Build
 

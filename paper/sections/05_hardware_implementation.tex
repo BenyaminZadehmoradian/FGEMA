@@ -67,12 +67,12 @@ Table~\ref{tab:ds} lists the memories. The E-RMI has 1, 341, 6,659 and 69,826 li
 
 \subsection{Core}
 
-Each core is GEMA's core \cite{sharei2024gema}, with the E-RMI block and the prefetching block, and computes exactly what GEMA computes: for every read set of Section~\ref{sec:results}, the found/not-found decision of every read and the Low and High indexes of every found read are identical to GEMA's. Only the interface of the core is changed, as shown in orange in Figure~\ref{fig:core}: (i)~the memories of layers 0--2 are moved out of the core and reached through ports, so that one copy can be shared; (ii)~each layer has a stall input that holds its state machine until the layer is granted; (iii)~the core reports the start and end of each layer and of the switch to the prefetching block; and (iv)~the read-chunk controller waits in one additional state before starting the prefetching block. Against GEMA's original source, 12 of the 16 core files change, in 113 marked places (15 of them only whitespace); every change is marked in the code together with the GEMA lines it replaces, so that removing the markers restores GEMA's source exactly \cite{fgema2026repo}.
+Each core is GEMA's core \cite{sharei2024gema}, with the E-RMI block and the prefetching block, and computes exactly what GEMA computes: for every read set of Section~\ref{sec:results}, the found/not-found decision of every read and the Low and High indexes of every found read are identical to GEMA's. Only the interface of the core is changed, as shown in purple in Figure~\ref{fig:core}: (i)~the memories of layers 0--2 are moved out of the core and reached through ports, so that one copy can be shared; (ii)~each layer has a stall input that holds its state machine until the layer is granted; (iii)~the core reports the start and end of each layer and of the switch to the prefetching block; and (iv)~the read-chunk controller waits in one additional state before starting the prefetching block. Against GEMA's original source, 12 of the 16 core files change, in 113 marked places (15 of them only whitespace); every change is marked in the code together with the GEMA lines it replaces, so that removing the markers restores GEMA's source exactly \cite{fgema2026repo}.
 
 \begin{figure}[htbp]
   \centering
   \input{figures/tikz/gema_core}
-  \caption{The GEMA core \cite{sharei2024gema} in MCGEMA. Black: GEMA as published; orange: interface changed for sharing (marked in the RTL); dashed orange: memories moved out of the core.}
+  \caption{The GEMA core \cite{sharei2024gema} in MCGEMA. Black: GEMA as published; purple: interface changed for sharing (marked in the RTL); dashed purple: memories moved out of the core.}
   \label{fig:core}
 \end{figure}
 
