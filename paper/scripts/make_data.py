@@ -7,6 +7,8 @@ and by the project's ISE flow for GEMA):
   RUNS/L<L>_e2_nc<N>_mon/ (N != 4), RUNS/L<L>_e2_mon/ (N = 4)   core-count sweep + channel monitor
   RUNS/L<L>_e2_pool0_mon/              the same with POOL=0
   SWEEP*/L<L>_e<E>/point.json + oracle/ GEMA (GEMA's own testbench, gema-singlecore)
+  GEMA_LONG/L<L>_e<E>/                 GEMA for 1071-4116 nt (sim_run.tcl --closure oracle-gs;
+                                       clocks from the stop time, as for the sweep points)
 Everything is recomputed from these files; nothing is typed by hand except the values
 quoted from other papers (marked in the table files) and the per-seed frequencies below,
 read from the timing reports listed next to them.
@@ -22,6 +24,11 @@ ROOT = os.path.dirname(HERE)
 RUNS = '/home/benyamin/Desktop/MCGEMMA/hardware/.work/paper-runs/runs'
 SWEEPS = ['/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER-01/sweep_fix',
           '/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER-01/sweep']
+GEMA_LONG = '/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER-01/gema_long'
+GEMA_V2 = '/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER-01/gema_v2'
+# read sets for which GEMA's paper used the alternative file InexactReads_L_500_SRAM_E_V2.txt
+# (with it, GEMA's own testbench reproduces the printed values; the plain file does not)
+V2 = {(756, 2), (756, 10), (756, 50), (100, 2), (100, 50)}
 T_NS = 10.0                       # 100 MHz, the reported build
 READS = 500
 # post-PAR Fmax (MHz) per MAP seed 1..4; hardware/evidence/artifacts-WORK-PINS-01/impl/
@@ -54,6 +61,20 @@ def sweep_dir(L, E):
     return None
 
 
+def gema_run(L, E):
+    """GEMA clocks (whole batch from t = 0) and its result file for one read set."""
+    d = None if (L, E) in V2 else sweep_dir(L, E)
+    if d:
+        pj = json.load(open(os.path.join(d, 'point.json')))
+        return pj['runs']['oracle']['clocks'], os.path.join(
+            d, 'oracle', 'GenomePosition_Results_%d_500_LISA_%d.txt' % (L, E))
+    d = os.path.join(GEMA_V2 if (L, E) in V2 else GEMA_LONG, 'L%d_e%d' % (L, E))
+    m = re.findall(r'Stopped at time : (\d+) (ns|us|ms)', open(os.path.join(d, 'isim.log'), errors='replace').read())
+    v, u = m[-1]
+    ns = int(v) * {'ns': 1, 'us': 1000, 'ms': 1000000}[u]
+    return int(ns / T_NS) + 1, os.path.join(d, 'GenomePosition_Results_%d_500_LISA_%d.txt' % (L, E))
+
+
 def cycles(run):
     try:
         return int(open(os.path.join(run, 'cycles.txt')).read())
@@ -71,16 +92,14 @@ def mon(run):
 
 
 # ---------------------------------------------------------------- main points
-MAIN = [(L, e) for L in (21, 32, 42, 95, 250, 756, 1024) for e in (2, 10, 50)]
+MAIN = [(L, e) for L in (21, 32, 42, 95, 250, 756, 1024, 1071, 2048, 4096, 4116) for e in (2, 10, 50)]
 COMP = [(L, e) for L in (36, 100, 101, 105, 151, 168) for e in (2, 50)]
 rows = []
 for L, E in MAIN + COMP:
-    d = sweep_dir(L, E)
-    pj = json.load(open(os.path.join(d, 'point.json')))
-    g_cyc = pj['runs']['oracle']['clocks']
-    run = os.path.join(RUNS, 'L%d_e%d' % (L, E))
+    g_cyc, g_file = gema_run(L, E)
+    run = os.path.join(RUNS, 'L%d_e%d%s' % (L, E, '_V2' if (L, E) in V2 else ''))
     f_cyc = cycles(run)
-    g = parse(os.path.join(d, 'oracle', 'GenomePosition_Results_%d_500_LISA_%d.txt' % (L, E)), False)
+    g = parse(g_file, False)
     f = parse(os.path.join(run, 'ReadId_Results_%d_500_LISA_%d.txt' % (L, E)), True)
     bad = [i for i, (t, fa, lo, hi) in g.items()
            if i not in f or f[i][:2] != (t, fa) or (t == 1 and f[i][2:] != (lo, hi))]
@@ -104,7 +123,7 @@ by = {(r['L'], r['E']): r for r in rows}
 for E in (2, 10, 50):
     with open(os.path.join(ROOT, 'data', 'speedup_e%d.csv' % E), 'w') as fh:
         fh.write('L speedup gema_mbps fgema_mbps\n')
-        for L in (21, 32, 42, 95, 250, 756, 1024):
+        for L in sorted({L for L, _ in MAIN}):
             r = by[(L, E)]
             fh.write('%d %.4f %.3f %.3f\n' % (L, r['speedup'], r['gema_mbps'], r['fgema_mbps']))
 
@@ -157,14 +176,14 @@ def f3(x):
 
 
 # Table: average clock cycles per NT (layout of GEMA+ Table 3: rotated group labels)
-LS = (21, 32, 42, 95, 250, 756, 1024)
+LS = (21, 32, 42, 95, 250, 756, 1024, 1071, 2048, 4096, 4116)
 ROT = '\\multirow{3}{*}{\\rotatebox[origin=c]{90}{\\shortstack{%s}}}'
 t = []
 for key, name in (('fgema_cpnt', 'MCGEMA\\\\(4 cores)'), ('gema_cpnt', 'GEMA\\\\\\cite{sharei2024gema}$^{*}$')):
     for k, E in enumerate((2, 10, 50)):
         lead = (ROT % name) + ' & ' + (ROT % 'Error\\\\Percentage') if k == 0 else ' & '
         t.append('%s & %d\\%% & %s \\\\ %s' % (lead, E, ' & '.join(f3(by[(L, E)][key]) for L in LS),
-                                         '\\cline{3-10}' if k < 2 else '\\hline'))
+                                         '\\cline{3-14}' if k < 2 else '\\hline'))
 open(os.path.join(ROOT, 'tables', 'tab_cpnt_rows.tex'), 'w').write('\n'.join(t) + '\n')
 
 # Table: speedup per length and error (rotated error label, as above)
@@ -172,7 +191,7 @@ t = []
 for k, E in enumerate((2, 10, 50)):
     lead = (ROT % 'Error\\\\Percentage') if k == 0 else ''
     t.append('%s & %d\\%% & %s \\\\ %s' % (lead, E, ' & '.join('%.2f' % by[(L, E)]['speedup'] for L in LS),
-                                     '\\cline{2-9}' if k < 2 else '\\hline'))
+                                     '\\cline{2-13}' if k < 2 else '\\hline'))
 avg = [statistics.mean(by[(L, E)]['speedup'] for E in (2, 10, 50)) for L in LS]
 t.append('\\multicolumn{2}{l|}{Average} & %s \\\\' % ' & '.join('%.2f' % a for a in avg))
 open(os.path.join(ROOT, 'tables', 'tab_speedup_rows.tex'), 'w').write('\n'.join(t) + '\n')
@@ -198,6 +217,8 @@ allspd = [r['speedup'] for r in rows]
 mism = sum(r['mismatches'] for r in rows)
 cmds = {
     'SpdTwentyOne': '%.2f' % s21, 'SpdTenTwentyFour': '%.2f' % s1024,
+    'SpdFourOneOneSix': '%.2f' % statistics.mean(by[(4116, E)]['speedup'] for E in (2, 10, 50)),
+    'NumMainSets': str(len(MAIN)),
     'SpdMin': '%.2f' % min(allspd), 'SpdMax': '%.2f' % max(allspd),
     'SpdMeanMain': '%.2f' % statistics.mean(by[k]['speedup'] for k in MAIN),
     'NumPoints': str(len(rows)), 'NumReadsTotal': '{:,}'.format(READS * len(rows)),

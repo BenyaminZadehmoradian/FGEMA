@@ -31,9 +31,14 @@ references.bib
 * **MCGEMA**: this repository at commit `6e4cdfc`, simulated with ISim by
   `scripts/run_pkg_point.sh` (the package testbench; only the length constants change
   for each read set). The 1,024-nt, 2 % point reproduces the README's 49,614 cycles.
-* **GEMA**: GEMA's original RTL and testbench, simulated on the same read sets.
+* **GEMA**: GEMA's original RTL and testbench, simulated on the same read sets
+  (21 to 4,116 nt). Counted as in GEMA's paper (sum of the per-read cycle counts, i.e.
+  the whole batch minus 509 reset/start-up cycles) the runs give GEMA's printed Table VI
+  values for 32 of the 33 sets; the exception is 42 nt / 2 % (4.231 vs 4.239). For
+  100 and 756 nt the `_V2` read sets are used (`RS=V2 scripts/run_pkg_point.sh`), the
+  version with which GEMA's printed values are reproduced.
 * **Correctness**: every read is compared with GEMA (found/not-found, Low/High of
-  found reads): identical for all 16,500 reads except read 0 of the 42-nt 2 % set, an
+  found reads): identical for all 22,500 reads except read 0 of the 42-nt 2 % set, an
   exact read that GEMA reports as not found there but finds in the 10 % set (same
   sequence); MCGEMA finds it in both.
 * **Frequency**: post-PAR static timing (TRCE) of the pinned implementation

@@ -2,7 +2,7 @@
 \begin{tikzpicture}
 \begin{semilogxaxis}[gemastyle, cycle list name=gemacycle,
   xlabel={Read length (NT)}, ylabel={Throughput (Mbp/s)},
-  xtick={21,42,95,250,756,1024}, xticklabels={21,42,95,250,756,1024}, ymin=0]
+  xtick={21,42,95,250,756,2048,4116}, xticklabels={21,42,95,250,756,2048,4116}, ymin=0]
 \addplot table [x=L, y=gema_mbps]  {data/speedup_e2.csv};  \addlegendentry{GEMA}
 \addplot table [x=L, y=fgema_mbps] {data/speedup_e2.csv};  \addlegendentry{MCGEMA (4 cores)}
 \end{semilogxaxis}

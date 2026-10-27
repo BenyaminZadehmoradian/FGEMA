@@ -41,7 +41,7 @@ The proposed MCGEMA accelerator was described using the Verilog hardware descrip
 
 where $CL$ is the column activation delay of the DDR memory in units of clock cycles, and $T$ is the clock period of the memory. The memory model assumes bursts of eight words and charges this latency again after every burst, which is the behaviour of a DDR4 burst read once the row is open \cite{micron2021ddr4}. It does not model row activations or refresh. This is optimistic for random accesses. Most of GEMA's external accesses are bursts (the prefetching block streams consecutive CPO rows), and the accelerator is the only user of its memory interfaces, so there is no contention from other masters \cite{feng2025banded}; the model, however, remains the same for GEMA and MCGEMA, and a row-aware model would add latency to both. The clock period of the cycle counts is 10\,ns, and the cycle counts do not depend on the clock the implementation reaches. All runs, scripts and the per-read comparison are part of the public package \cite{fgema2026repo}. In addition to a comparison with GEMA, the mapping throughput of the MCGEMA accelerator is also compared with that of recent FPGA-based exact mappers.
 
-The read sets are those of GEMA \cite{sharei2024gema}: sets of 500 reads randomly selected from the reference genome, with lengths of 21, 32, 42, 95, 250, 756, and 1,024 nucleotides and error rates of 2\%, 10\%, and 50\% (one flipped nucleotide in that share of the reads; e.g., with a 10\% error rate, 50 of the 500 reads have one flipped nucleotide), and, for the comparison with other mappers, sets of 36, 100, 101, 105, 151, and 168 nucleotides with 2\% and 50\% error: \NumPoints{} sets and \NumReadsTotal{} reads in total. The 2\% error rate is representative of current short-read sequencing; 50\% is an extreme case that shows that the design also handles many mismatches.
+The read sets are those of GEMA \cite{sharei2024gema}: sets of 500 reads randomly selected from the reference genome, with lengths of 21, 32, 42, 95, 250, 756, 1,024, 1,071, 2,048, 4,096, and 4,116 nucleotides and error rates of 2\%, 10\%, and 50\% (one flipped nucleotide in that share of the reads; e.g., with a 10\% error rate, 50 of the 500 reads have one flipped nucleotide), and, for the comparison with other mappers, sets of 36, 100, 101, 105, 151, and 168 nucleotides with 2\% and 50\% error: \NumPoints{} sets and \NumReadsTotal{} reads in total. For 100 and 756 nucleotides, GEMA's data include a second version of each set; we use that version, because it is the one with which GEMA's testbench reproduces GEMA's published results. The 2\% error rate is representative of current short-read sequencing; 50\% is an extreme case that shows that the design also handles many mismatches.
 
 \textbf{Correctness.} For every read of every set, the found/not-found decision of MCGEMA and, for every found read, its Low and High indexes are compared with GEMA's. They are identical for all reads except one: read 0 of the 42-nucleotide set with 2\% error is an exact read (it is not among the reads with an injected error, and it is the same sequence as read 0 of the 10\% set), which GEMA's testbench reports as not found in the 2\% set but as found at index 3,028,982 in the 10\% set; MCGEMA finds it at that index in both sets.
 
@@ -59,21 +59,22 @@ where $\#ClockCycles$ counts every clock from the start of the simulation, inclu
   \caption{The Average Clock Cycles Needed for Processing 1 NT, GEMA vs MCGEMA}
   \label{tab:clock-cycles-per-nt}
   \footnotesize
+  \setlength{\tabcolsep}{4.2pt}
   \renewcommand{\arraystretch}{1.5}
-  \begin{tabular}{c|c|c|ccccccc}
+  \begin{tabular}{c|c|c|ccccccccccc}
     \hline
-    \multicolumn{3}{l|}{Length of Reads} & 21 & 32 & 42 & 95 & 250 & 756 & 1024 \\
+    \multicolumn{3}{l|}{Length of Reads} & 21 & 32 & 42 & 95 & 250 & 756 & 1024 & 1071 & 2048 & 4096 & 4116 \\
     \hline
     \tabinput{tables/tab_cpnt_rows.tex}
-    \multicolumn{3}{l|}{Number of Reads in Each Set} & 500 & 500 & 500 & 500 & 500 & 500 & 500 \\
+    \multicolumn{3}{l|}{Number of Reads in Each Set} & 500 & 500 & 500 & 500 & 500 & 500 & 500 & 500 & 500 & 500 & 500 \\
     \hline
   \end{tabular}
 
   \vspace{0.3em}\raggedright\footnotesize
-  $^{*}$Measured in this work with GEMA's original RTL and testbench on the same read sets; the values differ from those printed in \cite{sharei2024gema} by less than 1\%.
+  $^{*}$Measured in this work with GEMA's original RTL and testbench on the same read sets, counting the whole batch from the start of the simulation as for MCGEMA. The values printed in \cite{sharei2024gema} divide the sum of the per-read cycle counts, which leaves out 509 cycles of reset and start-up; counted that way, our measurements give the printed values for every set except the 42-nucleotide set with 2\% error (4.231 versus 4.239).
 \end{table}
 
-Table~\ref{tab:clock-cycles-per-nt} and Table~\ref{tab:speedup} show that the four-core MCGEMA is \SpdMin{} to \SpdMax{} times faster than GEMA for every read length and error rate (\SpdMeanMain{} on average over the 21 sets of Table~\ref{tab:clock-cycles-per-nt}): \SpdTwentyOne{}$\times$ on average for 21-nucleotide reads and \SpdTenTwentyFour{}$\times$ for 1,024-nucleotide reads. The speedup varies little with the read length (Figure~\ref{fig:speedup}): because the memory channels are shared per request (Section~\ref{sec:proposed-architecture}), the long prefetching phase of one core does not block the others. The remaining decrease from short to long reads comes from the external memory: long reads spend most of their time in the prefetching block, whose accesses all go to the two DRAM channels, which the four cores share. Figure~\ref{fig:throughput} shows the resulting throughput, which grows with the read length for both accelerators.
+Table~\ref{tab:clock-cycles-per-nt} and Table~\ref{tab:speedup} show that the four-core MCGEMA is \SpdMin{} to \SpdMax{} times faster than GEMA for every read length and error rate (\SpdMeanMain{} on average over the \NumMainSets{} sets of Table~\ref{tab:clock-cycles-per-nt}): \SpdTwentyOne{}$\times$ on average for 21-nucleotide reads, \SpdTenTwentyFour{}$\times$ for 1,024-nucleotide reads and \SpdFourOneOneSix{}$\times$ for 4,116-nucleotide reads. Because the memory channels are shared per request (Section~\ref{sec:proposed-architecture}), the long prefetching phase of one core does not block the others, and the speedup decreases only slowly with the read length (Figure~\ref{fig:speedup}). The decrease comes from the external memory: long reads spend most of their time in the prefetching block, whose accesses all go to the two DRAM channels, which the four cores share. The lowest speedup, \SpdMin{}, is measured for 4,116-nucleotide reads with 50\% error: at this length GEMA needs 17\% fewer cycles with 50\% than with 2\% error, whereas MCGEMA needs only 2.4\% fewer. Figure~\ref{fig:throughput} shows the resulting throughput, which grows with the read length for both accelerators.
 
 \begin{table}[htbp]
   \centering
@@ -81,9 +82,9 @@ Table~\ref{tab:clock-cycles-per-nt} and Table~\ref{tab:speedup} show that the fo
   \label{tab:speedup}
   \footnotesize
   \renewcommand{\arraystretch}{1.5}
-  \begin{tabular}{c|c|ccccccc}
+  \begin{tabular}{c|c|ccccccccccc}
     \hline
-    \multicolumn{2}{l|}{Length of Reads} & 21 & 32 & 42 & 95 & 250 & 756 & 1024 \\
+    \multicolumn{2}{l|}{Length of Reads} & 21 & 32 & 42 & 95 & 250 & 756 & 1024 & 1071 & 2048 & 4096 & 4116 \\
     \hline
     \tabinput{tables/tab_speedup_rows.tex}
     \hline
@@ -215,5 +216,5 @@ Finally, Tables~\ref{tab:sota-platforms} and~\ref{tab:sota-comparison} compare t
   \end{tabular}
 
   \vspace{0.3em}\raggedright\footnotesize
-  $^{\dagger}$Optimistically extracted from the graphs of these references. $^{\varrho}$Reported as execution time and converted to throughput. $^{\varkappa}$Estimated for single-core throughput. $^{\S}$Measured in this work (GEMA's RTL and testbench, same read sets); within 1\% of the values in \cite{sharei2024gema}. MCGEMA: four cores at 100\,MHz, 500 reads per set.
+  $^{\dagger}$Optimistically extracted from the graphs of these references. $^{\varrho}$Reported as execution time and converted to throughput. $^{\varkappa}$Estimated for single-core throughput. $^{\S}$Measured in this work (GEMA's RTL and testbench, same read sets, whole batch); see the note of Table~\ref{tab:clock-cycles-per-nt}. MCGEMA: four cores at 100\,MHz, 500 reads per set.
 \end{table}
