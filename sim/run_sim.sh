@@ -21,6 +21,8 @@ case "$VARIANT" in
 esac
 [ -f "$ROOT/data/unpacked/SRAM_10M.txt" ] || "$ROOT/data/unpack.sh"
 
+. "$ROOT/sim/gcc14.sh"     # GCC >= 14: see that file
+
 RUN=$ROOT/run_$VARIANT
 rm -rf "$RUN" && mkdir -p "$RUN" && cd "$RUN"
 ln -s "$ROOT"/data/unpacked/* .     # memory images and reads, opened by name

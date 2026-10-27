@@ -1,0 +1,10 @@
+% Busy fraction of the busier DRAM channel vs number of cores, 2% error; data/nc_L*.csv
+\begin{tikzpicture}
+\begin{axis}[gemastyle, cycle list name=gemacycle,
+  xlabel={Number of cores}, ylabel={DRAM channel busy (\%)}, xtick={1,...,8}, ymin=0, ymax=100,
+  legend style={at={(0.98,0.02)}, anchor=south east}]
+\addplot table [x=NC, y expr=100*\thisrow{busy}] {data/nc_L21.csv};   \addlegendentry{$L = 21$}
+\addplot table [x=NC, y expr=100*\thisrow{busy}] {data/nc_L250.csv};  \addlegendentry{$L = 250$}
+\addplot table [x=NC, y expr=100*\thisrow{busy}] {data/nc_L1024.csv}; \addlegendentry{$L = 1024$}
+\end{axis}
+\end{tikzpicture}

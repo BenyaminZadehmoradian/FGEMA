@@ -1,0 +1,9 @@
+% Throughput (Mbp/s at 100 MHz) of GEMA and MCGEMA vs read length, 2% error; data/speedup_e2.csv
+\begin{tikzpicture}
+\begin{semilogxaxis}[gemastyle, cycle list name=gemacycle,
+  xlabel={Read length (NT)}, ylabel={Throughput (Mbp/s)},
+  xtick={21,42,95,250,756,1024}, xticklabels={21,42,95,250,756,1024}, ymin=0]
+\addplot table [x=L, y=gema_mbps]  {data/speedup_e2.csv};  \addlegendentry{GEMA}
+\addplot table [x=L, y=fgema_mbps] {data/speedup_e2.csv};  \addlegendentry{MCGEMA (4 cores)}
+\end{semilogxaxis}
+\end{tikzpicture}

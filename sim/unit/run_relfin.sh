@@ -14,6 +14,7 @@
 set -euo pipefail
 ISE=/opt/Xilinx/14.7/ISE_DS/settings64.sh
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+. "$ROOT/sim/gcc14.sh"     # GCC >= 14: see that file
 RUN=$ROOT/run_unit_relfin
 rm -rf "$RUN" && mkdir -p "$RUN" && cd "$RUN"
 printf 'verilog work "%s"\nverilog work "%s"\nverilog work "%s"\n' \

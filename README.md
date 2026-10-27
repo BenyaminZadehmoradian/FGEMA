@@ -60,6 +60,7 @@ sim/        behavioural simulation (ISim)
             isim_run.tcl   ISim batch script
             run_sim.sh     compile, run and check, in one command
             unit/          tb_relfin.v + run_relfin.sh: unit test of the layer-release fix
+            gcc14.sh       makes ISim's C compile work with GCC >= 14 (used by both scripts)
             check_results.py   per-read comparison with GEMA's output
             expected_L1024_500_2.txt   GEMA's answer for every read
             ip/            CoreGen wrappers of the 11 layer-memory IP cores + ROM contents (.mif)
@@ -70,6 +71,9 @@ impl/       implementation on package pins
             ip/            netlists (.ngc) of the 11 layer-memory IP cores
 data/       inputs, xz-compressed (genome, transformed index, 21 prediction tables,
             the read set), sha256 lists and unpack.sh
+paper/      the paper on this design (revision of MCGEMA for ACM TRETS): LaTeX source,
+            generated tables and data, plots, and the PDFs in paper/pdf/ (marked-up and
+            clean); see paper/README.md
 docs/       fgema_architecture.svg/.png (Fig. 1) and modules/: one document per module
             (modules/README.md is the index) and the figures, SVG + PNG
             fig02 mc_pins, fig03 mc_buffer, fig04 mc_sched, fig05 mc_start, fig06 mc_result,
@@ -150,6 +154,8 @@ per-core debug outputs from mc_top's port list; the testbench does not use them.
   GEMA does not find, GEMA does not define Low and High (`-`).
 * The layer-release fix has its own unit test, because this read set never produces a
   range violation inside a layer: `./sim/unit/run_relfin.sh` (see "Layer release fix").
+* With GCC 14 or newer, ISim's generated C no longer compiles by default; `sim/gcc14.sh`
+  (used automatically by the scripts) adds `-fpermissive` through `GCC_EXEC_PREFIX`.
 * fuse prints some `Port ... is not connected` warnings, and ISim prints a few
   `blk_mem_gen_v7_3 WARNING: Address ... is outside range` lines from GEMA's block
   memories. Both are expected.
