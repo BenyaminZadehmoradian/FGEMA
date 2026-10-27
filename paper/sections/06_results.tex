@@ -5,64 +5,54 @@
 
 The proposed MCGEMA accelerator was described using the Verilog hardware description language. The models within the accelerator E-RMI learned-index were trained on a reference genome consisting of 10 million nucleotides when $K$ was set to 21. This reference sequence was derived from chromosome 1 of the human genome assembly GRCh38.p14 \cite{ncbi2022grch38}. For the evaluation, the design was synthesized and mapped onto a Xilinx XC7K410T FPGA device using the ISE Design Suite. Table~\ref{tab:resource-utilization} contains the resource utilization for this implementation.
 
-\new{\textbf{Implementation.} The four-core design was implemented with ISE~14.7 (XST, MAP, PAR) on the XC7K410T-3 (FBG900) with every functional signal of the accelerator on a real package pin (466 of the 500 bonded IOBs: host interface, result stream, and the two DRAM channels and two IIT interfaces), so that the reported clock includes realistic pin placement. The only timing constraint is a 10\,ns clock period. Over four placement seeds the maximum frequency is 98.62--100.00\,MHz (median 98.95\,MHz); the build used for Table~\ref{tab:resource-utilization} meets 100\,MHz with zero timing errors. The block RAM is reported both as RAMB36/RAMB18 primitives and as BRAM tiles (a RAMB36, or two RAMB18), as Reviewer~3 suggested.}
+\textbf{Implementation.} The four-core design was implemented with ISE~14.7 (XST, MAP, PAR) on the XC7K410T-3 (FBG900) with every functional signal of the accelerator on a real package pin (466 of the 500 bonded IOBs: host interface, result stream, and the two DRAM channels and two IIT interfaces), so that the reported clock includes realistic pin placement. The only timing constraint is a 10\,ns clock period. Over four placement seeds the maximum frequency is 98.62--100.00\,MHz (median 98.95\,MHz); the build used for Table~\ref{tab:resource-utilization} meets 100\,MHz with zero timing errors. The block RAM is reported both as RAMB36/RAMB18 primitives and as BRAM tiles (a RAMB36, or two RAMB18).
 
 \begin{table}[htbp]
   \centering
   \caption{Resource Utilization}
   \label{tab:resource-utilization}
   \small
-  \begin{tabular}{l rr rr rr}
+  \begin{tabular}{l rr rr}
     \toprule
-     & \multicolumn{2}{c}{GEMA \cite{sharei2024gema}} & \multicolumn{2}{c}{\old{MCGEMA (submitted, 3 cores)}} & \multicolumn{2}{c}{\new{MCGEMA (4 cores)}} \\
-    \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
-     & Used & Util. & \old{Used} & \old{Util.} & \new{Used} & \new{Util.} \\
+     & \multicolumn{2}{c}{GEMA \cite{sharei2024gema}} & \multicolumn{2}{c}{MCGEMA (4 cores)} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+     & Used & Util. & Used & Util. \\
     \midrule
-    Slices (63,550)            & 7,268  & 11\% & \old{13,876} & \old{22\%} & \new{17,576} & \new{28\%} \\
-    Slice Registers (508,400)  & 5,321  & 1\%  & \old{21,728} & \old{4\%}  & \new{24,317} & \new{5\%}  \\
-    Slice LUTs (254,200)       & 18,244 & 7\%  & \old{35,695} & \old{14\%} & \new{47,815} & \new{19\%} \\
-    RAMB36E1 (795)             & 389    & 49\% & \old{394}    & \old{49\%} & \new{393}    & \new{49\%} \\
-    RAMB18E1 (1,590)           & 86     & 5\%  & \old{86}     & \old{5\%}  & \new{86}     & \new{5\%}  \\
-    \new{BRAM tiles (795)}     & \new{432} & \new{54\%} & & & \new{436} & \new{55\%} \\
-    DSP48E1s (1,540)           & 120    & 8\%  & \old{360}    & \old{23\%} & \new{544}    & \new{35\%} \\
-    \new{Bonded IOBs (500)}    & \new{--} & & & & \new{466} & \new{93\%} \\
+    Slices (63,550)            & 7,268  & 11\% & 17,576 & 28\% \\
+    Slice Registers (508,400)  & 5,321  & 1\%  & 24,317 & 5\%  \\
+    Slice LUTs (254,200)       & 18,244 & 7\%  & 47,815 & 19\% \\
+    RAMB36E1 (795)             & 389    & 49\% & 393    & 49\% \\
+    RAMB18E1 (1,590)           & 86     & 5\%  & 86     & 5\%  \\
+    BRAM tiles (795)           & 432    & 54\% & 436    & 55\% \\
+    DSP48E1s (1,540)           & 120    & 8\%  & 544    & 35\% \\
+    Bonded IOBs (500)          & --     &      & 466    & 93\% \\
     \midrule
-    Maximum Frequency          & \multicolumn{2}{c}{100 MHz} & \multicolumn{2}{c}{\old{100 MHz}} & \multicolumn{2}{c}{\new{100 MHz}} \\
+    Maximum Frequency          & \multicolumn{2}{c}{100 MHz} & \multicolumn{2}{c}{100 MHz} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\old{For the performance evaluation, first, we compare the speed of the MCGEMA accelerator with that of the GEMA in mapping identical sets of reads. Both accelerators use the same amount of on-chip and off-chip memory resources and employ DDR4 3200 as the main off-chip memory. This evaluation aims to assess the efficiency of the resource-sharing technique implemented in the MCGEMA accelerator, particularly in terms of its impact on performance improvement. To conduct this study, we used post-place-and-route simulations to measure the speed of the MCGEMA accelerator in mapping different sets of reads. The results for the GEMA accelerator were directly obtained from \cite{sharei2024gema}. Also, the DRAM access overhead (in the cases of accessing random locations of the memory) was estimated using \cite{micron2021ddr4}}
-
-\new{\textbf{Performance evaluation.} We compare the speed of MCGEMA with that of GEMA in mapping identical sets of reads. Both accelerators use the same on-chip memory content and the same external memory interface, with DDR4-3200 as the main off-chip memory. The number of clock cycles needed to map a set of reads is obtained by cycle-accurate simulation (Xilinx ISim) of the complete RTL with GEMA's own testbench: the published design is simulated as it is, and the GEMA numbers are measured, not copied, by simulating GEMA's original RTL with its original testbench on the same read sets. Both therefore use exactly the same memory model, in which the DRAM access overhead of a random access is estimated as in \cite{sharei2024gema} using \cite{micron2021ddr4}}
+\textbf{Performance evaluation.} We compare the speed of MCGEMA with that of GEMA in mapping identical sets of reads. Both accelerators use the same on-chip memory content and the same external memory interface, with DDR4-3200 as the main off-chip memory. The number of clock cycles needed to map a set of reads is obtained by cycle-accurate simulation (Xilinx ISim) of the complete RTL with GEMA's own testbench: the design is simulated as it is, and the GEMA numbers are measured, not copied, by simulating GEMA's original RTL with its original testbench on the same read sets. Both therefore use exactly the same memory model, in which the DRAM access overhead of a random access is estimated as in \cite{sharei2024gema} using \cite{micron2021ddr4}
 
 \begin{equation}
   \label{eq:read-latency}
   ReadLatency = CL \times T
 \end{equation}
 
-where $CL$ is the column activation delay of the DDR memory in units of clock cycles, and $T$ is the clock period of the memory. \new{The memory model assumes bursts of eight words and charges this latency again after every burst, which is the behaviour of a DDR4 burst read once the row is open \cite{micron2021ddr4}. It does not model row activations or refresh. Reviewer~3 noted that this is optimistic for random accesses. Most of GEMA's external accesses are bursts (the prefetching block streams consecutive CPO rows), and the accelerator is the only user of its memory interfaces, so there is no contention from other masters \cite{feng2025banded}; the model, however, remains the same for GEMA and MCGEMA, and a row-aware model would add latency to both. The clock period of the cycle counts is 10\,ns, and the cycle counts do not depend on the clock the implementation reaches. All runs, scripts and the per-read comparison are part of the public package \cite{fgema2026repo}.} In addition to a comparison with GEMA, the mapping throughput of the MCGEMA accelerator is also compared with that of recent FPGA-based exact mappers.
+where $CL$ is the column activation delay of the DDR memory in units of clock cycles, and $T$ is the clock period of the memory. The memory model assumes bursts of eight words and charges this latency again after every burst, which is the behaviour of a DDR4 burst read once the row is open \cite{micron2021ddr4}. It does not model row activations or refresh. This is optimistic for random accesses. Most of GEMA's external accesses are bursts (the prefetching block streams consecutive CPO rows), and the accelerator is the only user of its memory interfaces, so there is no contention from other masters \cite{feng2025banded}; the model, however, remains the same for GEMA and MCGEMA, and a row-aware model would add latency to both. The clock period of the cycle counts is 10\,ns, and the cycle counts do not depend on the clock the implementation reaches. All runs, scripts and the per-read comparison are part of the public package \cite{fgema2026repo}. In addition to a comparison with GEMA, the mapping throughput of the MCGEMA accelerator is also compared with that of recent FPGA-based exact mappers.
 
-\old{All studies were conducted using one set of 10K reads and seven sets of 500 reads, randomly selected from the reference genome. These reads varied in length, consisting of sequences that were 21, 32, 42, 95, 250, 756, and 1,024 nucleotides long. Additionally, the error rates of 2\%, 10\%, and 50\% (flipping in one NT) were injected into the read sets to assess the system's ability to handle mismatches. For example, with a 10\% error rate, 50 out of 500 reads were randomly selected, and one nucleotide in each was flipped to simulate sequencing errors. This process ensured mismatches for assessing the error-handling capability of the proposed system.}
+The read sets are those of GEMA \cite{sharei2024gema}: sets of 500 reads randomly selected from the reference genome, with lengths of 21, 32, 42, 95, 250, 756, and 1,024 nucleotides and error rates of 2\%, 10\%, and 50\% (one flipped nucleotide in that share of the reads; e.g., with a 10\% error rate, 50 of the 500 reads have one flipped nucleotide), and, for the comparison with other mappers, sets of 36, 100, 101, 105, 151, and 168 nucleotides with 2\% and 50\% error: \NumPoints{} sets and \NumReadsTotal{} reads in total. The 2\% error rate is representative of current short-read sequencing; 50\% is an extreme case that shows that the design also handles many mismatches.
 
-\new{The read sets are those of GEMA \cite{sharei2024gema}: sets of 500 reads randomly selected from the reference genome, with lengths of 21, 32, 42, 95, 250, 756, and 1,024 nucleotides and error rates of 2\%, 10\%, and 50\% (one flipped nucleotide in that share of the reads; e.g., with a 10\% error rate, 50 of the 500 reads have one flipped nucleotide), and, for the comparison with other mappers, sets of 36, 100, 101, 105, 151, and 168 nucleotides with 2\% and 50\% error: \NumPoints{} sets and \NumReadsTotal{} reads in total. The 2\% error rate is representative of current short-read sequencing; 50\% is an extreme case that shows that the design also handles many mismatches.}
-
-\new{\textbf{Correctness.} For every read of every set, the found/not-found decision of MCGEMA and, for every found read, its Low and High indexes are compared with GEMA's. They are identical for all reads except one: read 0 of the 42-nucleotide set with 2\% error is an exact read (it is not among the reads with an injected error, and it is the same sequence as read 0 of the 10\% set), which GEMA's testbench reports as not found in the 2\% set but as found at index 3,028,982 in the 10\% set; MCGEMA finds it at that index in both sets.}
+\textbf{Correctness.} For every read of every set, the found/not-found decision of MCGEMA and, for every found read, its Low and High indexes are compared with GEMA's. They are identical for all reads except one: read 0 of the 42-nucleotide set with 2\% error is an exact read (it is not among the reads with an injected error, and it is the same sequence as read 0 of the 10\% set), which GEMA's testbench reports as not found in the 2\% set but as found at index 3,028,982 in the 10\% set; MCGEMA finds it at that index in both sets.
 
 \subsection{Results}
 
-\old{To compare the performance of the MCGEMA with that of the GEMA, the average number of clock cycles required to process one (NT) using each accelerator is obtained from}
-
-\old{Equation (2): AverageClockCyclesPerNT = (\#ClockCycles of C1 + C2 + C3) divided by (\#Reads $\times$ ReadLength $\times$ 3)}
-
-\old{where the symbols are self-explanatory. The results for this comparison are shown in Table~2. Based on the figures, the proposed MCGEMA accelerator significantly reduces the average processing time without notably exceeding the memory usage of the GEMA (Tables~1 and 2). The outperformance is attributed to the efficient sharing of the memory resources across the cores and optimizing the resource allocation. Specifically, MCGEMA performed 2.6 times faster than the GEMA when mapping reads of length 21.}
-
-\new{To compare the performance of MCGEMA with that of GEMA, the average number of clock cycles needed to process one nucleotide (NT) is obtained from the wall-clock cycle count of the whole batch, as in \cite{sharei2024gema}:
+To compare the performance of MCGEMA with that of GEMA, the average number of clock cycles needed to process one nucleotide (NT) is obtained from the wall-clock cycle count of the whole batch, as in \cite{sharei2024gema}:
 \begin{equation}
   \label{eq:avg-clock-cycles-per-nt}
   AverageClockCyclesPerNT = \frac{\#ClockCycles}{(\#Reads) \times (ReadLength)}
 \end{equation}
-where $\#ClockCycles$ counts every clock from the start of the simulation, including reset, configuration and the filling of the buffers, to the clock in which the last of the 500 results is delivered. The metric of the submitted version averaged the cycle counts of the individual cores; that hides the time in which cores wait for each other or for their input, and is replaced here by the time the whole batch takes. The speedup is the ratio of the execution times, $Speedup = AverageClockCyclesPerNT_{GEMA} / AverageClockCyclesPerNT_{MCGEMA}$ at the same clock frequency (both designs run at 100\,MHz), so that a value larger than one means that MCGEMA is faster.}
+where $\#ClockCycles$ counts every clock from the start of the simulation, including reset, configuration and the filling of the buffers, to the clock in which the last of the 500 results is delivered. Using the time of the whole batch, rather than an average over the cores, includes the time in which cores wait for each other or for their input. The speedup is the ratio of the execution times, $Speedup = AverageClockCyclesPerNT_{GEMA} / AverageClockCyclesPerNT_{MCGEMA}$ at the same clock frequency (both designs run at 100\,MHz), so that a value larger than one means that MCGEMA is faster.
 
 \begin{table}[htbp]
   \centering
@@ -81,18 +71,11 @@ where $\#ClockCycles$ counts every clock from the start of the simulation, inclu
   \end{tabular}
 
   \vspace{0.3em}\raggedright\footnotesize
-  \new{$^{*}$Measured in this work with GEMA's original RTL and testbench on the same read sets; the values differ from those printed in \cite{sharei2024gema} by less than 1\%.}
+  $^{*}$Measured in this work with GEMA's original RTL and testbench on the same read sets; the values differ from those printed in \cite{sharei2024gema} by less than 1\%.
 \end{table}
 
-\old{In Table~\ref{tab:clock-cycles-per-nt}, some performance degradation is observed for reads of length 756 and 1024. This degradation originates from possible invoking of both the E-RMI and the prefetching block during the mapping process when the read length exceeds one chunk. Transferring the mapping task to the prefetching block, particularly for longer reads, introduces delays that can stall processing of other cores in the multi-core architecture. The extended processing time in the prefetching block disrupts the system timing balance, as it requires a longer time to complete. This imbalance prevents the system from allocating memory resources to other cores until the prefetching block current task is fully processed. As a result, other cores are left idle, reducing the overall system efficiency. It is, however, important to note that exact read mapping is primarily beneficial for short reads. In this context, the proposed MCGEMA still demonstrates significant performance improvements despite the degradation observed with longer reads. The ability to efficiently map short reads remains the primary application for this system, and the three-core accelerator continues to offer substantial advantages over alternatives such as the GEMA accelerator. Also, using the results of Table~\ref{tab:clock-cycles-per-nt}, a visual illustration of the performance rates of MCGEMA is given in Figure~13. The performance rates were calculated using}
+Table~\ref{tab:clock-cycles-per-nt} and Table~\ref{tab:speedup} show that the four-core MCGEMA is \SpdMin{} to \SpdMax{} times faster than GEMA for every read length and error rate (\SpdMeanMain{} on average over the 21 sets of Table~\ref{tab:clock-cycles-per-nt}): \SpdTwentyOne{}$\times$ on average for 21-nucleotide reads and \SpdTenTwentyFour{}$\times$ for 1,024-nucleotide reads. The speedup varies little with the read length (Figure~\ref{fig:speedup}): because the memory channels are shared per request (Section~\ref{sec:proposed-architecture}), the long prefetching phase of one core does not block the others. The remaining decrease from short to long reads comes from the external memory: long reads spend most of their time in the prefetching block, whose accesses all go to the two DRAM channels, which the four cores share. Figure~\ref{fig:throughput} shows the resulting throughput, which grows with the read length for both accelerators.
 
-\old{Equation (3): Performance Rate = AverageClockCyclesPerNT of MCGEMA divided by AverageClockCyclesPerNT of GEMA}
-
-\oldfig{Figure 13 (``The average ratio of clock cycles required to process one NT in the proposed accelerator to GEMA accelerator''). Removed as suggested by Reviewer~3 (it repeated Table~2); the speedup is given in Table~\ref{tab:speedup} and Figure~\ref{fig:speedup}.}
-
-\new{Table~\ref{tab:clock-cycles-per-nt} and Table~\ref{tab:speedup} show that the four-core MCGEMA is \SpdMin{} to \SpdMax{} times faster than GEMA for every read length and error rate (\SpdMeanMain{} on average over the 21 sets of Table~\ref{tab:clock-cycles-per-nt}): \SpdTwentyOne{}$\times$ on average for 21-nucleotide reads and \SpdTenTwentyFour{}$\times$ for 1,024-nucleotide reads. These numbers replace the 161\% (2.6$\times$) and 1\% improvements reported in the abstract and introduction of the submitted version. Unlike the submitted design, which became slower than GEMA for 756- and 1,024-nucleotide reads with 2\% and 10\% errors (as Reviewer~3 pointed out), the speedup now varies little with the read length (Figure~\ref{fig:speedup}). The submitted design lost its advantage for long reads because a core that entered the last layer and the prefetching block held the external memory for the whole stage (Section~\ref{sec:proposed-architecture}); with per-request sharing of the memory channels, the long phase of one core no longer blocks the others. The remaining decrease from short to long reads comes from the external memory: long reads spend most of their time in the prefetching block, whose accesses all go to the two DRAM channels, which the four cores share. Figure~\ref{fig:throughput} shows the resulting throughput, which grows with the read length for both accelerators.}
-
-\new{
 \begin{table}[htbp]
   \centering
   \caption{Speedup of MCGEMA (four cores) over GEMA}
@@ -120,11 +103,10 @@ where $\#ClockCycles$ counts every clock from the start of the simulation, inclu
   \caption{Throughput of GEMA and MCGEMA (four cores) at 100\,MHz for reads with 2\% error.}
   \label{fig:throughput}
 \end{figure}
-}
 
-\new{\subsection{Scalability with the Number of Cores}
+\subsection{Scalability with the Number of Cores}
 
-The reviewers asked whether more than three cores would help, and asked for an analysis (e.g., a roofline model) that shows whether the scalability is limited by computation or by memory bandwidth. Because the design is parameterised in the number of cores, we simulated it with one to eight cores, and measured, with an observe-only monitor in the testbench, how many clock cycles each DRAM channel is busy (a request has been issued and its answer has not yet returned). Table~\ref{tab:nc} and Figures~\ref{fig:nc} and~\ref{fig:busy} show the results for 2\% error.
+To find what limits the scalability of the design---computation, the bandwidth of the external memory, or the shared on-chip memory---we use the fact that the design is parameterised in the number of cores: we simulated it with one to eight cores, and measured, with an observe-only monitor in the testbench, how many clock cycles each DRAM channel is busy (a request has been issued and its answer has not yet returned). Table~\ref{tab:nc} and Figures~\ref{fig:nc} and~\ref{fig:busy} show the results for 2\% error.
 
 \begin{table*}[htbp]
   \centering
@@ -157,7 +139,7 @@ The reviewers asked whether more than three cores would help, and asked for an a
   \label{fig:busy}
 \end{figure}
 
-The results identify two different limits. For long reads, the design becomes memory-bound: with 1,024-nucleotide reads the busier DRAM channel is in use in 68\% of the cycles with four cores and in \BusyEightTenTwentyFour\% with eight, and the speedup grows from 3.28 to only 5.37 between four and eight cores. In roofline terms, the long reads sit on the bandwidth roof of GEMA's two DRAM channels, and more cores need more memory bandwidth, not more logic. For short reads, the limit is the shared on-chip memory: 21-nucleotide reads never leave the E-RMI layers, the busier channel is in use in at most \BusyEightTwentyOne\% of the cycles, and yet the speedup saturates at about five cores (4.88 with six cores, 5.09 with eight). Here the cores queue for the memory of layer 0, which can serve one core at a time and which every chunk needs for about 30 cycles of a roughly 150-cycle chunk (Figure~\ref{fig:layer-time-contribution}); this bounds the throughput at about five chunks in flight. This is the same reasoning that set three stages in the submitted design, applied to the layer that is actually shared rather than to the longest stage.
+The results identify two different limits. For long reads, the design becomes memory-bound: with 1,024-nucleotide reads the busier DRAM channel is in use in 68\% of the cycles with four cores and in \BusyEightTenTwentyFour\% with eight, and the speedup grows from 3.28 to only 5.37 between four and eight cores. In roofline terms, the long reads sit on the bandwidth roof of GEMA's two DRAM channels, and more cores need more memory bandwidth, not more logic. For short reads, the limit is the shared on-chip memory: 21-nucleotide reads never leave the E-RMI layers, the busier channel is in use in at most \BusyEightTwentyOne\% of the cycles, and yet the speedup saturates at about five cores (4.88 with six cores, 5.09 with eight). Here the cores queue for the memory of layer 0, which can serve one core at a time and which every chunk needs for about 30 of the roughly 150 cycles it takes in GEMA (measured on 10,000 chunks); this bounds the throughput at about five chunks in flight.
 
 The number of cores also affects the clock: the median maximum frequency over four placement seeds is 93.2, 99.0 and 91.0\,MHz for three, four and six cores. Measured as time, six cores are faster than four (398 versus 501\,$\mu$s for 1,024-nucleotide reads at the median frequencies); four cores are reported because, of the core counts implemented (three, four and six), four is the largest that met 100\,MHz, and the only one whose median over the seeds is within 1.1\% of it. The resources do not limit the core count in the reported range: each core adds 136 DSP blocks and about 2,800 slices, so the device could hold 11 cores by its DSP blocks, while the block RAM does not grow with the number of cores. With a single core, MCGEMA is slower than GEMA (\CycOneCoreTwentyOne{} versus 77,153 cycles for 21-nucleotide reads, and \CycOneCoreTenTwentyFour{} versus 162,578 for 1,024-nucleotide reads): the management layer adds a few cycles per read, and the channel pool puts both lanes of the only core on one channel. The design is meant for several cores; with two cores it is already 1.7 to 1.9 times faster than GEMA.
 
@@ -165,11 +147,9 @@ The number of cores also affects the clock: the median maximum frequency over fo
 
 \textbf{Simulation and real hardware.} The results come from simulation and static timing analysis, not from execution on a board. The cycle counts come from a cycle-accurate simulation of the complete RTL in which only the external memory is modelled, by the same model for GEMA and MCGEMA. The implementation, including timing closure at 100\,MHz with all signals on package pins, is complete. The accuracy of the cycle counts on a board therefore depends on the memory model; the larger the share of the time an accelerator spends in the external memory, the larger the possible difference. Table~\ref{tab:nc} shows this share for MCGEMA (68\% of the cycles for 1,024-nucleotide reads with four cores).
 
-\textbf{Comparison of the parallel architecture only.} Reviewer~3 noted that the comparison with other mappers mixes algorithmic, dataset and platform factors. The comparison that isolates the parallelisation is the one with GEMA: the same algorithm, the same FPGA, the same clock frequency, the same memory model and the same read sets; it gives the speedups of Tables~\ref{tab:speedup} and~\ref{tab:nc}.}
+\textbf{Comparison of the parallel architecture only.} A comparison with other mappers mixes algorithmic, dataset and platform factors. The comparison that isolates the parallelisation is the one with GEMA: the same algorithm, the same FPGA, the same clock frequency, the same memory model and the same read sets; it gives the speedups of Tables~\ref{tab:speedup} and~\ref{tab:nc}.
 
-\old{Finally, Table~\ref{tab:sota-comparison} compares the throughputs (measured in base pairs per second) of MCGEMA against those of other recent FPGA-based exact mappers. All the accelerators examined in Table~\ref{tab:sota-comparison}, except for \mbox{\cite{branchini2022fast}}, utilized DRAM as external memory. In contrast, the accelerator proposed in \mbox{\cite{branchini2022fast}} employed high-bandwidth memory (HBM), featuring a dedicated bank for each core. The results in Table~\ref{tab:sota-comparison} indicate that MCGEMA exhibits lower performance compared to \mbox{\cite{ng2021fpga}} when mapping reads with the length of 101. It is important to note that \mbox{\cite{ng2021fpga}} utilized dedicated DDR channels for each core and employed a more advanced FPGA chip for its architecture. In the case of MCGEMA, the memory resources were not increased, either on-chip or off-chip, beyond those used in its predecessor, the single-core GEMA \mbox{\cite{sharei2024gema}}. Overall, as shown in Table~\ref{tab:sota-comparison}, MCGEMA, on average, surpassed the performance of recent FPGA-based exact mappers.}
-
-\new{Finally, Table~\ref{tab:sota-comparison} compares the throughputs (in base pairs per second) of MCGEMA with those of other recent FPGA-based exact mappers, and adds GEMA+ \cite{sharei2026gemaplus}. All of them except \cite{branchini2022fast} use DRAM; \cite{branchini2022fast} uses high-bandwidth memory with a dedicated bank per core, and \cite{ng2021fpga} uses a dedicated DDR channel per core. The values of the other works are those reported by their authors, on their own platforms and reference genomes; as Reviewer~3 noted, such a comparison mixes algorithm, data set and platform. With a 10-million-nucleotide reference the model memories fit on chip, whereas the other works use references of up to 3.1~billion nucleotides; on the other hand, the Kintex-7 used here is the oldest and smallest device in the table, and the other works run at up to 450\,MHz. With these caveats, the four-core MCGEMA has the highest throughput of the designs with up to four cores for all listed read lengths, including 101-nucleotide reads, for which the submitted three-core design was slower than the three-core design of \cite{ng2021fpga} (176.1 versus 151.5\,Mbp/s). The designs with 14 and 16 replicated accelerators on UltraScale+ devices \cite{branchini2022fast,subramaniyan2021accelerated} reach higher throughput (426.4 and 363.6\,Mbp/s), with dedicated memory banks per accelerator and with three to four times the clock frequency. The value of \cite{branchini2022fast} with one accelerator was misprinted as 3.9 in the submitted version; the correct value is 30.9\,Mbp/s, as Reviewer~3 pointed out.}
+Finally, Table~\ref{tab:sota-comparison} compares the throughputs (in base pairs per second) of MCGEMA with those of other recent FPGA-based exact mappers, and adds GEMA+ \cite{sharei2026gemaplus}. All of them except \cite{branchini2022fast} use DRAM; \cite{branchini2022fast} uses high-bandwidth memory with a dedicated bank per core, and \cite{ng2021fpga} uses a dedicated DDR channel per core. The values of the other works are those reported by their authors, on their own platforms and reference genomes. With a 10-million-nucleotide reference the model memories fit on chip, whereas the other works use references of up to 3.1~billion nucleotides; on the other hand, the Kintex-7 used here is the oldest and smallest device in the table, and the other works run at up to 450\,MHz. With these caveats, the four-core MCGEMA has the highest throughput of the designs with up to four cores for all listed read lengths, including 101-nucleotide reads (176.1\,Mbp/s, against 151.5\,Mbp/s for the three-core design of \cite{ng2021fpga}). The designs with 14 and 16 replicated accelerators on UltraScale+ devices \cite{branchini2022fast,subramaniyan2021accelerated} reach higher throughput (426.4 and 363.6\,Mbp/s), with dedicated memory banks per accelerator and with three to four times the clock frequency.
 
 \begin{table*}[htbp]
   \centering
@@ -182,21 +162,17 @@ The number of cores also affects the clock: the median maximum frequency over fo
     \cmidrule(lr){7-15}
      & & & & & & RL$^{+}$=36 & RL$^{+}$=42 & RL$^{+}$=95 & RL$^{+}$=100 & RL$^{+}$=101 & RL$^{+}$=105 & RL$^{+}$=151 & RL$^{+}$=168 & RL$^{+}$=756 \\
     \midrule
-    \multirow{2}{*}{\new{MCGEMA}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx Kintex 7\\(28 nm)\end{tabular}} & \multirow{2}{*}{100} & \multirow{2}{*}{\new{4}} & \multirow{2}{*}{$10\times10^{6}$}
-      & \new{2\%}  & \NEWMCTwo \\
-    & & & & & \new{50\%} & \NEWMCFifty \\
-    \midrule
-    \multirow{2}{*}{\old{MCGEMA (submitted)}} & & \old{100} & \old{3} &
-      & \old{2\%}  & \old{42.84} & \old{50.89} & \old{68.26} & \old{101.52} & \old{100.70} & \old{107.75} & \old{87.34} & \old{147.49} & \old{279.33} \\
-    & & & & & \old{50\%} & \old{45.00} & \old{54.41} & \old{71.33} & \old{106.95} & \old{107.20} & \old{114.81} & \old{91.74} & \old{163.40} & \old{336.70} \\
+    \multirow{2}{*}{MCGEMA} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx Kintex 7\\(28 nm)\end{tabular}} & \multirow{2}{*}{100} & \multirow{2}{*}{4} & \multirow{2}{*}{$10\times10^{6}$}
+      & 2\%  & \NEWMCTwo \\
+    & & & & & 50\% & \NEWMCFifty \\
     \midrule
     \multirow{2}{*}{\cite{sharei2024gema}$^{\S}$} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx Kintex 7\\(28 nm)\end{tabular}} & \multirow{2}{*}{100} & \multirow{2}{*}{1} & \multirow{2}{*}{$10\times10^{6}$}
       & 2\%  & \GEMAMEASTwo \\
     & & & & & 50\% & \GEMAMEASFifty \\
     \midrule
-    \multirow{2}{*}{\new{\cite{sharei2026gemaplus}}} & \multirow{2}{*}{\new{\begin{tabular}{@{}c@{}}Xilinx Kintex 7\\(28 nm)\end{tabular}}} & \multirow{2}{*}{\new{100}} & \multirow{2}{*}{\new{1}} & \multirow{2}{*}{\new{$10\times10^{6}$}}
-      & \new{2\%}  & \new{20.81} & \new{23.45} & \new{48.69} & \new{50.62} & \new{51.10} & \new{53.11} & \new{71.33} & \new{80.26} & \new{276.24} \\
-    & & & & & \new{50\%} & \new{21.03} & \new{24.40} & \new{50.18} & \new{52.43} & \new{53.04} & \new{55.28} & \new{72.10} & \new{84.80} & \new{296.74} \\
+    \multirow{2}{*}{\cite{sharei2026gemaplus}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx Kintex 7\\(28 nm)\end{tabular}} & \multirow{2}{*}{100} & \multirow{2}{*}{1} & \multirow{2}{*}{$10\times10^{6}$}
+      & 2\%  & 20.81 & 23.45 & 48.69 & 50.62 & 51.10 & 53.11 & 71.33 & 80.26 & 276.24 \\
+    & & & & & 50\% & 21.03 & 24.40 & 50.18 & 52.43 & 53.04 & 55.28 & 72.10 & 84.80 & 296.74 \\
     \midrule
     \begin{tabular}{@{}l@{}}\cite{waidyasooriya2016hardware}$^{\varkappa}$\end{tabular} & \begin{tabular}{@{}c@{}}Altera Startix V\\(28 nm)\end{tabular} & 80 & 2 & $3.1\times10^{9}$ & $<$4\%
       & 5.2 & -- & -- & -- & 17.45 & -- & -- & -- & -- \\
@@ -210,7 +186,7 @@ The number of cores also affects the clock: the median maximum frequency over fo
     & & & 3 & & & -- & -- & -- & -- & 151.5 & -- & -- & -- & -- \\
     \midrule
     \multirow{2}{*}{\cite{branchini2022fast}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx\\Alveo U280 (16 nm)\end{tabular}} & \multirow{2}{*}{450} & 1 & \multirow{2}{*}{$108.2\times10^{6}$} & \multirow{2}{*}{0}
-      & -- & -- & -- & -- & -- & -- & \old{3.9} \new{30.9} & -- & -- \\
+      & -- & -- & -- & -- & -- & -- &  30.9 & -- & -- \\
     & & & 14 & & & -- & -- & -- & -- & -- & -- & 426.4 & -- & -- \\
     \midrule
     \multirow{2}{*}{\begin{tabular}{@{}l@{}}\cite{subramaniyan2021accelerated}$^{\varkappa}$\end{tabular}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx Virtex\\UltraScale+ (16 nm)\end{tabular}} & \multirow{2}{*}{250} & 1 & \multirow{2}{*}{$3.1\times10^{9}$} & \multirow{2}{*}{0}
@@ -222,5 +198,5 @@ The number of cores also affects the clock: the median maximum frequency over fo
   \vspace{0.5em}
 
   \raggedright\footnotesize
-  $^{+}$~Read Length, $^{*}$Not Available, $^{\xi}$~Number of replications of proposed exact mapping module on FPGA, $^{\dagger}$~Results are optimistically extracted from the proposed graphs in these references. $^{\varrho}$~Results have been presented in terms of execution time and we converted them to throughput. $^{\varkappa}$~Results have been estimated for single-core throughput. \new{$^{\S}$~Measured in this work (GEMA's RTL and testbench, same read sets); within 1\% of the values in \cite{sharei2024gema}. MCGEMA: four cores at 100\,MHz, 500 reads per set.}
+  $^{+}$~Read Length, $^{*}$Not Available, $^{\xi}$~Number of replications of proposed exact mapping module on FPGA, $^{\dagger}$~Results are optimistically extracted from the proposed graphs in these references. $^{\varrho}$~Results have been presented in terms of execution time and we converted them to throughput. $^{\varkappa}$~Results have been estimated for single-core throughput. $^{\S}$~Measured in this work (GEMA's RTL and testbench, same read sets); within 1\% of the values in \cite{sharei2024gema}. MCGEMA: four cores at 100\,MHz, 500 reads per set.
 \end{table*}

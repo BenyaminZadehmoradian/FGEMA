@@ -29,14 +29,9 @@
     \draw[sig] (1.9,\T-0.75) -- node[lbl, above right, pos=0] {both lanes end} (J\r.west);
     \draw[sig] (1.9,\T-1.6) -- node[lbl, above right, pos=0] {request} (A\r.west |- 0,\T-1.6);
     \draw[sig] (A\r.west |- 0,\T-1.95) -- node[lbl, below right, pos=1] {stall} (1.9,\T-1.95);
-    % the eight one-hot muxes (one symbol); layer 2 shaded (critical path, previous build)
-    \ifnum\r=2
-      \filldraw[draw=fgsig, fill=fgsig!22, rounded corners=0.5pt]
-        (7.1,\T+0.05) -- (7.85,\T-0.25) -- (7.85,\T-1.75) -- (7.1,\T-2.05) -- cycle;
-    \else
-      \filldraw[draw=fgmgmt, fill=fgmgmtbg, dashed, rounded corners=0.5pt]
-        (7.1,\T+0.05) -- (7.85,\T-0.25) -- (7.85,\T-1.75) -- (7.1,\T-2.05) -- cycle;
-    \fi
+    % the eight one-hot muxes (one symbol)
+    \filldraw[draw=fgmgmt, fill=fgmgmtbg, dashed, rounded corners=0.5pt]
+      (7.1,\T+0.05) -- (7.85,\T-0.25) -- (7.85,\T-1.75) -- (7.1,\T-2.05) -- cycle;
     \node[rotate=90, font=\scriptsize] at (7.475,\T-1.0) {mc\_mux $\times$8};
     % core addresses -> mux, owner -> mux select
     \draw[bus] (1.9,\T-0.1) -- node[lbl, above right, pos=0] {addresses and read enables (L, H) of the 4 cores} (7.1,\T-0.1);

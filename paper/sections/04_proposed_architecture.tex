@@ -1,49 +1,19 @@
 \section{Proposed Multi-core Architecture}
 \label{sec:proposed-architecture}
 
-Mapping a chunk using GEMA involves several sequential stages, including processing through various layers of the E-RMI block. In each layer, the process uses dedicated data structures of that layer to obtain the model parameters and to correct prediction errors. During the process in one layer, the data structures of the other layers are unused. This observation creates an opportunity for time-multiplexed sharing: if different cores are processing their respective chunks in different layers, they can use the idle data structures of different layers without conflict. This suggests dividing the mapping process of a chunk into several stages that operate independently without utilizing common resources, enabling effective resource sharing among cores. The effective implementation of this approach, however, requires careful task scheduling and management of the accesses to the shared resources to prevent contention. To this end, a comprehensive study of the mapping process in the GEMA-based architecture---along with an analysis of how each unit contributes to it---should be performed. This will be discussed next.
+Mapping a chunk using GEMA involves several sequential steps: the chunk passes through the layers of the E-RMI block and, once the range is narrow enough, the read continues in the prefetching block. In each layer, the process uses only the data structures of that layer, to obtain the model parameters of the next layer and to correct the prediction error; during the process in one layer, the data structures of the other layers are unused. This creates an opportunity for time-multiplexed sharing: cores that are in different layers can use the memories of their layers at the same time without conflict. The last layer and the prefetching block, which take most of the time for reads longer than a few chunks, use the external memory instead of the on-chip memories, so the external memory channels must be shared as well.
 
-\subsection{Average Clock Cycles for Mapping a Chunk}
-
-The average number of clock cycles required to map a $K$-length chunk ($K = 21$) using the GEMA accelerator is examined in Figure~\ref{fig:avg-clock-cycles} \cite{sharei2024gema}. The analysis utilized a dataset of 10K chunks and employed a four-layer structure for GEMA. The horizontal axis represents the number of clock cycles, while the vertical axis shows the frequency of occurrence for each value. The average total time to map a single chunk is 153 clock cycles, which is also highlighted in the figure with \old{a square marker}\new{a dashed line}.
-
-\begin{figure}[htbp]
-  \centering
-  \input{plots/chunk_hist}
-  \caption{The average number of clock cycles needed to map a 21-length chunk using GEMA obtained for a dataset of 10K sequences.}
-  \label{fig:avg-clock-cycles}
-\end{figure}
-
-Figure~\ref{fig:layer-time-contribution} presents the average computation time of each layer along with its respective standard deviations. The L0, L1, and L2 layers require on average approximately 30, 27, and 25 clock cycles, respectively. In contrast, the L3 layer requires 58.33 $\pm$ 10.54 clock cycles, making it the most time-consuming stage. The significantly higher variance in L3 indicates greater variability in its workload compared to other layers. As shown in the figure, the error bars clearly emphasize the performance variability between layers. \old{The results presented in these figures show that nearly one-third of the computation time required for processing a chunk is attributed to the last layer.} \new{The last layer therefore takes 58.3 of the 140.4 cycles spent in the four layers (41.5\%). The 153-cycle average of Figure~\ref{fig:avg-clock-cycles} also counts the cycles outside the layers (input of the chunk and hand-over between layers), so against that total the last layer takes 38\%.}
-
-\begin{figure}[htbp]
-  \centering
-  \input{plots/layer_time}
-  \caption{The average time contribution of each layer for processing a chunk. \new{The error bars show one standard deviation over the 10K chunks.}}
-  \label{fig:layer-time-contribution}
-\end{figure}
-
-\old{To effectively divide the mapping process of a chunk into stages where the process of no layer is left incomplete at each stage, the division should be determined by the layer with the largest share of the computation time. More specifically, this means that once a core starts processing in a layer and the necessary memory resources are allocated, those resources remain dedicated to that core until it completes its task in that layer. This way of dividing the mapping process prevents incomplete sub-processes within a layer and avoids the overhead caused by storing and retrieving intermediate results.}
-
-\old{The above facts are used to determine the number of independent processing stages. More specifically, the total processing time of a chunk is 153 cycles, and the number of cycles required for the last layer is 58 cycles. This leads us to consider three as the number of stages (and number of cores), meaning that the entire process is divided into three stages.}
-
-\old{Considering this three-core architecture for GEMA, the mapping process should be managed across these cores, allowing each core to handle data processing for one of the three stages at any given time across three different sequences. By carefully scheduling the start time for the processing of each core, cores can advance through their mapping processes stage by stage, with no interference from one another.}
-
-\new{\subsection{Why the Submitted Three-Core Design Stopped at Three Cores}
-
-In the submitted design, the mapping of a chunk was divided into three stages, and a stage token gave one core at a time all the resources of a stage, including the external memory during the last layer and the prefetching block. The number of cores was then set by the share of the longest stage: with 153 cycles per chunk and 58 cycles in the last layer, three cores keep the stages busy. The reviewers asked whether more cores would help. They do not with that design: re-running the submitted RTL with 3, 4, 6, and 8 cores for 500 reads of 1,024 nucleotides gives speedups of 1.86, 1.87, 1.87, and 1.87 over GEMA, i.e., the curve is flat from three cores on. The reason is the token, not the hardware. While a core held the last-layer token, the external memory was transferring data in only 24.3\% of the cycles (59\% of the cycles the token was held): the core spent the rest waiting for its own memory answers, and every other core waited behind the token. This synchronisation, not the memory bandwidth, was the bottleneck, and it is also why the submitted design became slower than GEMA for long reads, where most of the time is spent in the last layer and the prefetching block.
-
-The revised architecture keeps the idea of time-multiplexed sharing of the on-chip model memories, but removes the stage token. It rests on three mechanisms, described below and implemented in Section~\ref{sec:hardware-implementation}.
+The time a chunk spends in each layer varies from chunk to chunk and from read to read, and the time spent in the prefetching block grows with the read length. A fixed division of the mapping into stages, with one core per stage, would therefore leave cores waiting for the slowest stage, and giving a core the external memory for a whole stage would idle the memory while the core waits for its own answers. MCGEMA instead shares the on-chip memories per layer, on demand, and the external memory per request. It rests on three mechanisms, described below and implemented in Section~\ref{sec:hardware-implementation}.
 
 \subsection{Mechanism 1: Per-Layer Ownership of the Shared Model Memories}
 
 Each layer's on-chip memories (the prediction-error table of the layer and the coefficients of the next layer) exist once and are owned by one core at a time. A core requests a layer when it starts the layer, waits while another core owns it, and releases it when both of its lanes (the Low and the High search) have finished the layer. Ownership is granted in request order by a small queue per layer, so no core can starve. Two properties of GEMA force this granularity. First, every on-chip memory is a dual-port block RAM, and GEMA already uses both ports for the Low and the High search of the same core, so a second core cannot use a port at the same time. Second, GEMA's datapath reads a memory and uses the answer in the next clock without a wait input, so access cannot be interleaved read by read without changing the core. The cost of the waiting is small: with four cores and 1,024-nucleotide reads, the cores wait for a layer in 3,378 of their 198,456 core-cycles (1.7\%), almost all of it for layer 0.
 
-Because a core takes whichever layer it needs next, the arbitration adapts to the variable per-layer times of Figure~\ref{fig:layer-time-contribution}; no fixed stage boundary has to be balanced in advance.
+Because a core takes whichever layer it needs next, the arbitration adapts to the variable per-layer times; no fixed stage boundary has to be balanced in advance.
 
 \subsection{Mechanism 2: Per-Request Sharing of the Memory Channels}
 
-The external memory is no longer given to one core for a whole stage. Each memory channel of GEMA is shared request by request: the requests of the cores are queued at the channel, each answer is returned to the core that issued it, and a core keeps working on its own requests while the other cores use the channel. The memory interface itself is GEMA's, unchanged (same signals, same burst behaviour and latency model): only the order in which requests reach it changes.
+The external memory is not given to one core for a whole stage. Each memory channel of GEMA is shared request by request: the requests of the cores are queued at the channel, each answer is returned to the core that issued it, and a core keeps working on its own requests while the other cores use the channel. The memory interface itself is GEMA's, unchanged (same signals, same burst behaviour and latency model): only the order in which requests reach it changes.
 
 \subsection{Mechanism 3: The Channel Pool}
 
@@ -51,34 +21,23 @@ GEMA searches for the Low and the High index of a chunk in two lanes that, while
 
 \subsection{Why Not a Pipeline?}
 
-Reviewer~3 asked why a simpler pipelined design, with one worker per layer (and two for the last layer), was not chosen. A pipeline can only overlap independent work, and in GEMA the steps of one read are dependent: the model used in layer $k+1$ is chosen by the result of layer $k$, the next chunk is searched in the range found for the previous chunk, and after the first chunk with $(High-Low) \le 1$ the read leaves the layers for the prefetching block. The only independent work is the different reads, which the multi-core design already processes in parallel. A per-layer pipeline over reads would replicate each layer's datapath once per stage instead of once per core and would fix the assignment of work to stages, whereas the per-layer ownership above lets a core use any free layer. Using the second port of each block RAM is not possible, because both ports are already used by the two lanes of GEMA. Finally, for reads longer than a chunk most of the time is spent in the last layer and the prefetching block, which read the external memory; this part cannot be split into pipeline stages, and it is where the per-request sharing of Mechanism~2 helps most.}
+A simpler alternative would be a pipelined design with one worker per layer (and two for the last layer). Such a pipeline can only overlap independent work, and in GEMA the steps of one read are dependent: the model used in layer $k+1$ is chosen by the result of layer $k$, the next chunk is searched in the range found for the previous chunk, and after the first chunk with $(High-Low) \le 1$ the read leaves the layers for the prefetching block. The only independent work is the different reads, which the multi-core design already processes in parallel. A per-layer pipeline over reads would replicate each layer's datapath once per stage instead of once per core and would fix the assignment of work to stages, whereas the per-layer ownership above lets a core use any free layer. Using the second port of each block RAM is not possible, because both ports are already used by the two lanes of GEMA. Finally, for reads longer than a chunk most of the time is spent in the last layer and the prefetching block, which read the external memory; this part cannot be split into pipeline stages, and it is where the per-request sharing of Mechanism~2 helps most.
 
 \subsection{Mapping Process}
 
-\old{The flowchart of the mapping process management in the proposed three-core architecture is shown in Figure~5. In this architecture, the prioritization block is employed to manage timing between the cores. Granting and revoking access to resources related to each stage are controlled by signals \textit{S\#\_Grant} and \textit{S\#\_Release}. The \textit{C1,2,3\_Start} signals are used to activate each core, while the \textit{C1,2,3\_Finish} signal indicates that the corresponding core has completed processing.}
+Figure~\ref{fig:shared-layers} shows how the cores reach the shared memories. For each of the layer groups L0--L2 there is one arbiter, one lane join and a set of one-hot multiplexers: a core raises its request when it starts the layer, is stalled while another core owns it, and the multiplexers connect the owner's addresses and enables to the memories, whose data are broadcast to all cores. Figure~\ref{fig:handover} shows a measured hand-over of layer 0 from core 0 to core 1: core 1 asks in cycle 443 and is stalled for two cycles, core 0's two lanes end in cycles 443 and 444, the join releases the layer, and core 1 owns it from cycle 446 and reads in cycle 447. Each core then continues through the layers and, after the first chunk with $(High-Low) \le 1$, through the prefetching block; when the read is finished, the core takes the next read from its buffer. When all reads are processed, the mapping process terminates. The hardware implementation is described in the next section.
 
-\oldfig{Figure 5 (``The overview of the whole parallel process''), Figure 6 (``The prioritization process''), and Figure 7 (``The process inside a core''). They described the stage-token scheduling of the submitted design and are replaced by Figures~\ref{fig:shared-layers} and~\ref{fig:handover}.}
-
-\old{The flowchart of the process inside the prioritization block is shown in Figure~6. First, the \textit{C1\_Start} signal is sent to the first core, granting its access to the resources of stage 1. These resources remain available to this core until it sends the \textit{S1\_Release} signal. Upon receiving this signal, the resources of stage 1 are assigned to the second core, while the resources of stage 2 are allocated to the first core. This process continues until the resources of each stage have been assigned to all three cores.}
-
-\old{The process inside each core is shown in Figure~7. After receiving the \textit{C\#\_Start} signal, the process begins. If the resources of the first stage are not accessible, the process remains in this stage; otherwise, access to the resources is granted to the core. As long as the \textit{C\#\_S1\_Done} signal is not 1, the resources remain allocated to the core. If the \textit{C\#\_S1\_Done} signal is 1, the core sends the \textit{S1\_Release} signal, indicating the release of the resources. This process continues for the other three stages. After completing the third stage, the mapping finishes, and the \textit{C\#\_Finish} signal is sent.}
-
-\old{This process continues until all the input chunks have been processed, at which point the core moves on to process a new read. When all the reads are processed, the mapping process terminates. The hardware implementation of this three-core architecture, called MCGEMA, is explained in detail in the next section.}
-
-\new{Figure~\ref{fig:shared-layers} shows how the cores reach the shared memories. For each of the layer groups L0--L2 there is one arbiter, one lane join and a set of one-hot multiplexers: a core raises its request when it starts the layer, is stalled while another core owns it, and the multiplexers connect the owner's addresses and enables to the memories, whose data are broadcast to all cores. Figure~\ref{fig:handover} shows a measured hand-over of layer 0 from core 0 to core 1: core 1 asks in cycle 443 and is stalled for two cycles, core 0's two lanes end in cycles 443 and 444, the join releases the layer, and core 1 owns it from cycle 446 and reads in cycle 447. Each core then continues through the layers and, after the first chunk with $(High-Low) \le 1$, through the prefetching block; when the read is finished, the core takes the next read from its buffer. When all reads are processed, the mapping process terminates. The hardware implementation is described in the next section.}
-
-\new{
 \begin{figure}[htbp]
   \centering
   \input{figures/tikz/shared_layers}
-  \caption{One shared copy of the layer memories: per-layer arbiters, lane joins and multiplexers (four cores). The BRAM count of each memory is shown; the shaded multiplexers are on the timing-critical path of the previous build (Section~\ref{sec:results}).}
+  \caption{One shared copy of the layer memories: per-layer arbiters, lane joins and multiplexers (four cores). The number of block RAMs of each memory is shown.}
   \label{fig:shared-layers}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \input{figures/tikz/layer0_handover}
-  \caption{Hand-over of layer 0 from core 0 to core 1, taken from the simulation of the published design (four cores, 1,024-nucleotide reads).}
+  \caption{Hand-over of layer 0 from core 0 to core 1, taken from the simulation of the four-core design (1,024-nucleotide reads).}
   \label{fig:handover}
 \end{figure}
-}
+

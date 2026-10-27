@@ -71,9 +71,9 @@ impl/       implementation on package pins
             ip/            netlists (.ngc) of the 11 layer-memory IP cores
 data/       inputs, xz-compressed (genome, transformed index, 21 prediction tables,
             the read set), sha256 lists and unpack.sh
-paper/      the paper on this design (revision of MCGEMA for ACM TRETS): LaTeX source,
-            generated tables and data, plots, and the PDFs in paper/pdf/ (marked-up and
-            clean); see paper/README.md
+paper/      the paper on this design (MCGEMA, ACM TRETS): LaTeX source, generated
+            tables and data, plots, figures, and the PDF in paper/pdf/;
+            see paper/README.md
 docs/       fgema_architecture.svg/.png (Fig. 1) and modules/: one document per module
             (modules/README.md is the index) and the figures, SVG + PNG
             fig02 mc_pins, fig03 mc_buffer, fig04 mc_sched, fig05 mc_start, fig06 mc_result,

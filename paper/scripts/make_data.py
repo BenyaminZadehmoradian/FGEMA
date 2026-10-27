@@ -156,11 +156,7 @@ def f3(x):
     return '%.3f' % x
 
 
-# Table: average clock cycles per NT (GEMA+ Table 3 layout). Old MCGEMA rows of the
-# submitted version are kept struck out (values copied from the submitted Table 2).
-OLD = {2: [2.798, 3.472, 1.965, 1.465, 0.547, 0.358, 0.340],
-       10: [2.794, 3.478, 1.930, 1.458, 0.536, 0.348, 0.330],
-       50: [2.748, 3.423, 1.839, 1.402, 0.486, 0.298, 0.282]}
+# Table: average clock cycles per NT (GEMA+ Table 3 layout)
 LS = (21, 32, 42, 95, 250, 756, 1024)
 t = []
 for k, E in enumerate((2, 10, 50)):
@@ -168,15 +164,11 @@ for k, E in enumerate((2, 10, 50)):
     t.append('%s & %d\\%% & %s \\\\' % (lead, E, ' & '.join(f3(by[(L, E)]['gema_cpnt']) for L in LS)))
 t.append('\\midrule')
 for k, E in enumerate((2, 10, 50)):
-    lead = '\\multirow{3}{*}{\\old{MCGEMA (submitted, 3 cores)}} & ' if k == 0 else ' & '
-    t.append('%s & \\old{%d\\%%} & %s \\\\' % (lead, E, ' & '.join('\\old{%s}' % f3(v) for v in OLD[E])))
-t.append('\\midrule')
-for k, E in enumerate((2, 10, 50)):
-    lead = '\\multirow{3}{*}{\\new{MCGEMA (4 cores)}} & ' if k == 0 else ' & '
-    t.append('%s & \\new{%d\\%%} & %s \\\\' % (lead, E, ' & '.join('\\new{%s}' % f3(by[(L, E)]['fgema_cpnt']) for L in LS)))
+    lead = '\\multirow{3}{*}{MCGEMA (4 cores)} & ' if k == 0 else ' & '
+    t.append('%s & %d\\%% & %s \\\\' % (lead, E, ' & '.join(f3(by[(L, E)]['fgema_cpnt']) for L in LS)))
 open(os.path.join(ROOT, 'tables', 'tab_cpnt_rows.tex'), 'w').write('\n'.join(t) + '\n')
 
-# Table: speedup per length and error (new)
+# Table: speedup per length and error
 t = []
 for E in (2, 10, 50):
     t.append('%d\\%% & %s \\\\' % (E, ' & '.join('%.2f' % by[(L, E)]['speedup'] for L in LS)))
@@ -229,4 +221,4 @@ with open(os.path.join(ROOT, 'tables', 'tab_sota_ours.tex'), 'w') as fh:
     for key, name in (('fgema_mbps', 'NEWMC'), ('gema_mbps', 'GEMAMEAS')):
         for E in (2, 50):
             fh.write('\\newcommand{\\%s%s}{%s}\n' % (name, 'Two' if E == 2 else 'Fifty',
-                     ' & '.join('\\new{%.2f}' % by[(L, E)][key] for L in RL)))
+                     ' & '.join('%.2f' % by[(L, E)][key] for L in RL)))

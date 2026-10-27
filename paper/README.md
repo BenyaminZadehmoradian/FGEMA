@@ -1,12 +1,7 @@
-# The FGEMA paper (revision of MCGEMA, ACM TRETS)
+# The MCGEMA paper (ACM TRETS)
 
-Revision of *MCGEMA: A Multi-Core Genome Exact Mapping Accelerator Based on GEMA*
-(TRETS-2025-0170). The paper describes the four-core design in this repository.
-
-| File | Content |
-|---|---|
-| `pdf/MCGEMA_TRETS_revision_marked.pdf` | revision with change markup: removed text in **red, struck out**, new text in **blue**, and a summary of the changes per reviewer comment on page 2 |
-| `pdf/MCGEMA_TRETS_revision_clean.pdf` | the same paper without markup |
+*MCGEMA: A Multi-Core Genome Exact Mapping Accelerator Based on GEMA.* The paper
+describes the four-core design in this repository; the PDF is `pdf/MCGEMA_TRETS.pdf`.
 
 ## Layout
 
@@ -15,12 +10,11 @@ tables and plots without touching the text.
 
 ```
 main.tex          ACM acmart template, acmsmall + review, numbered citations (TRETS)
-sections/         the text, one file per section; revision_notes.tex = summary of changes
+sections/         the text, one file per section
 tables/           GENERATED table rows and numbers (scripts/make_data.py) -- do not edit
                   numbers.tex      every summary number used in the text (\SpdMin, ...)
                   tab_*_rows.tex   table bodies; tab_sota_ours.tex comparison rows
 plots/            pgfplots charts (MATLAB-like style of the GEMA / GEMA+ papers), read data/
-                  (chunk_hist / layer_time: GEMA profile, data from scripts/make_gema_profile.py)
 data/             GENERATED csv files: points.csv (all 33 read sets), speedup_e*.csv,
                   ncsweep.csv / nc_L*.csv (1-8 cores), pool.csv (channel pool on/off)
 figures/tikz/     every figure, drawn in TikZ in the paper's own font at its final size
@@ -29,7 +23,6 @@ scripts/          run_pkg_point.sh   simulate the package for one read set (any 
                                      NC=, MON=1 adds an observe-only channel monitor)
                   run_pkg_point_gen.sh  the same with extra generics (GEN="-generic_top POOL=0")
                   collect.py, make_data.py   per-read comparison with GEMA, data, tables
-                  make_gema_profile.py       GEMA chunk-cycle histogram (10K chunks) and layer times
 references.bib
 ```
 
@@ -50,10 +43,7 @@ references.bib
 
 ```bash
 python3 scripts/make_data.py        # data/ and tables/ from the runs (paths at the top)
-python3 scripts/make_gema_profile.py
-latexmk -pdf -outdir=build main.tex # marked version
-latexmk -pdf -outdir=build_clean -jobname=main_clean \
-        -pdflatex='pdflatex %O "\def\cleanversion{}\input{%S}"' main.tex   # clean version
+latexmk -pdf -outdir=build main.tex  # build/main.pdf
 ```
 
-Power and energy are not part of this revision.
+Power and energy are not evaluated in this paper.
