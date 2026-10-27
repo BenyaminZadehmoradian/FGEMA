@@ -59,15 +59,14 @@ where $\#ClockCycles$ counts every clock from the start of the simulation, inclu
   \caption{The Average Clock Cycles Needed for Processing 1 NT, GEMA vs MCGEMA}
   \label{tab:clock-cycles-per-nt}
   \footnotesize
-  \setlength{\tabcolsep}{3.5pt}
-  \begin{tabular}{l l l ccccccc}
-    \toprule
-    \multicolumn{3}{c}{Length of Reads} & 21 & 32 & 42 & 95 & 250 & 756 & 1024 \\
-    \midrule
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{c|c|c|ccccccc}
+    \hline
+    \multicolumn{3}{l|}{Length of Reads} & 21 & 32 & 42 & 95 & 250 & 756 & 1024 \\
+    \hline
     \tabinput{tables/tab_cpnt_rows.tex}
-    \midrule
-    \multicolumn{3}{l}{Number of Reads} & 500 & 500 & 500 & 500 & 500 & 500 & 500 \\
-    \bottomrule
+    \multicolumn{3}{l|}{Number of Reads in Each Set} & 500 & 500 & 500 & 500 & 500 & 500 & 500 \\
+    \hline
   \end{tabular}
 
   \vspace{0.3em}\raggedright\footnotesize
@@ -80,13 +79,14 @@ Table~\ref{tab:clock-cycles-per-nt} and Table~\ref{tab:speedup} show that the fo
   \centering
   \caption{Speedup of MCGEMA (four cores) over GEMA}
   \label{tab:speedup}
-  \small
-  \begin{tabular}{l ccccccc}
-    \toprule
-    Error / Length & 21 & 32 & 42 & 95 & 250 & 756 & 1024 \\
-    \midrule
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{c|c|ccccccc}
+    \hline
+    \multicolumn{2}{l|}{Length of Reads} & 21 & 32 & 42 & 95 & 250 & 756 & 1024 \\
+    \hline
     \tabinput{tables/tab_speedup_rows.tex}
-    \bottomrule
+    \hline
   \end{tabular}
 \end{table}
 
@@ -149,54 +149,71 @@ The number of cores also affects the clock: the median maximum frequency over fo
 
 \textbf{Comparison of the parallel architecture only.} A comparison with other mappers mixes algorithmic, dataset and platform factors. The comparison that isolates the parallelisation is the one with GEMA: the same algorithm, the same FPGA, the same clock frequency, the same memory model and the same read sets; it gives the speedups of Tables~\ref{tab:speedup} and~\ref{tab:nc}.
 
-Finally, Table~\ref{tab:sota-comparison} compares the throughputs (in base pairs per second) of MCGEMA with those of other recent FPGA-based exact mappers, and adds GEMA+ \cite{sharei2026gemaplus}. All of them except \cite{branchini2022fast} use DRAM; \cite{branchini2022fast} uses high-bandwidth memory with a dedicated bank per core, and \cite{ng2021fpga} uses a dedicated DDR channel per core. The values of the other works are those reported by their authors, on their own platforms and reference genomes. With a 10-million-nucleotide reference the model memories fit on chip, whereas the other works use references of up to 3.1~billion nucleotides; on the other hand, the Kintex-7 used here is the oldest and smallest device in the table, and the other works run at up to 450\,MHz. With these caveats, the four-core MCGEMA has the highest throughput of the designs with up to four cores for all listed read lengths, including 101-nucleotide reads (176.1\,Mbp/s, against 151.5\,Mbp/s for the three-core design of \cite{ng2021fpga}). The designs with 14 and 16 replicated accelerators on UltraScale+ devices \cite{branchini2022fast,subramaniyan2021accelerated} reach higher throughput (426.4 and 363.6\,Mbp/s), with dedicated memory banks per accelerator and with three to four times the clock frequency.
+Finally, Tables~\ref{tab:sota-platforms} and~\ref{tab:sota-comparison} compare the platforms and the throughputs (in base pairs per second) of MCGEMA with those of other recent FPGA-based exact mappers, and adds GEMA+ \cite{sharei2026gemaplus}. All of them except \cite{branchini2022fast} use DRAM; \cite{branchini2022fast} uses high-bandwidth memory with a dedicated bank per core, and \cite{ng2021fpga} uses a dedicated DDR channel per core. The values of the other works are those reported by their authors, on their own platforms and reference genomes. With a 10-million-nucleotide reference the model memories fit on chip, whereas the other works use references of up to 3.1~billion nucleotides; on the other hand, the Kintex-7 used here is the oldest and smallest device in the table, and the other works run at up to 450\,MHz. With these caveats, the four-core MCGEMA has the highest throughput of the designs with up to four cores for all listed read lengths, including 101-nucleotide reads (176.1\,Mbp/s, against 151.5\,Mbp/s for the three-core design of \cite{ng2021fpga}). The designs with 14 and 16 replicated accelerators on UltraScale+ devices \cite{branchini2022fast,subramaniyan2021accelerated} reach higher throughput (426.4 and 363.6\,Mbp/s), with dedicated memory banks per accelerator and with three to four times the clock frequency.
 
-\begin{table*}[htbp]
+\begin{table}[htbp]
   \centering
-  \caption{Performance Comparison of The MCGEMA Accelerator with The State-Of-The-Art FPGA-Based Exact Mapping Hardware Accelerator}
-  \label{tab:sota-comparison}
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{l l c c c c ccccccccc}
-    \toprule
-     & \multirow{2}{*}{Platform} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Frequency\\(MHz)\end{tabular}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Number\\of Cores$^{\xi}$\end{tabular}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Reference\\Genome Length\end{tabular}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Error\\Percentage\end{tabular}} & \multicolumn{9}{c}{Throughput (Mbp/s)} \\
-    \cmidrule(lr){7-15}
-     & & & & & & RL$^{+}$=36 & RL$^{+}$=42 & RL$^{+}$=95 & RL$^{+}$=100 & RL$^{+}$=101 & RL$^{+}$=105 & RL$^{+}$=151 & RL$^{+}$=168 & RL$^{+}$=756 \\
-    \midrule
-    \multirow{2}{*}{MCGEMA} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx Kintex 7\\(28 nm)\end{tabular}} & \multirow{2}{*}{100} & \multirow{2}{*}{4} & \multirow{2}{*}{$10\times10^{6}$}
-      & 2\%  & \NEWMCTwo \\
-    & & & & & 50\% & \NEWMCFifty \\
-    \midrule
-    \multirow{2}{*}{\cite{sharei2024gema}$^{\S}$} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx Kintex 7\\(28 nm)\end{tabular}} & \multirow{2}{*}{100} & \multirow{2}{*}{1} & \multirow{2}{*}{$10\times10^{6}$}
-      & 2\%  & \GEMAMEASTwo \\
-    & & & & & 50\% & \GEMAMEASFifty \\
-    \midrule
-    \multirow{2}{*}{\cite{sharei2026gemaplus}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx Kintex 7\\(28 nm)\end{tabular}} & \multirow{2}{*}{100} & \multirow{2}{*}{1} & \multirow{2}{*}{$10\times10^{6}$}
-      & 2\%  & 20.81 & 23.45 & 48.69 & 50.62 & 51.10 & 53.11 & 71.33 & 80.26 & 276.24 \\
-    & & & & & 50\% & 21.03 & 24.40 & 50.18 & 52.43 & 53.04 & 55.28 & 72.10 & 84.80 & 296.74 \\
-    \midrule
-    \begin{tabular}{@{}l@{}}\cite{waidyasooriya2016hardware}$^{\varkappa}$\end{tabular} & \begin{tabular}{@{}c@{}}Altera Startix V\\(28 nm)\end{tabular} & 80 & 2 & $3.1\times10^{9}$ & $<$4\%
-      & 5.2 & -- & -- & -- & 17.45 & -- & -- & -- & -- \\
-    \midrule
-    \multirow{2}{*}{\begin{tabular}{@{}l@{}}\cite{didonato2019leveraging}$^{\dagger\varrho}$\end{tabular}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx Virtex 7\\(28 nm)\end{tabular}} & \multirow{2}{*}{NA$^{*}$} & \multirow{2}{*}{1} & \multirow{2}{*}{$40.1\times10^{6}$}
-      & 65\% & -- & -- & -- & 15.36 & -- & -- & -- & -- & -- \\
-    & & & & & 75\% & -- & -- & -- & 21.33 & -- & -- & -- & -- & -- \\
-    \midrule
-    \multirow{2}{*}{\begin{tabular}{@{}l@{}}\cite{ng2021fpga}$^{\dagger\varrho}$\end{tabular}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx Virtex\\UltraScale+ (16 nm)\end{tabular}} & \multirow{2}{*}{200} & 1 & \multirow{2}{*}{$3.1\times10^{9}$} & \multirow{2}{*}{0}
-      & -- & -- & -- & -- & 52.5 & -- & -- & -- & -- \\
-    & & & 3 & & & -- & -- & -- & -- & 151.5 & -- & -- & -- & -- \\
-    \midrule
-    \multirow{2}{*}{\cite{branchini2022fast}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx\\Alveo U280 (16 nm)\end{tabular}} & \multirow{2}{*}{450} & 1 & \multirow{2}{*}{$108.2\times10^{6}$} & \multirow{2}{*}{0}
-      & -- & -- & -- & -- & -- & -- &  30.9 & -- & -- \\
-    & & & 14 & & & -- & -- & -- & -- & -- & -- & 426.4 & -- & -- \\
-    \midrule
-    \multirow{2}{*}{\begin{tabular}{@{}l@{}}\cite{subramaniyan2021accelerated}$^{\varkappa}$\end{tabular}} & \multirow{2}{*}{\begin{tabular}{@{}c@{}}Xilinx Virtex\\UltraScale+ (16 nm)\end{tabular}} & \multirow{2}{*}{250} & 1 & \multirow{2}{*}{$3.1\times10^{9}$} & \multirow{2}{*}{0}
-      & -- & -- & -- & -- & 22.725 & -- & -- & -- & -- \\
-    & & & 16 & & & -- & -- & -- & -- & 363.6 & -- & -- & -- & -- \\
-    \bottomrule
-  \end{tabular}%
-  }
-  \vspace{0.5em}
+  \caption{Platforms of the Compared FPGA-Based Exact Mapping Accelerators}
+  \label{tab:sota-platforms}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{l|l c c c l}
+    \hline
+    Work & FPGA (technology) & Freq. (MHz) & Cores$^{\xi}$ & Reference length & External memory \\
+    \hline
+    MCGEMA & Kintex-7 (28 nm) & 100 & 4 & $10\times10^{6}$ & DRAM, 2 channels shared \\
+    GEMA \cite{sharei2024gema} & Kintex-7 (28 nm) & 100 & 1 & $10\times10^{6}$ & DRAM, 2 channels \\
+    GEMA+ \cite{sharei2026gemaplus} & Kintex-7 (28 nm) & 100 & 1 & $10\times10^{6}$ & DRAM, 2 channels \\
+    \cite{waidyasooriya2016hardware} & Stratix V (28 nm) & 80 & 2 & $3.1\times10^{9}$ & DRAM \\
+    \cite{didonato2019leveraging} & Virtex-7 (28 nm) & NA$^{*}$ & 1 & $40.1\times10^{6}$ & DRAM \\
+    \cite{ng2021fpga} & Virtex UltraScale+ (16 nm) & 200 & 1, 3 & $3.1\times10^{9}$ & DDR, one channel per core \\
+    \cite{branchini2022fast} & Alveo U280 (16 nm) & 450 & 1, 14 & $108.2\times10^{6}$ & HBM, one bank per core \\
+    \cite{subramaniyan2021accelerated} & Virtex UltraScale+ (16 nm) & 250 & 1, 16 & $3.1\times10^{9}$ & DRAM \\
+    \hline
+  \end{tabular}
 
-  \raggedright\footnotesize
-  $^{+}$~Read Length, $^{*}$Not Available, $^{\xi}$~Number of replications of proposed exact mapping module on FPGA, $^{\dagger}$~Results are optimistically extracted from the proposed graphs in these references. $^{\varrho}$~Results have been presented in terms of execution time and we converted them to throughput. $^{\varkappa}$~Results have been estimated for single-core throughput. $^{\S}$~Measured in this work (GEMA's RTL and testbench, same read sets); within 1\% of the values in \cite{sharei2024gema}. MCGEMA: four cores at 100\,MHz, 500 reads per set.
-\end{table*}
+  \vspace{0.3em}\raggedright\footnotesize
+  $^{*}$Not available. $^{\xi}$Number of replications of the exact mapping module on the FPGA.
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Throughput (Mbp/s) of MCGEMA and of State-of-the-Art FPGA-Based Exact Mapping Accelerators}
+  \label{tab:sota-comparison}
+  \footnotesize
+  \setlength{\tabcolsep}{3.4pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{l|c|c|ccccccccc}
+    \hline
+    \multirow{2}{*}{Work} & \multirow{2}{*}{Cores} & \multirow{2}{*}{Error} & \multicolumn{9}{c}{Read length (nucleotides)} \\
+    \cline{4-12}
+     & & & 36 & 42 & 95 & 100 & 101 & 105 & 151 & 168 & 756 \\
+    \hline
+    \multirow{2}{*}{MCGEMA} & \multirow{2}{*}{4} & 2\%  & \NEWMCTwo \\
+     & & 50\% & \NEWMCFifty \\
+    \hline
+    \multirow{2}{*}{GEMA \cite{sharei2024gema}$^{\S}$} & \multirow{2}{*}{1} & 2\%  & \GEMAMEASTwo \\
+     & & 50\% & \GEMAMEASFifty \\
+    \hline
+    \multirow{2}{*}{GEMA+ \cite{sharei2026gemaplus}} & \multirow{2}{*}{1} & 2\%  & 20.81 & 23.45 & 48.69 & 50.62 & 51.10 & 53.11 & 71.33 & 80.26 & 276.24 \\
+     & & 50\% & 21.03 & 24.40 & 50.18 & 52.43 & 53.04 & 55.28 & 72.10 & 84.80 & 296.74 \\
+    \hline
+    \cite{waidyasooriya2016hardware}$^{\varkappa}$ & 2 & $<$4\% & 5.2 & -- & -- & -- & 17.45 & -- & -- & -- & -- \\
+    \hline
+    \multirow{2}{*}{\cite{didonato2019leveraging}$^{\dagger\varrho}$} & \multirow{2}{*}{1} & 65\% & -- & -- & -- & 15.36 & -- & -- & -- & -- & -- \\
+     & & 75\% & -- & -- & -- & 21.33 & -- & -- & -- & -- & -- \\
+    \hline
+    \multirow{2}{*}{\cite{ng2021fpga}$^{\dagger\varrho}$} & 1 & \multirow{2}{*}{0} & -- & -- & -- & -- & 52.5 & -- & -- & -- & -- \\
+     & 3 & & -- & -- & -- & -- & 151.5 & -- & -- & -- & -- \\
+    \hline
+    \multirow{2}{*}{\cite{branchini2022fast}} & 1 & \multirow{2}{*}{0} & -- & -- & -- & -- & -- & -- & 30.9 & -- & -- \\
+     & 14 & & -- & -- & -- & -- & -- & -- & 426.4 & -- & -- \\
+    \hline
+    \multirow{2}{*}{\cite{subramaniyan2021accelerated}$^{\varkappa}$} & 1 & \multirow{2}{*}{0} & -- & -- & -- & -- & 22.725 & -- & -- & -- & -- \\
+     & 16 & & -- & -- & -- & -- & 363.6 & -- & -- & -- & -- \\
+    \hline
+  \end{tabular}
+
+  \vspace{0.3em}\raggedright\footnotesize
+  $^{\dagger}$Optimistically extracted from the graphs of these references. $^{\varrho}$Reported as execution time and converted to throughput. $^{\varkappa}$Estimated for single-core throughput. $^{\S}$Measured in this work (GEMA's RTL and testbench, same read sets); within 1\% of the values in \cite{sharei2024gema}. MCGEMA: four cores at 100\,MHz, 500 reads per set.
+\end{table}

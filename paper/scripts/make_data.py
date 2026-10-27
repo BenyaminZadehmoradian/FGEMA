@@ -156,25 +156,25 @@ def f3(x):
     return '%.3f' % x
 
 
-# Table: average clock cycles per NT (GEMA+ Table 3 layout)
+# Table: average clock cycles per NT (layout of GEMA+ Table 3: rotated group labels)
 LS = (21, 32, 42, 95, 250, 756, 1024)
+ROT = '\\multirow{3}{*}{\\rotatebox[origin=c]{90}{\\shortstack{%s}}}'
 t = []
-for k, E in enumerate((2, 10, 50)):
-    lead = '\\multirow{3}{*}{GEMA \\cite{sharei2024gema}$^{*}$} & \\multirow{3}{*}{\\rotatebox{90}{\\scriptsize Error}}' if k == 0 else ' & '
-    t.append('%s & %d\\%% & %s \\\\' % (lead, E, ' & '.join(f3(by[(L, E)]['gema_cpnt']) for L in LS)))
-t.append('\\midrule')
-for k, E in enumerate((2, 10, 50)):
-    lead = '\\multirow{3}{*}{MCGEMA (4 cores)} & ' if k == 0 else ' & '
-    t.append('%s & %d\\%% & %s \\\\' % (lead, E, ' & '.join(f3(by[(L, E)]['fgema_cpnt']) for L in LS)))
+for key, name in (('fgema_cpnt', 'MCGEMA\\\\(4 cores)'), ('gema_cpnt', 'GEMA\\\\\\cite{sharei2024gema}$^{*}$')):
+    for k, E in enumerate((2, 10, 50)):
+        lead = (ROT % name) + ' & ' + (ROT % 'Error\\\\Percentage') if k == 0 else ' & '
+        t.append('%s & %d\\%% & %s \\\\ %s' % (lead, E, ' & '.join(f3(by[(L, E)][key]) for L in LS),
+                                         '\\cline{3-10}' if k < 2 else '\\hline'))
 open(os.path.join(ROOT, 'tables', 'tab_cpnt_rows.tex'), 'w').write('\n'.join(t) + '\n')
 
-# Table: speedup per length and error
+# Table: speedup per length and error (rotated error label, as above)
 t = []
-for E in (2, 10, 50):
-    t.append('%d\\%% & %s \\\\' % (E, ' & '.join('%.2f' % by[(L, E)]['speedup'] for L in LS)))
+for k, E in enumerate((2, 10, 50)):
+    lead = (ROT % 'Error\\\\Percentage') if k == 0 else ''
+    t.append('%s & %d\\%% & %s \\\\ %s' % (lead, E, ' & '.join('%.2f' % by[(L, E)]['speedup'] for L in LS),
+                                     '\\cline{2-9}' if k < 2 else '\\hline'))
 avg = [statistics.mean(by[(L, E)]['speedup'] for E in (2, 10, 50)) for L in LS]
-t.append('\\midrule')
-t.append('Average & %s \\\\' % ' & '.join('%.2f' % a for a in avg))
+t.append('\\multicolumn{2}{l|}{Average} & %s \\\\' % ' & '.join('%.2f' % a for a in avg))
 open(os.path.join(ROOT, 'tables', 'tab_speedup_rows.tex'), 'w').write('\n'.join(t) + '\n')
 
 # Table: core-count sweep (L=1024 and L=21, 2% error)

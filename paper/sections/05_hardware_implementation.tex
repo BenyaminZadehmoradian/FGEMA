@@ -20,26 +20,24 @@ Table~\ref{tab:ds} lists the memories. The E-RMI has 1, 341, 6,659 and 69,826 li
   \centering
   \caption{The memories of the DS component (one shared copy).}
   \label{tab:ds}
-  \small
-  \begin{tabular}{l l r r r r}
-    \toprule
-    Group & Content & Depth & Width (bits) & Size (KB) & BRAM \\
-    \midrule
-    \multirow{3}{*}{L0} & L0 error table   & 341    & 66 & 2.7   & 2 \\
-                        & L1 slopes ($M$)   & 341    & 88 & 3.7   & 3 \\
-                        & L1 intercepts ($B$) & 341  & 61 & 2.5   & 1 \\
-    \midrule
-    \multirow{3}{*}{L1} & L1 error table   & 6,659  & 66 & 53.6  & 14 \\
-                        & L2 slopes ($M$)   & 6,659  & 88 & 71.5  & 21 \\
-                        & L2 intercepts ($B$) & 6,659 & 67 & 54.5 & 7 \\
-    \midrule
-    \multirow{3}{*}{L2} & L2 error table   & 69,826 & 66 & 562.6 & 138 \\
-                        & L3 slopes ($M$)   & 69,826 & 88 & 750.1 & 207 \\
-                        & L3 intercepts ($B$) & 69,826 & 74 & 630.8 & 78 \\
-    \midrule
-    \multicolumn{4}{l}{Total (shared by all cores)} & 2,132 & 471 \\
-    \multicolumn{4}{l}{Per core: L3 error-table buffers (2 $\times$ 256 $\times$ 66)} & 4.1 & 2 \\
-    \bottomrule
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{c|l|r r r r}
+    \hline
+    \multicolumn{2}{l|}{Memory} & Depth & Width (bits) & Size (KB) & BRAM \\
+    \hline
+    \multirow{3}{*}{\rotatebox[origin=c]{90}{\shortstack{Group\\L0}}} & L0 error table      & 341    & 66 & 2.7   & 2 \\ \cline{2-6}
+                        & L1 slopes ($M$)     & 341    & 88 & 3.7   & 3 \\ \cline{2-6}
+                        & L1 intercepts ($B$) & 341    & 61 & 2.5   & 1 \\ \hline
+    \multirow{3}{*}{\rotatebox[origin=c]{90}{\shortstack{Group\\L1}}} & L1 error table      & 6,659  & 66 & 53.6  & 14 \\ \cline{2-6}
+                        & L2 slopes ($M$)     & 6,659  & 88 & 71.5  & 21 \\ \cline{2-6}
+                        & L2 intercepts ($B$) & 6,659  & 67 & 54.5  & 7 \\ \hline
+    \multirow{3}{*}{\rotatebox[origin=c]{90}{\shortstack{Group\\L2}}} & L2 error table      & 69,826 & 66 & 562.6 & 138 \\ \cline{2-6}
+                        & L3 slopes ($M$)     & 69,826 & 88 & 750.1 & 207 \\ \cline{2-6}
+                        & L3 intercepts ($B$) & 69,826 & 74 & 630.8 & 78 \\ \hline
+    \multicolumn{4}{l|}{Total (shared by all cores)} & 2,132 & 471 \\ \hline
+    \multicolumn{4}{l|}{Per core: L3 error-table buffers (2 $\times$ 256 $\times$ 66 bits)} & 4.1 & 2 \\
+    \hline
   \end{tabular}
 \end{table}
 
