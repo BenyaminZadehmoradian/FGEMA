@@ -7,18 +7,18 @@ The GEMA accelerator is an accurate learned index-based exact mapper that perfor
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[b]{0.58\linewidth}
+  \begin{subfigure}[b]{0.58\linewidth}
     \centering
     \input{figures/tikz/gema_overview_n}
-    \caption{The general overview of read mapping using the GEMA accelerator (drawn after \cite{sharei2024gema}).}
-    \label{fig:gema-overview}
-  \end{minipage}\hfill
-  \begin{minipage}[b]{0.40\linewidth}
+    \caption{}\label{fig:gema-overview}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.40\linewidth}
     \centering
     \input{figures/tikz/rmi_structure_v}
-    \caption{The structure of the RMI (four layers; number of models per layer as in GEMA).}
-    \label{fig:rmi-structure}
-  \end{minipage}
+    \caption{}\label{fig:rmi-structure}
+  \end{subfigure}
+  \caption{GEMA (drawn after \cite{sharei2024gema}): (a) the general overview of read mapping using the GEMA accelerator; (b) the structure of the RMI (four layers; number of models per layer as in GEMA).}
+  \label{fig:gema-rmi}
 \end{figure}
 
 It consists of two main processing blocks of E-RMI (Enhanced-Recursive Model Index) and the prefetching blocks. The E-RMI block is a learned index based on the RMI model \cite{sharei2024gema}, employing a multi-layer hierarchical structure composed of several linear models in each layer. The structure of the RMI model is demonstrated in Figure~\ref{fig:rmi-structure}. The entire structure is utilized to predict the mapping locations of input sub-sequences within a data structure known as the Index-Paired Burrows-Wheeler Transform (IP-BWT). The IP-BWT data structure is a reorganized form of the reference genome, where all $K$-length chunks are sorted lexicographically. $K$ is the parameter used to construct the IP-BWT data structure. Additionally, the GEMA accelerator employs a prefetching block to quickly map input sub-sequences. For mapping, this prefetching block employs lightweight binary comparisons between the input and the reference genome chunks \cite{sharei2024gema}.

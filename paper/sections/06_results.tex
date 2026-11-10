@@ -96,18 +96,18 @@ Table~\ref{tab:clock-cycles-per-nt} and Table~\ref{tab:speedup} show that the fo
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{subfigure}[t]{0.49\linewidth}
   \centering
   \input{plots/speedup_vs_length_half}
-  \caption{Speedup of MCGEMA (four cores) over GEMA for different read lengths and error percentages (500 reads per set, same clock frequency). $^{*}$Length is a multiple of $K = 21$: no padding of the last chunk, so both accelerators need fewer cycles per nucleotide than for the neighbouring lengths. The drop at 4,116 nucleotides with 50\% error is caused by the read input (Section~\ref{sec:results-main}).}
-  \label{fig:speedup}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \caption{}\label{fig:speedup}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
   \centering
   \input{plots/throughput_vs_length_half}
-  \caption{Throughput of GEMA and MCGEMA (four cores) at 100\,MHz for reads with 2\% error. $^{*}$Length is a multiple of $K = 21$ (no padding).}
-  \label{fig:throughput}
-  \end{minipage}
+  \caption{}\label{fig:throughput}
+  \end{subfigure}
+  \caption{MCGEMA (four cores) and GEMA versus the read length (500 reads per set, same clock frequency): (a) speedup of MCGEMA over GEMA for the three error percentages; (b) throughput of both at 100\,MHz for reads with 2\% error. $^{*}$Length is a multiple of $K = 21$: no padding of the last chunk, so both accelerators need fewer cycles per nucleotide than for the neighbouring lengths. The drop at 4,116 nucleotides with 50\% error in (a) is caused by the read input (Section~\ref{sec:results-main}).}
+  \label{fig:speedup-throughput}
 \end{figure}
 
 \subsection{Scalability with the Number of Cores}
@@ -135,18 +135,18 @@ To find what limits the scalability of the design---computation, the bandwidth o
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{subfigure}[t]{0.49\linewidth}
   \centering
   \input{plots/nc_scaling_half}
-  \caption{Speedup over GEMA versus the number of cores (2\% error, same clock frequency).}
-  \label{fig:nc}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \caption{}\label{fig:nc}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
   \centering
   \input{plots/channel_busy_half}
-  \caption{Share of the clock cycles in which the busier of the two DRAM channels is in use, versus the number of cores (2\% error).}
-  \label{fig:busy}
-  \end{minipage}
+  \caption{}\label{fig:busy}
+  \end{subfigure}
+  \caption{Scaling with the number of cores (2\% error, same clock frequency): (a) speedup over GEMA; (b) share of the clock cycles in which the busier of the two DRAM channels is in use.}
+  \label{fig:nc-busy}
 \end{figure}
 
 The results identify two different limits. For long reads, the design becomes memory-bound: with 1,024-nucleotide reads the busier DRAM channel is in use in 68\% of the cycles with four cores and in \BusyEightTenTwentyFour\% with eight, and the speedup grows from 3.28 to only 5.37 between four and eight cores. In roofline terms, the long reads sit on the bandwidth roof of GEMA's two DRAM channels, and more cores need more memory bandwidth, not more logic. For short reads, the limit is the shared on-chip memory: 21-nucleotide reads never leave the E-RMI layers, the busier channel is in use in at most \BusyEightTwentyOne\% of the cycles, and yet the speedup saturates at about five cores (4.88 with six cores, 5.09 with eight). Here the cores queue for the memory of layer 0, which can serve one core at a time and which every chunk needs for about 30 of the roughly 150 cycles it takes in GEMA (measured on 10,000 chunks); this bounds the throughput at about five chunks in flight.
