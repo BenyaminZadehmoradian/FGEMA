@@ -5,10 +5,11 @@ In this section, we describe the FPGA implementation of the MCGEMA architecture,
 
 \begin{figure}[htbp]
   \centering
-  \input{figures/tikz/fgema_architecture}
+  \altfig{fgema_architecture}{fgema_architecture_c}
   \caption{The architecture of MCGEMA with four cores. Blue: GEMA cores (computation as in GEMA; interface adapted for the shared memories). Dashed: management layer. The two DRAM channels and the two IIT interfaces are GEMA's own and unchanged; all cores share them through the channel pool and the IIT ports.}
   \label{fig:arch}
 \end{figure}
+\alttext{fgema_architecture_num_text}
 
 \subsection{DS Component}
 
@@ -43,36 +44,49 @@ Table~\ref{tab:ds} lists the memories. The E-RMI has 1, 341, 6,659 and 69,826 li
 
 \subsection{Read Input}
 
+\ifaltfigs
+\textbf{Read buffers and write scheduler.} While a core maps the read in one slot, the next read is written into the other slot, so a core never waits for its input after the first read; because a buffer always holds the whole read, the core never misses data.
+\else
 \textbf{Read buffers and write scheduler.} Each core has its own read buffer with two slots. Each slot holds a complete read (up to 200 chunks, i.e., 4,200 nucleotides) together with its read number. The host writes the chunks of a read through a valid/ready interface; a write scheduler steers each read to a buffer that has a free slot, in round-robin order, and moves on only after the last chunk of the read. While a core maps the read in one slot, the next read is written into the other slot, so a core never waits for its input after the first read. When the core finishes a read, the slot is released and the core continues with the other slot. Because a buffer always holds the whole read, the core never misses data. The length of a read is checked once against the buffer capacity, and a read that does not fit is reported as an error instead of being processed silently.
+\fi
 
 \begin{figure}[htbp]
   \centering
-  \input{figures/tikz/mc_buffer}
+  \altfig{mc_buffer}{mc_buffer_c}
   \caption{The read buffer of one core: two slots that each hold a whole read, with write, read and release control.}
   \label{fig:buffer}
 \end{figure}
+\alttext{mc_buffer_num_text}
 
 \subsection{Control and Memory Side}
 
-\textbf{Layer arbiters, staggered start and result collector.} The control of the shared resources is distributed. Each layer group has an arbiter that keeps the requesting cores in order of arrival in a small place-register queue; the core at the head owns the layer, the others are stalled, and a lane join releases the layer when both lanes of the owner have finished it (Figure~\ref{fig:shared-layers}). If a lane leaves a layer through a range violation, it does not report the end of the layer; such a read always ends with the core's \textit{Finish} signal, which therefore also releases any layer the core still holds. The staggered start unit starts core 0 when its buffer holds a read and every further core when the previous one reaches its first layer, so that the cores do not issue their first memory requests in the same cycle; after the first read, each core continues on its own. The result collector stores each core's result when the core finishes and sends the results to the host in finish order over a valid/ready interface, each with its read number, so the host can match results to reads.
+\ifaltfigs
+\textbf{Layer arbiters, staggered start and result collector.} The control of the shared resources is distributed: the layer arbiters are described with Figure~\ref{fig:shared-layers}, and the staggered start unit starts the cores one after the other only so that they do not issue their first memory requests in the same cycle; after the first read, each core continues on its own.
+\else
+\textbf{Layer arbiters, staggered start and result collector.} The control of the shared resources is distributed. Each layer group has an arbiter that keeps the requesting cores in order of arrival in a small place-register queue; the core at the head owns the layer, the others are stalled, and a lane join releases the layer when both lanes of the owner have finished it (Figure~\ref{fig:shared-layers}). If a lane leaves a layer through a range violation, it does not report the end of the layer; such a read always ends with the core's \textit{Finish} signal, which therefore also releases any layer the core still holds. The staggered start unit starts core 0 when its buffer holds a read and every further core when the previous one starts layer~1 (its \textit{Pip1} pulse), i.e., has left layer~0, so that the cores do not issue their first memory requests in the same cycle; after the first read, each core continues on its own. The result collector stores each core's result when the core finishes and sends the results to the host in finish order over a valid/ready interface, each with its read number, so the host can match results to reads.
+\fi
 
+\ifaltfigs \else
 \textbf{Memory side.} The two DRAM channels are driven by the channel pool (Mechanism~3 in Section~\ref{sec:proposed-architecture}), shown in Figure~\ref{fig:pool}: it merges the identical requests of a core's two lanes and passes the requests to a tagged port per channel. A tagged port takes the requests of its requesters in round-robin order, latches a request that cannot be served in its cycle and replays it later, and returns each answer, in order, to the requester that issued it. The two IIT interfaces each have a tagged port shared by the four cores. The ports issue exactly the strobes GEMA's memory expects (one strobe per word, one Ready per word, bursts of eight words); no buffering or other component is placed between the accelerator and the memory.
+\fi
 
 \begin{figure}[htbp]
   \centering
-  \input{figures/tikz/portpool}
+  \altfig{portpool}{portpool_num}
   \caption{The channel pool of DRAM channels 1 and 2: both lanes of a core use one channel, and a Low/High pair that asks for the same word in the same cycle is sent as one request.}
   \label{fig:pool}
 \end{figure}
+\alttext{portpool_num_text}
 
 \subsection{Core}
 
-Each core is GEMA's core \cite{sharei2024gema}, with the E-RMI block and the prefetching block, and computes exactly what GEMA computes: for every read set of Section~\ref{sec:results}, the found/not-found decision of every read and the Low and High indexes of every found read are identical to GEMA's. Only the interface of the core is changed, as shown in purple in Figure~\ref{fig:core}: (i)~the memories of layers 0--2 are moved out of the core and reached through ports, so that one copy can be shared; (ii)~each layer has a stall input that holds its state machine until the layer is granted; (iii)~the core reports the start and end of each layer and of the switch to the prefetching block; and (iv)~the read-chunk controller waits in one additional state before starting the prefetching block. Against GEMA's original source, 12 of the 16 core files change, in 113 marked places (15 of them only whitespace); every change is marked in the code together with the GEMA lines it replaces, so that removing the markers restores GEMA's source exactly \cite{fgema2026repo}.
+Each core is GEMA's core \cite{sharei2024gema}, with the E-RMI block and the prefetching block, and computes exactly what GEMA computes: for every read set of Section~\ref{sec:results}, the found/not-found decision of every read and the Low and High indexes of every found read are identical to GEMA's. \ifaltfigs Only the interface of the core is changed, as shown in purple in Figure~\ref{fig:core} and explained below.\else{} Only the interface of the core is changed, as shown in purple in Figure~\ref{fig:core}: (i)~the memories of layers 0--2 are moved out of the core and reached through ports, so that one copy can be shared; (ii)~each layer has a stall input that holds its state machine until the layer is granted; (iii)~the core reports the start and end of each layer and of the switch to the prefetching block; and (iv)~the read-chunk controller waits in one additional state before starting the prefetching block.\fi{} Against GEMA's original source, 12 of the 16 core files change, in 113 marked places (15 of them only whitespace); every change is marked in the code together with the GEMA lines it replaces, so that removing the markers restores GEMA's source exactly \cite{fgema2026repo}.
 
 \begin{figure}[htbp]
   \centering
-  \input{figures/tikz/gema_core}
+  \altfig{gema_core}{gema_core_c}
   \caption{The GEMA core \cite{sharei2024gema} in MCGEMA. Black: GEMA as published; purple: interface changed for sharing (marked in the RTL); dashed purple: memories moved out of the core.}
   \label{fig:core}
 \end{figure}
+\alttext{gema_core_num_text}
 

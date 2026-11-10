@@ -1,0 +1,56 @@
+%% rmi_structure_v.tex -- vertical layout of rmi_structure.tex (same content): the tree grows
+%% top-down, layer labels on the left, the IP-BWT index array as a strip at the bottom;
+%% for a 0.40\linewidth minipage (side by side with gema_overview_n.tex)
+\begin{tikzpicture}[fg,
+    mdl/.style={core, minimum width=13mm, inner sep=2pt},
+    dots/.style={inner sep=0pt, font=\footnotesize},
+    hdr/.style={align=left, anchor=west, inner sep=0pt},
+    edge/.style={->, draw=fgcore},
+    cell/.style={draw=fgmem, fill=fgmembg, minimum width=2.7mm, minimum height=4mm, inner sep=0pt, outer sep=0pt}]
+  % row positions and model columns
+  \def\ya{0} \def\yb{-1.7} \def\yc{-3.4} \def\yd{-5.1} \def\ys{-6.8}
+  \def\xl{2.2} \def\xr{4.75} \def\xm{3.475}
+  % ---------------- layer labels (left) ----------------
+  \foreach \y/\n/\c in {\ya/0/{1 model}, \yb/1/{341 models}, \yc/2/{6,659 models}, \yd/3/{69,826 models}}
+    \node[hdr] at (0,\y) {Layer \n\\[-1pt]{\scriptsize\c}};
+  \node[hdr] at (0,\ys) {IP-BWT\\[-1pt]{\scriptsize index array}};
+
+  % ---------------- tree (grows top-down) ----------------
+  \node[mdl] (l0)  at (\xm,\ya) {Model L0};
+  \node[mdl] (l1a) at (\xl,\yb) {Model L1};
+  \node[dots]      at (\xm,\yb) {$\cdots$};
+  \node[mdl] (l1b) at (\xr,\yb) {Model L1};
+  \node[mdl] (l2a) at (\xl,\yc) {Model L2};
+  \node[dots]      at (\xm,\yc) {$\cdots$};
+  \node[mdl] (l2b) at (\xr,\yc) {Model L2};
+  \node[mdl] (l3a) at (\xl,\yd) {Model L3};
+  \node[dots]      at (\xm,\yd) {$\cdots$};
+  \node[mdl] (l3b) at (\xr,\yd) {Model L3};
+
+  % parent -> children through a bus 6 mm above the child row
+  \foreach \p/\c in {l0/l1a, l0/l1b, l1a/l2a, l1a/l2b, l2a/l3a, l2a/l3b}
+    \draw[edge] (\p.south) -- ($(\p.south |- \c.center)+(0,0.6)$) -| (\c.north);
+  % subtrees not drawn
+  \foreach \p in {l1b, l2b}
+    \draw[draw=fgcore] ([xshift=4mm]\p.south) -- ++(0,-0.2) node[dots, below=0pt, inner sep=0pt] {$\vdots$};
+
+  % ---------------- IP-BWT as a horizontal array ----------------
+  \foreach \k in {0,...,13}
+    \node[cell] (c\k) at (1.75+\k*0.27, \ys) {};
+  \node[lbl, above=1pt of c0.north] {0};
+  \node[lbl, above=1pt of c13.north] {$n{-}1$};
+
+  % predicted ranges: leaf -> [Low, High] cells of the array
+  \foreach \leaf/\lo/\hi in {l3a/1/4, l3b/8/11} {
+    \fill[fgsig!25] (c\lo.north west) rectangle (c\hi.south east);
+    \foreach \k in {\lo,...,\hi}
+      \draw[draw=fgmem] (c\k.north west) rectangle (c\k.south east);
+    \draw[decorate, decoration={brace, amplitude=3pt}, draw=fgsig]
+      ([yshift=2pt]c\lo.north west) -- ([yshift=2pt]c\hi.north east) coordinate[midway] (b\leaf);
+    \node[lbl, below=1pt of c\lo.south] {Low};
+    \node[lbl, below=1pt of c\hi.south] {High};
+  }
+  \draw[->, fgsig, dashed] (l3a.south) -- ([yshift=4pt]bl3a);
+  \draw[->, fgsig, dashed] (l3b.south) -- ([yshift=4pt]bl3b);
+  \node[lbl, text=fgsig, align=center, fill=white] at (\xm,{(\yd+\ys)/2+0.1}) {predicted\\range};
+\end{tikzpicture}

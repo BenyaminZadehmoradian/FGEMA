@@ -1,0 +1,10 @@
+% Half-width variant of nc_scaling.tex
+\begin{tikzpicture}
+\begin{axis}[gemastyle, cycle list name=gemacycle, width=\linewidth, height=4.6cm, legend style={font=\scriptsize},
+  xlabel={Number of cores}, ylabel={Speedup over GEMA}, xtick={1,...,8}, ymin=0, ymax=8.5]
+\addplot table [x=NC, y=speedup] {data/nc_L21.csv};   \addlegendentry{$L = 21$}
+\addplot table [x=NC, y=speedup] {data/nc_L250.csv};  \addlegendentry{$L = 250$}
+\addplot table [x=NC, y=speedup] {data/nc_L1024.csv}; \addlegendentry{$L = 1024$}
+\addplot[black, dotted, domain=1:8] {x}; \addlegendentry{Ideal}
+\end{axis}
+\end{tikzpicture}

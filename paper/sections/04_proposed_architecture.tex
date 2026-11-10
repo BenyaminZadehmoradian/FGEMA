@@ -25,19 +25,26 @@ A simpler alternative would be a pipelined design with one worker per layer (and
 
 \subsection{Mapping Process}
 
+\ifaltfigs \else
 Figure~\ref{fig:shared-layers} shows how the cores reach the shared memories. For each of the layer groups L0--L2 there is one arbiter, one lane join and a set of one-hot multiplexers: a core raises its request when it starts the layer, is stalled while another core owns it, and the multiplexers connect the owner's addresses and enables to the memories, whose data are broadcast to all cores. Figure~\ref{fig:handover} shows a measured hand-over of layer 0 from core 0 to core 1: core 1 asks in cycle 443 and is stalled for two cycles, core 0's two lanes end in cycles 443 and 445, the join releases the layer, and core 1 owns it from cycle 446 and reads in cycle 447. Each core then continues through the layers and, after the first chunk with $(High-Low) \le 1$, through the prefetching block; when the read is finished, the core takes the next read from its buffer. When all reads are processed, the mapping process terminates. The hardware implementation is described in the next section.
+\fi
 
 \begin{figure}[htbp]
   \centering
-  \input{figures/tikz/shared_layers}
+  \altfig{shared_layers}{shared_layers_c}
   \caption{One shared copy of the layer memories: per-layer arbiters, lane joins and multiplexers (four cores). The number of block RAMs of each memory is shown.}
   \label{fig:shared-layers}
 \end{figure}
+\alttext{shared_layers_num_text}
 
 \begin{figure}[htbp]
   \centering
-  \input{figures/tikz/layer0_handover}
+  \altfig{layer0_handover}{layer0_handover_num}
   \caption{Hand-over of layer 0 from core 0 to core 1, taken from the simulation of the four-core design (1,024-nucleotide reads).}
   \label{fig:handover}
 \end{figure}
+\alttext{layer0_handover_num_text}
+\ifaltfigs
+Each core then continues through the layers and, after the first chunk with $(High-Low) \le 1$, through the prefetching block; when the read is finished, the core takes the next read from its buffer. When all reads are processed, the mapping process terminates. The hardware implementation is described in the next section.
+\fi
 
