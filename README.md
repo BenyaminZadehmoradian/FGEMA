@@ -74,7 +74,8 @@ data/       inputs, xz-compressed (genome, transformed index, 21 prediction tabl
 paper/      the paper on this design (MCGEMA, ACM TRETS): LaTeX source, generated
             tables and data, plots, figures, and the PDF in paper/pdf/;
             see paper/README.md
-docs/       fgema_architecture.svg/.png (Fig. 1) and modules/: one document per module
+docs/       ise_gui.md: the implementation and simulation step by step in the ISE GUI
+            fgema_architecture.svg/.png (Fig. 1) and modules/: one document per module
             (modules/README.md is the index) and the figures, SVG + PNG
             fig02 mc_pins, fig03 mc_buffer, fig04 mc_sched, fig05 mc_start, fig06 mc_result,
             fig07 mc_queue, fig08 shared layer memories, fig09 mc_layer_arb/lane_join/mux,
@@ -217,6 +218,9 @@ both included: 496,130 ns / 10 ns + 1 = 49,614. Nothing is subtracted.
 ./impl/build.sh       # MAP seed 3, the reported run (about an hour)
 ./impl/build.sh 1     # another placement seed
 ```
+
+To build in the ISE GUI (Project Navigator) instead, with every setting matched to
+`build.sh`, follow [docs/ise_gui.md](docs/ise_gui.md).
 
 What `build.sh` does:
 * Top `mc_pins` with `NC = 4`, `POOL = 1` and `MCGEMA_NO_DEBUG_PORTS`, so no debug
