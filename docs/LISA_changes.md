@@ -122,54 +122,73 @@ prediction = M · x + B
 3. همین کار در layer 2 و layer 3 تکرار می‌شود تا محدوده آن‌قدر کوچک شود که بشود جواب را مستقیم پیدا
    کرد.
 
-پس هر مدلِ هر layer دو عدد مخصوص خودش دارد، یک `M` و یک `B`. این عددها جایی نگه داشته می‌شوند:
+(عددهای 37 و 1500 فقط مثال‌اند.)
 
-**جدول ضریب‌ها.** جدول ضریب‌های layer 0 در واقع فهرست `M` و `B` همه‌ی مدل‌های **layer 1** است. وقتی
-layer 0 تصمیم می‌گیرد «مدل 37»، سطر 37 این جدول خوانده می‌شود و `M` و `B` مدل 37 بیرون می‌آید تا
-layer 1 با آن‌ها حساب کند. به همین ترتیب، جدول layer 1 ضریب‌های مدل‌های layer 2 را دارد و جدول
-layer 2 ضریب‌های layer 3 را.
+##### `M` و `B` کجا نگه داشته می‌شوند؟
 
-| جدول | سطر i این جدول چیست | خوانده‌شده‌اش به کار کدام layer می‌آید |
-|---|---|---|
-| جدول ضریب‌های layer 0 | `M` و `B` مدل شماره‌ی i از layer 1 | layer 1 |
-| جدول ضریب‌های layer 1 | `M` و `B` مدل شماره‌ی i از layer 2 | layer 2 |
-| جدول ضریب‌های layer 2 | `M` و `B` مدل شماره‌ی i از layer 3 | layer 3 |
+هر مدلِ هر layer دو عدد مخصوص خودش دارد: یک `M` و یک `B`. GEMA این عددها را در **دو memory جدا**
+نگه می‌دارد:
 
-در سخت‌افزار این دو عدد با تعداد مشخصی bit نگه داشته می‌شوند. در GEMA، `M` در همه‌ی layerها 88 bit
-است و `B` در layer 0 تا 3 به ترتیب 11، 61، 67 و 74 bit. این عرض‌ها را خود GEMA انتخاب کرده است.
+- یک memory فقط برای `M`ها؛
+- یک memory فقط برای `B`ها.
+
+**این دو memory مثل دو دفترچه با شماره‌صفحه‌ی یکسان‌اند.** صفحه‌ی 37 دفترچه‌ی `M`، شیب مدل 37 را دارد
+و صفحه‌ی 37 دفترچه‌ی `B`، عرض از مبدأ همان مدل 37 را. هر دو دفترچه با **یک آدرس** باز می‌شوند. آن
+آدرس `NextMB_Index` است و هر دو در **یک کلاک** خوانده می‌شوند. پس وقتی layer 0 می‌گوید «مدل 37»:
+
+1. عدد 37 روی `NextMB_Index` قرار می‌گیرد.
+2. از memory `M` عدد صفحه‌ی 37 روی سیم‌های `NextLayer_M` بیرون می‌آید (88 bit).
+3. هم‌زمان از memory `B` عدد صفحه‌ی 37 روی سیم‌های `NextLayer_B` بیرون می‌آید (61 bit).
+4. layer 1 با همین دو عدد حسابش را می‌کند.
+
+این دو memory **داخل layer قبلی** هستند. در GEMA، داخل `Layer0.v` دو memory به نام‌های
+`Layer1_Coeff_M` و `Layer1_Coeff_B` ساخته شده‌اند، یعنی ضریب‌های **layer 1**. به همین ترتیب:
+
+- `Layer1` ضریب‌های `M` و `B` مدل‌های layer 2 را نگه می‌دارد؛
+- `Layer2` ضریب‌های `M` و `B` مدل‌های layer 3 را نگه می‌دارد.
+
+عرض این عددها، یعنی چند bit هستند، را خود GEMA انتخاب کرده است:
+
+- `M` در همه‌ی layerها 88 bit است.
+- `B` در layer 0 تا 3 به ترتیب 11، 61، 67 و 74 bit است.
 
 ![parameter widths](lisa_changes/fig_params.svg)
 
 ##### دوم: چرا `LISA` به parameter تازه نیاز داشت؟
 
-یک سیگنال در سخت‌افزار مثل یک **دسته‌سیم موازی** است. سیگنال 88 bit یعنی ۸۸ سیم کنار هم که هر کدام
-یک bit را می‌برند. در Verilog باید **برای هر سیم یا port بنویسید چند bit است**، وگرنه ابزار نمی‌داند
-چند سیم بکشد.
+**هدف اصلی FGEMA:** چند هسته کنار هم کار کنند، بدون اینکه block RAM تراشه تمام شود. اگر هر هسته
+memoryهای `M` و `B` خودش را داشته باشد، با چهار هسته چهار نسخه‌ی کاملاً یکسان از همان عددها ساخته
+می‌شود. پس FGEMA این memoryها را **یک بار** ساخته و از داخل هسته به `mc_top` برده است تا همه‌ی هسته‌ها
+از همان یک نسخه بخوانند (بخش ۲-۳).
 
-**در GEMA:** خروجی جدول ضریب‌ها، یعنی `M` و `B` خوانده‌شده، فقط **داخل `Layer0`** جابه‌جا می‌شد: از
-memory به واحد محاسبه، هر دو داخل همان ماژول. پس فقط یک‌جا، داخل `Layer0.v`، لازم بود عرضش نوشته شود.
-GEMA آنجا parameterهای `MW_out = 88` و `BW_out = 61` را داشت:
+**نتیجه‌ی این جابه‌جایی:** عدد `M` که از memory خوانده می‌شود، حالا باید راه درازتری برود تا به جایی
+برسد که با آن حساب می‌کنند (داخل `Layer0`).
+
+یک ماژول Verilog را مثل یک **اتاق دربسته** در نظر بگیرید. هر سیگنال فقط از یک **در** (port) می‌تواند
+وارد اتاق شود یا از آن بیرون برود. هر در هم باید روی نقشه نوشته شود، با این مشخصه که دقیقاً چند سیم از
+آن رد می‌شود. یک سیگنال 88 bit یعنی ۸۸ سیم کنار هم.
+
+- **در GEMA:** memory `M` و واحد محاسبه هر دو داخل اتاق `Layer0` بودند. ۸۸ سیم بین آن دو از هیچ دری
+  رد نمی‌شد. فقط `Layer0.v` لازم بود عدد 88 را بداند، و آن را با parameter خودش (`MW_out = 88`) داشت.
+- **در FGEMA:** memory در اتاق `mc_top` است و واحد محاسبه هنوز داخل `Layer0`. بین این دو سه دیوار است،
+  یعنی اتاق‌های تودرتوی `LISA`، `LISA_Datapath` و `Layer0`. پس روی هر دیوار باید یک در 88 سیمی باشد.
+  در اول، روی دیوار `LISA`، همان port `NextLayer_M_L_L0` است.
+
+![walls and ports](lisa_changes/fig_walls.svg)
+
+برای نوشتن این در روی دیوار `LISA`، فایل `LISA.v` باید عدد 88 را بداند. در GEMA این عدد فقط داخل
+`Layer0.v` بود و `LISA.v` اسمی برای آن نداشت. پس به `LISA.v` یک parameter با **همان مقدار GEMA**
+اضافه شد:
 
 </div>
 
 ```verilog
-// GEMA, Layer0.v: the wire lives only inside Layer0
+// GEMA, Layer0.v: the wires live only inside Layer0
 parameter MW_out = 88, BW_out = 61
-wire [MW_out-1:0] NextLayer_M_L;    // 88 wires: M read from the table
-wire [BW_out-1:0] NextLayer_B_L;    // 61 wires: B read from the table
-```
+wire [MW_out-1:0] NextLayer_M_L;    // 88 wires: M read from the M memory
+wire [BW_out-1:0] NextLayer_B_L;    // 61 wires: B read from the B memory
 
-<div dir="rtl">
-
-**در FGEMA:** جدول از داخل هسته به `mc_top` رفته است (بخش ۲-۳). حالا همان ۸۸ سیم باید از چند دیوار رد
-شوند: از `mc_top` به `LISA`، از `LISA` به `LISA_Datapath` و از آنجا به `Layer0`. در هر دیوار (هر ماژول)
-باید یک port با **همان عرض** تعریف شود. داخل `LISA` اسمی برای این عدد وجود نداشت، پس یک parameter با
-همان مقدار GEMA اضافه شد:
-
-</div>
-
-```verilog
-// FGEMA, LISA.v: the same 88 / 61 wires now cross the LISA boundary as ports
+// FGEMA, LISA.v: the same wires now enter LISA through a port
 parameter MW_out_L0 = 88, BW_out_L0 = 61
 input [MW_out_L0-1:0] NextLayer_M_L_L0,   // 88 wires coming in from mc_top
 input [BW_out_L0-1:0] NextLayer_B_L_L0,   // 61 wires coming in from mc_top
@@ -177,18 +196,20 @@ input [BW_out_L0-1:0] NextLayer_B_L_L0,   // 61 wires coming in from mc_top
 
 <div dir="rtl">
 
-**چرا عدد باید دقیقاً همان مقدار GEMA باشد؟**
-- اگر یک port کم‌عرض‌تر از سیگنالش باشد، مثلاً 80 bit به جای 88، Verilog بدون هیچ خطایی bitهای بالایی
-  را **دور می‌ریزد**. `M` غلط می‌شود و نتیجه‌ی جست‌وجو هم غلط.
-- برای همین FGEMA هیچ عرضی را خودش انتخاب نکرده است. همه را از GEMA برداشته: `MW_out_Lk` برابر عرض
-  `M` در layer بعدی است و `BW_out_Lk` برابر عرض `B` در layer بعدی.
+**چرا عدد باید دقیقاً همان مقدار GEMA باشد؟** اگر یک در کوچک‌تر از سیگنال باشد، مثلاً 80 سیم به جای
+88، Verilog بدون هیچ خطایی ۸ سیم بالایی را **دور می‌ریزد**. `M` غلط می‌شود و نتیجه‌ی جست‌وجو هم غلط.
+برای همین FGEMA هیچ عرضی را خودش انتخاب نکرده و همه را از GEMA برداشته است.
 
-| parameter | مقدار | از کجا می‌آید | عرض کدام port را تعیین می‌کند |
-|---|---|---|---|
-| `MW_out_L0`، `BW_out_L0` | 88، 61 | عرض `M` و `B` در layer 1 (`MW_L1`، `BW_L1`) | `NextLayer_M_*_L0`، `NextLayer_B_*_L0` |
-| `MW_out_L1`، `BW_out_L1` | 88، 67 | عرض `M` و `B` در layer 2 (`MW_L2`، `BW_L2`) | `NextLayer_M/B_*_L1` |
-| `MW_out_L2`، `BW_out_L2` | 88، 74 | عرض `M` و `B` در layer 3 (`MW_L3`، `BW_L3`) | `NextLayer_M/B_*_L2` |
-| `AIW`، `MW_out`، `BW_out` | 9، 88، 61 | کپی مقدارهای پیش‌فرض `Layer0.v` | هیچ port‌ی. داخل `LISA.v` استفاده نمی‌شوند و اثری ندارند |
+**فهرست parameterهای جدید:**
+
+- **`MW_out_L0 = 88` و `BW_out_L0 = 61`:** عرض `M` و `B` مدل‌های layer 1، یعنی برابر `MW_L1` و
+  `BW_L1` در GEMA. عرض portهای `NextLayer_M_*_L0` و `NextLayer_B_*_L0` را تعیین می‌کنند.
+- **`MW_out_L1 = 88` و `BW_out_L1 = 67`:** عرض `M` و `B` مدل‌های layer 2 (`MW_L2` و `BW_L2`).
+  مخصوص portهای `NextLayer_M/B_*_L1`.
+- **`MW_out_L2 = 88` و `BW_out_L2 = 74`:** عرض `M` و `B` مدل‌های layer 3 (`MW_L3` و `BW_L3`).
+  مخصوص portهای `NextLayer_M/B_*_L2`.
+- **`AIW = 9`، `MW_out = 88` و `BW_out = 61`:** کپی مقدارهای پیش‌فرض `Layer0.v`. داخل `LISA.v`
+  هیچ‌جا استفاده نمی‌شوند و اثری ندارند.
 
 layer 3 آخرین layer است. layer بعدی ندارد که ضریبش را نگه دارد، پس parameter `_out` هم ندارد.
 
@@ -253,11 +274,11 @@ input Interrupt_L0, Interrupt_L1, Interrupt_L2, Interrupt_L3, Interrupt_per,
 
 ![prefetch switch](lisa_changes/fig_prefetch_switch.svg)
 
-#### ۲-۳. memory portها: جدول‌ها از هسته بیرون آمدند
+#### ۲-۳. memory portها: memoryها از هسته بیرون آمدند
 
-در GEMA هر `Layerk` جدول‌هایش را خودش داشت. جدول‌ها block RAM داخل همان layer بودند و با سیم‌های
-داخلی به آن وصل می‌شدند. اگر چهار هسته داشته باشیم، یعنی چهار نسخه‌ی کاملاً یکسان از همان جدول‌ها.
-FGEMA جدول‌های layer 0، 1 و 2 را از هسته بیرون آورده و **یک بار** در `mc_top` گذاشته است. سیم‌های
+در GEMA هر `Layerk` memoryهایش را خودش داشت. این‌ها block RAMهایی داخل همان layer بودند و با سیم‌های
+داخلی به آن وصل می‌شدند. اگر چهار هسته داشته باشیم، یعنی چهار نسخه‌ی کاملاً یکسان از همان memoryها.
+FGEMA memoryهای layer 0، 1 و 2 را از هسته بیرون آورده و **یک بار** در `mc_top` گذاشته است. سیم‌های
 داخلی قبلی حالا port شده‌اند تا از مرز `LISA` رد شوند و به آن یک نسخه برسند.
 
 ![shared memory](lisa_changes/fig_shared_memory.svg)
@@ -267,14 +288,27 @@ FGEMA جدول‌های layer 0، 1 و 2 را از هسته بیرون آورد�
 - **enable** = «الان بده»؛
 - **data** = چیزی که برمی‌گردد.
 
-هر layer دو جدول دارد و هر جدول دو مسیر (L و H). پس برای هر layer این ۱۴ port لازم است (k = 0، 1، 2):
+**هر layer (0، 1 و 2) سه memory دارد:**
 
-| جدول | از هسته به جدول (output) | از جدول به هسته (input) |
-|---|---|---|
-| جدول خطای پیش‌بینی (`ArrayData`، هر سطر 66 bit) | `ArrayAddress_L_Lk`، `ArrayAddress_H_Lk` (address)؛ `MemReadEn_L_Lk`، `MemReadEn_H_Lk` (enable) | `ArrayData_L_Lk`، `ArrayData_H_Lk` |
-| جدول ضریب‌های layer بعد (`M` و `B`) | `NextMB_Index_L_Lk`، `NextMB_Index_H_Lk` (address)؛ `ReadNextMB_L_Lk`، `ReadNextMB_H_Lk` (enable) | `NextLayer_M_L_Lk`، `NextLayer_B_L_Lk`، `NextLayer_M_H_Lk`، `NextLayer_B_H_Lk` |
+- **memory خطای پیش‌بینی (`ArrayData`):** هر سطر 66 bit است. layer با آن حدسش را اصلاح می‌کند.
+- **memory `M`:** شیب مدل‌های layer بعد (بخش ۲-۱).
+- **memory `B`:** عرض از مبدأ مدل‌های layer بعد. این memory با memory `M` یک address مشترک دارد.
 
-یعنی هر layer هشت output و شش input دارد و برای سه layer روی هم ۴۲ port می‌شود. کد این portها:
+هر memory هم دو مسیر L و H دارد، یعنی دو درِ خواندنِ جدا (dual-port).
+
+**portهای هر layer k (k = 0، 1، 2)، روی هم ۱۴ port:**
+
+- **برای memory خطای پیش‌بینی:**
+  - outputها، از هسته به memory: address `ArrayAddress_L_Lk` و `ArrayAddress_H_Lk`، و enable
+    `MemReadEn_L_Lk` و `MemReadEn_H_Lk`.
+  - inputها، از memory به هسته: `ArrayData_L_Lk` و `ArrayData_H_Lk`.
+- **برای memoryهای `M` و `B`:**
+  - outputها، از هسته به memory: address مشترک `NextMB_Index_L_Lk` و `NextMB_Index_H_Lk`، و enable
+    مشترک `ReadNextMB_L_Lk` و `ReadNextMB_H_Lk`.
+  - inputها، از memory به هسته: `NextLayer_M_L_Lk`، `NextLayer_M_H_Lk`، `NextLayer_B_L_Lk` و
+    `NextLayer_B_H_Lk`.
+
+یعنی برای هر layer هشت output و شش input، و برای سه layer روی هم ۴۲ port. کد این portها:
 
 </div>
 
@@ -291,24 +325,25 @@ output                 ReadNextMB_L_Lk,   ReadNextMB_H_Lk,
 <div dir="rtl">
 
 **مثال عددی:**
-- `AIW_L0 = 9`، پس `ArrayAddress_L_L0` نُه bit است و می‌تواند یکی از 2<sup>9</sup> = 512 سطر جدول
+- `AIW_L0 = 9`، پس `ArrayAddress_L_L0` نُه bit است و می‌تواند یکی از 2<sup>9</sup> = 512 سطر memory
   layer 0 را انتخاب کند.
 - برای layer 1 این عدد 13 bit است (8192 سطر) و برای layer 2، 17 bit (131072 سطر).
-- وقتی هسته‌ی 2 به layer 0 می‌رسد و صاحب آن است، `ArrayAddress_L_L0 = 37` و `MemReadEn_L_L0 = 1` را
-  بیرون می‌دهد.
-- `mc_mux` در `mc_top` آدرسِ هسته‌ی صاحب layer را به جدول می‌دهد.
+- وقتی هسته‌ی 2 صاحب layer 0 است و سطر 37 را می‌خواهد، `ArrayAddress_L_L0 = 37` و `MemReadEn_L_L0 = 1`
+  را بیرون می‌دهد.
+- `mc_mux` در `mc_top` آدرسِ هسته‌ی صاحب layer را به memory می‌دهد.
 - محتوای سطر 37، که 66 bit است، روی `ArrayData_L_L0` برمی‌گردد. این داده به همه‌ی هسته‌ها می‌رسد، اما
   فقط هسته‌ی صاحب layer از آن استفاده می‌کند.
 
 **layer 3 چرا بیرون نیامد؟**
-- layer 3 جدول بزرگی در block RAM ندارد. داده‌اش را از **DRAM** می‌خواند، تکه‌تکه (burst)، داخل دو
+- layer 3 memory بزرگی در block RAM ندارد. داده‌اش را از **DRAM** می‌خواند، تکه‌تکه (burst)، داخل دو
   buffer کوچک کاری به نام `Layer3_DS_L` و `Layer3_DS_H`.
 - این bufferها مال کار در حال انجامِ همان هسته‌اند و برای هر هسته داده‌ی متفاوتی دارند. چیزی برای
   اشتراک ندارند، پس داخل هسته مانده‌اند، مثل GEMA.
 - اشتراک DRAM هم با tag انجام می‌شود (بخش ۲-۲).
 
-**آیا محتوای جدول‌ها عوض شده؟** نه. جدول‌های مشترک در `mc_top` همان IP coreهای GEMA با همان فایل‌های
-مقدار اولیه‌اند. فقط **جای** جدول عوض شده است، نه **محتوای** آن.
+**آیا محتوای memoryها عوض شده؟** نه. memoryهای مشترک در `mc_top` همان IP coreهای GEMA با همان
+فایل‌های مقدار اولیه‌اند. فقط **جای** memory عوض شده است، نه **محتوای** آن.
+
 
 #### ۲-۴. output portهای حذف‌شده
 
@@ -354,11 +389,14 @@ output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H
 
 **دسته‌ی ۱: واقعاً استفاده می‌شوند (۱۰ سیگنال)**
 
-| سیگنال | به زبان ساده | چه کسی گوش می‌دهد و چه می‌کند |
-|---|---|---|
-| `ip_start_L0`، `ip_start_L1`، `ip_start_L2` | «می‌خواهم وارد layer k شوم.» یک پالس یک‌کلاکی | arbiter همان layer (`arb_Lk`). اگر layer آزاد نباشد، `Interrupt_Lk` را `1` می‌کند |
-| `ip_end_L_L0..L2`، `ip_end_H_L0..L2` | «کارِ مسیر L (یا H) من در layer k تمام شد.» | `mc_lane_join` صبر می‌کند تا هر دو مسیر L و H تمام شوند، بعد layer را آزاد می‌کند تا نفر بعدی وارد شود |
-| `Pip1` | «وارد layer 1 شدم، پس از اولین خواندن از حافظه رد شده‌ام.» | `mc_start`، که هسته‌ها را یکی‌یکی و با فاصله راه می‌اندازد، با این پالس اجازه می‌دهد هسته‌ی بعدی شروع کند |
+- **`ip_start_L0`، `ip_start_L1`، `ip_start_L2`:** یعنی «می‌خواهم وارد layer k شوم». یک پالس یک‌کلاکی
+  است. arbiter همان layer (`arb_Lk`) آن را می‌گیرد. اگر layer آزاد نباشد، arbiter سیگنال `Interrupt_Lk`
+  را `1` می‌کند.
+- **`ip_end_L_L0..L2` و `ip_end_H_L0..L2`:** یعنی «کار مسیر L (یا H) من در layer k تمام شد».
+  `mc_lane_join` صبر می‌کند تا هر دو مسیر L و H تمام شوند، بعد layer را آزاد می‌کند تا نفر بعدی وارد
+  شود.
+- **`Pip1`:** یعنی «وارد layer 1 شدم، پس از اولین خواندن از حافظه رد شده‌ام». `mc_start` هسته‌ها را
+  یکی‌یکی و با فاصله راه می‌اندازد و با این پالس اجازه می‌دهد هسته‌ی بعدی شروع کند.
 
 مثال کامل یک دور، برای layer 0 و دو هسته:
 1. هسته‌ی 1 `ip_start_L0` می‌فرستد.
@@ -369,26 +407,25 @@ output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H
 
 **دسته‌ی ۲: وصل‌اند، ولی در این build اثری ندارند (۵ سیگنال)**
 
-| سیگنال | به زبان ساده | چرا اثر ندارد |
-|---|---|---|
-| `ip_start_L3`، `ip_end_L_L3`، `ip_end_H_L3` | همان پیام‌های بالا، برای layer 3 | به `arb_L3` می‌روند، اما با `TAGGED = 1` نتیجه‌ی آن arbiter (stall) هیچ‌وقت به هسته نمی‌رسد (بخش ۲-۲) |
-| `Switch_start` | «از E-RMI به prefetching می‌روم.» | همان `arb_L3`، همان دلیل |
-| `Switch_end` | «prefetching این read تمام شد.» | همان `arb_L3`، همان دلیل |
+- **`ip_start_L3`، `ip_end_L_L3`، `ip_end_H_L3`:** همان پیام‌های بالا، برای layer 3.
+- **`Switch_start`:** یعنی «از E-RMI به prefetching می‌روم».
+- **`Switch_end`:** یعنی «prefetching این read تمام شد».
 
-این سیگنال‌ها برای حالت `TAGGED = 0` ساخته شده‌اند. در آن حالت DRAM با صبر کردن بین هسته‌ها تقسیم
-می‌شود و این پیام‌ها می‌گویند کی هسته DRAM را می‌خواهد و کی رها می‌کند.
+هر پنج سیگنال به `arb_L3` می‌روند. اما با `TAGGED = 1`، نتیجه‌ی آن arbiter (stall) هیچ‌وقت به هسته
+نمی‌رسد (بخش ۲-۲). این سیگنال‌ها برای حالت `TAGGED = 0` ساخته شده‌اند. در آن حالت DRAM با صبر کردن بین
+هسته‌ها تقسیم می‌شود و این پیام‌ها می‌گویند کی هسته DRAM را می‌خواهد و کی رها می‌کند.
 
 **دسته‌ی ۳: فقط برای debug (۹ سیگنال)**
 
-| سیگنال | به زبان ساده | وضعیت |
-|---|---|---|
-| `Pip2` | مثل `Pip1`، برای layer 3 | `mc_top` از آن استفاده نمی‌کند |
-| `Req` | کپی `Corrected` («این chunk اصلاح شد»)، بخش #5 | فقط debug |
-| `Req_p` | درخواستی از واحد prefetching (`Prediction`) | فقط debug |
-| `ip_start_L_L0..L2`، `ip_start_H_L0..L2` | قرار بود «جست‌وجوی مسیر L/H شروع شد» باشند | **همیشه `0`**: تنها خطی که آن‌ها را `1` می‌کرد comment شده است (`PredictionCorrection.v:308`) |
+- **`Pip2`:** مثل `Pip1`، برای layer 3. `mc_top` از آن استفاده نمی‌کند.
+- **`Req`:** کپی `Corrected`، یعنی «این chunk اصلاح شد» (بخش #5).
+- **`Req_p`:** درخواستی از واحد prefetching (`Prediction`).
+- **`ip_start_L_L0..L2` و `ip_start_H_L0..L2`:** قرار بود بگویند «جست‌وجوی مسیر L/H شروع شد»، اما
+  **همیشه `0`‌اند**. تنها خطی که آن‌ها را `1` می‌کرد comment شده است (`PredictionCorrection.v:308`).
 
 سیگنال‌های دسته‌ی ۳ در implementation با macro `MCGEMA_NO_DEBUG_PORTS` از فهرست portهای `mc_top` حذف
 می‌شوند.
+
 
 #### کد کامل تغییر #2
 
