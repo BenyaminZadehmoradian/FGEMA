@@ -1,85 +1,100 @@
-# `rtl/LISA.v`: every change against GEMA's original
+<div dir="rtl">
 
-`LISA.v` is the top module of one GEMA core. FGEMA uses GEMA's file and changes only its
-interface, so that `mc_top` can share the layer memories between cores, stall a core while
-another core holds a shared layer, and see when each search stage starts and ends. This page
-lists every changed line, with GEMA's line numbers and the reason for each change.
+# تغییرات `rtl/LISA.v` نسبت به نسخه‌ی اصلی GEMA
 
-* **Reference (original):** GEMA's `LISA.v`, from the single-core GEMA project
-  (`hardware/ise-projects/gema-singlecore/LISA.v`), 407 lines, CRLF line endings,
-  sha256 `ad85df4fdc21c083…`.
-* **FGEMA:** [`rtl/LISA.v`](../rtl/LISA.v), 836 lines with the change markers (557 without them),
-  sha256 `805626758114e116…`. The same file is in the 4-core package at commit `6e4cdfc`.
+`LISA.v` ماژول top یک GEMA core است. FGEMA همان فایل GEMA را به کار می‌برد و فقط interface آن را
+تغییر می‌دهد، به سه دلیل:
 
-## How the changes are marked, and how to check them
+- `mc_top` بتواند layer memoryها را بین coreها share کند؛
+- وقتی یک core دیگر یک layer مشترک را در اختیار دارد، این core را stall کند؛
+- ببیند هر search stage کی شروع و کی تمام می‌شود.
 
-Every edit sits between `//===== MCGEMA CHANGE #n START` and `//===== MCGEMA CHANGE #n END`.
-Inside a marker, each GEMA line that the edit replaced or removed is kept as a comment
-`//       - GEMA had: <the GEMA line>`. Drop the new lines, un-comment the `GEMA had` lines
-and drop the markers, and you get GEMA's file back byte for byte (after CRLF -> LF). The script
-in [modules/gema_core.md, section 4](modules/gema_core.md) does this. It was run again for this
-page: **identical**.
+این صفحه تک‌تک خط‌های تغییرکرده را همراه با شماره‌خط‌های GEMA و دلیل هر تغییر آورده است.
 
-The code-only diff below compares GEMA's file with FGEMA's file after the markers and the
-`GEMA had` comments are removed, ignoring whitespace (`diff -w -B`). It finds 36 GEMA lines
-removed or replaced and 188 lines added (7 of them the header comment). All of them are
-listed below.
+* **مرجع (نسخه‌ی اصلی):** فایل `LISA.v` از پروژه‌ی single-core خود GEMA
+  (`hardware/ise-projects/gema-singlecore/LISA.v`). این فایل ۴۰۷ خط دارد، line endingهایش CRLF است
+  و sha256 آن `ad85df4fdc21c083…` است.
+* **FGEMA:** فایل [`rtl/LISA.v`](../rtl/LISA.v). با change markerها ۸۳۶ خط دارد و بدون آن‌ها ۵۵۷ خط.
+  sha256 آن `805626758114e116…` است. همین فایل در 4-core package، در commit `6e4cdfc`، هم هست.
 
-## Summary
+## تغییرها چطور علامت خورده‌اند و چطور می‌شود بررسی‌شان کرد
 
-| what | count | effect on GEMA's behaviour |
+هر edit بین `//===== MCGEMA CHANGE #n START` و `//===== MCGEMA CHANGE #n END` قرار دارد. داخل هر
+marker، هر خطی از GEMA که edit جایگزین یا حذف کرده، به شکل comment
+`//       - GEMA had: <خط GEMA>` نگه داشته شده است.
+
+اگر خط‌های جدید را حذف کنید، خط‌های `GEMA had` را uncomment کنید و markerها را بردارید، فایل GEMA
+byte به byte برمی‌گردد (بعد از تبدیل CRLF به LF). اسکریپت
+[modules/gema_core.md، بخش ۴](modules/gema_core.md) دقیقاً همین کار را می‌کند. این بررسی برای همین
+صفحه دوباره اجرا شد و نتیجه **identical** بود.
+
+برای فهرست کردن تغییرها، فایل GEMA با فایل FGEMA مقایسه شد. پیش از مقایسه، markerها و commentهای
+`GEMA had` از فایل FGEMA حذف شدند و whitespace هم نادیده گرفته شد (`diff -w -B`). نتیجه: ۳۶ خط GEMA
+حذف یا جایگزین شده و ۱۸۸ خط اضافه شده است (۷ خط از این ۱۸۸ خط، comment سرِ فایل است). همه‌ی این
+خط‌ها در ادامه آمده‌اند.
+
+## خلاصه
+
+| چه چیزی | تعداد | اثر روی رفتار GEMA |
 |---|---|---|
-| new parameters | 9 | widths only, values set by `mc_top` |
-| new input ports | 5 stall inputs + 18 memory-data inputs | stall: the core waits while another core holds a shared layer |
-| new output ports | 24 memory-address/enable outputs + 24 handshake outputs | read by `mc_top` |
-| removed output ports | `Start_L0..L3`, `End_L0..L3`, `Search_L/H_L0..L2` (14) | used only by GEMA's testbench profiler |
-| removed internal logic | 4 `End_Lk` wires and their 4 `assign`s | profiler strobes, nothing else read them |
-| added internal logic | `assign Req = Corrected;`, 2 wire declarations | `Req` is a copy of an existing signal; the wires were already used without a declaration |
-| changed instance connections | `LISA_Datapath`, `ReadChunkHandling`, `Prediction`, `LISA_Controller` | the new ports are passed through to the sub-modules |
-| whitespace only | changes #7, #9, #11, #13 | none |
+| parameterهای جدید | ۹ | فقط عرض سیگنال‌ها. مقدارها را `mc_top` تعیین می‌کند |
+| input portهای جدید | ۵ stall input + ۱۸ memory-data input | stall: core منتظر می‌ماند تا core دیگری layer مشترک را رها کند |
+| output portهای جدید | ۲۴ memory-address/enable output + ۲۴ handshake output | `mc_top` آن‌ها را می‌خواند |
+| output portهای حذف‌شده | `Start_L0..L3`، `End_L0..L3`، `Search_L/H_L0..L2` (۱۴ تا) | فقط testbench profiler خود GEMA از آن‌ها استفاده می‌کرد |
+| منطق داخلی حذف‌شده | ۴ wire به نام `End_Lk` و ۴ `assign` آن‌ها | profiler strobe بودند و هیچ چیز دیگری آن‌ها را نمی‌خواند |
+| منطق داخلی اضافه‌شده | `assign Req = Corrected;` و ۲ wire declaration | `Req` کپی یک سیگنال موجود است. این دو wire قبلاً هم بدون declaration استفاده می‌شدند |
+| اتصال‌های instance که تغییر کرده‌اند | `LISA_Datapath`، `ReadChunkHandling`، `Prediction`، `LISA_Controller` | portهای جدید به sub-moduleها پاس داده می‌شوند |
+| فقط whitespace | تغییرهای #7، #9، #11، #13 | هیچ |
 
-**No state machine, datapath operation, comparison, counter or memory content in `LISA.v`
-is changed.** The behavioural changes of the core (the stall, the stage handshakes, the shared
-memories) are made inside the sub-modules (`LISA_Datapath.v`, `Layer0..3.v`, `Prediction.v`,
-`ReadChunkHandling.v`); see [modules/gema_core.md](modules/gema_core.md). `LISA.v` only connects
-them to the outside.
+**داخل `LISA.v` هیچ state machine، عملیات datapath، comparison، counter یا محتوای حافظه‌ای تغییر
+نکرده است.** تغییرهای رفتاری core، یعنی stall، stage handshakeها و shared memoryها، داخل
+sub-moduleها انجام شده‌اند: `LISA_Datapath.v`، `Layer0..3.v`، `Prediction.v` و
+`ReadChunkHandling.v`. جزئیات آن‌ها در [modules/gema_core.md](modules/gema_core.md) است. `LISA.v`
+فقط این sub-moduleها را به بیرون وصل می‌کند.
 
-## The changes one by one
+## تغییرها یکی‌یکی
 
-"FGEMA" line numbers are in [`rtl/LISA.v`](../rtl/LISA.v) (with markers); "GEMA" line numbers
-are in GEMA's file.
+شماره‌خط‌های «FGEMA» مربوط به [`rtl/LISA.v`](../rtl/LISA.v) با markerها هستند. شماره‌خط‌های «GEMA»
+مربوط به فایل اصلی GEMA هستند.
 
-### #1 — file header (ADDED, FGEMA 1-9)
+### #1: سرِ فایل (ADDED، FGEMA 1-9)
 
-A 7-line comment block saying where the reference comes from and how the markers work.
-No code.
+یک comment block هفت‌خطی که می‌گوید مرجع از کجا آمده و markerها چطور کار می‌کنند. کدی ندارد.
 
-### #2 — parameters and ports (MODIFIED, FGEMA 33-251, GEMA 24-95)
+### #2: parameterها و portها (MODIFIED، FGEMA 33-251، GEMA 24-95)
 
-**Parameters added** (GEMA's last parameter was `BW_L3 = 74`):
+**parameterهای اضافه‌شده** (در GEMA آخرین parameter، `BW_L3 = 74` بود):
 
-| parameter | value | use |
+| parameter | مقدار | کاربرد |
 |---|---|---|
-| `MW_out_L0`, `BW_out_L0` | 88, 61 | width of `NextLayer_M/B_*_L0` |
-| `MW_out_L1`, `BW_out_L1` | 88, 67 | width of `NextLayer_M/B_*_L1` |
-| `MW_out_L2`, `BW_out_L2` | 88, 74 | width of `NextLayer_M/B_*_L2` |
-| `AIW`, `MW_out`, `BW_out` | 9, 88, 61 | declared and set by `mc_top`, not used anywhere in `LISA.v` (no effect) |
+| `MW_out_L0`، `BW_out_L0` | 88، 61 | عرض `NextLayer_M/B_*_L0` |
+| `MW_out_L1`، `BW_out_L1` | 88، 67 | عرض `NextLayer_M/B_*_L1` |
+| `MW_out_L2`، `BW_out_L2` | 88، 74 | عرض `NextLayer_M/B_*_L2` |
+| `AIW`، `MW_out`، `BW_out` | 9، 88، 61 | declare شده‌اند و `mc_top` مقدارشان را می‌دهد، ولی هیچ جای `LISA.v` استفاده نمی‌شوند (بی‌اثر) |
 
-GEMA's own parameters and their values are unchanged.
+parameterهای خود GEMA و مقدارهایشان تغییر نکرده‌اند.
 
-**Stall inputs added** (driven by the layer arbiters in `mc_top`):
+**stall inputهای اضافه‌شده** (layer arbiterهای `mc_top` آن‌ها را drive می‌کنند):
+
+</div>
 
 ```verilog
 input Interrupt_L0, Interrupt_L1, Interrupt_L2, Interrupt_L3, Interrupt_per,
 ```
 
-`Interrupt_Lk` holds the core while another core uses shared layer k. `Interrupt_per` goes to
-`ReadChunkHandling`. In the published build (`TAGGED = 1`) `Interrupt_L3` and `Interrupt_per`
-are tied to 0 by `mc_top`. With all five inputs at 0 the core runs with GEMA's timing.
+<div dir="rtl">
 
-**Layer-memory ports added, for layers 0, 1 and 2** (14 per layer, 42 in total: 6 inputs and
-8 outputs per layer). In GEMA these were internal wires between each `Layerk` and its own block
-RAMs. They are now ports, so one copy of the layer memory in `mc_top` serves all cores:
+- `Interrupt_Lk` این core را نگه می‌دارد، تا وقتی که core دیگری از shared layer k استفاده می‌کند.
+- `Interrupt_per` به `ReadChunkHandling` می‌رود.
+- در published build (`TAGGED = 1`)، `mc_top` سیگنال‌های `Interrupt_L3` و `Interrupt_per` را به 0
+  وصل کرده است.
+- وقتی هر پنج input صفر باشند، core دقیقاً با timing خود GEMA کار می‌کند.
+
+**memory portهای اضافه‌شده برای layerهای 0، 1 و 2:** برای هر layer ۱۴ port (۶ input و ۸ output)،
+روی هم ۴۲ port. در GEMA این‌ها wireهای داخلی بین هر `Layerk` و block RAMهای خودش بودند. حالا port
+شده‌اند تا یک نسخه از layer memory در `mc_top` به همه‌ی coreها سرویس بدهد:
+
+</div>
 
 ```verilog
 input  [ADW-1:0]       ArrayData_L_Lk,    ArrayData_H_Lk,
@@ -91,9 +106,13 @@ output                 MemReadEn_L_Lk,    MemReadEn_H_Lk,
 output                 ReadNextMB_L_Lk,   ReadNextMB_H_Lk,
 ```
 
-Layer 3 keeps its memories inside the core, as in GEMA. The memory content is GEMA's.
+<div dir="rtl">
 
-**Output ports removed** (GEMA lines 82-95):
+layer 3 مثل GEMA حافظه‌هایش را داخل core نگه می‌دارد. محتوای همه‌ی حافظه‌ها همان محتوای GEMA است.
+
+**output portهای حذف‌شده** (GEMA، خط‌های 82-95):
+
+</div>
 
 ```verilog
 output Start_L0, Start_L1, Start_L2, Start_L3,
@@ -101,90 +120,117 @@ output End_L0,   End_L1,   End_L2,   End_L3,
 output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H_L2
 ```
 
-`Start_Lk` stays as an internal wire (GEMA declared it twice, as a port and as a wire; the wire
-declaration at FGEMA line 179 is GEMA's). `End_Lk`: see #3. `Search_*` is replaced by the
-`ip_start/ip_end` handshake below.
+<div dir="rtl">
 
-**Handshake outputs added** (24, read by `mc_top`):
+- `Start_Lk` به‌صورت یک wire داخلی باقی می‌ماند. GEMA آن را دو بار declare کرده بود، یک بار به‌عنوان
+  port و یک بار به‌عنوان wire. wire declaration در خط 179 FGEMA همان خط GEMA است.
+- `End_Lk`: بخش #3 را ببینید.
+- `Search_*` با handshake `ip_start/ip_end` در جدول زیر جایگزین شده است.
 
-| output | meaning | used by `mc_top` |
+**handshake outputهای اضافه‌شده** (۲۴ تا، که `mc_top` آن‌ها را می‌خواند):
+
+| output | معنا | آیا `mc_top` از آن استفاده می‌کند |
 |---|---|---|
-| `ip_start_L0`, `ip_start_L1`, `ip_start_L2`, `ip_start_L3` | the core requests layer k | yes: request to the layer arbiter |
-| `ip_end_L_Lk`, `ip_end_H_Lk` (k = 0..3) | the L / H search in layer k has ended | yes: releases the layer |
-| `ip_start_L_Lk`, `ip_start_H_Lk` (k = 0..2) | the L / H search in layer k starts | debug output only |
-| `Switch_start`, `Switch_end` | the core switches between E-RMI and prefetching | yes: layer-3 arbiter request / release |
-| `Pip1` | layer 1 has started, so this core is past its first memory burst | yes: staggered start (`mc_start`) |
-| `Pip2` | the same for layer 3 | debug output only |
-| `Req` | `= Corrected` (see #5) | debug output only |
-| `Req_p` | prefetching request from `Prediction` | debug output only |
+| `ip_start_L0`، `ip_start_L1`، `ip_start_L2`، `ip_start_L3` | core، layer k را درخواست می‌کند | بله: request به layer arbiter |
+| `ip_end_L_Lk`، `ip_end_H_Lk` (k = 0..3) | search سمت L یا H در layer k تمام شده است | بله: layer را آزاد می‌کند |
+| `ip_start_L_Lk`، `ip_start_H_Lk` (k = 0..2) | search سمت L یا H در layer k شروع می‌شود | فقط debug output |
+| `Switch_start`، `Switch_end` | core بین E-RMI و prefetching جابه‌جا می‌شود | بله: request و release به layer-3 arbiter |
+| `Pip1` | layer 1 شروع شده، پس این core از اولین memory burst خود گذشته است | بله: staggered start (`mc_start`) |
+| `Pip2` | همان معنا، برای layer 3 | فقط debug output |
+| `Req` | برابر `Corrected` (بخش #5 را ببینید) | فقط debug output |
+| `Req_p` | prefetching request از `Prediction` | فقط debug output |
 
-### #3 — `End_L0..L3` removed (REMOVED, FGEMA 253-263, GEMA 97-105)
+### #3: حذف `End_L0..L3` (REMOVED، FGEMA 253-263، GEMA 97-105)
+
+</div>
 
 ```verilog
 wire End_L0; wire End_L1; wire End_L2; wire End_L3;
 assign End_L0 = Corrected_L0 | RangeViolation_L0;   // and the same for L1, L2, L3
 ```
 
-These were GEMA's per-layer "stage done" strobes, used only by GEMA's testbench layer profiler.
-The end of a stage is now reported by `ip_end_*`.
+<div dir="rtl">
 
-### #4 — two wire declarations (ADDED, FGEMA 336-341, after GEMA line 177)
+این‌ها strobeهای «stage تمام شد» برای هر layer در GEMA بودند و فقط layer profiler تست‌بنچ GEMA از
+آن‌ها استفاده می‌کرد. حالا پایان هر stage با `ip_end_*` گزارش می‌شود.
+
+### #4: دو wire declaration (ADDED، FGEMA 336-341، بعد از خط 177 GEMA)
+
+</div>
 
 ```verilog
 wire ArrayReady_L;
 wire ArrayReady_H;
 ```
 
-GEMA connects `LISA_Controller`'s `ArrayReady_L/H` outputs to these names without declaring
-them (Verilog then creates 1-bit implicit wires). The declaration makes this explicit; nothing
-reads them, so the netlist does not change (see #12).
+<div dir="rtl">
 
-### #5 — `Req` (ADDED, FGEMA 343-345, after GEMA line 178)
+GEMA خروجی‌های `ArrayReady_L/H` از `LISA_Controller` را بدون declaration به این نام‌ها وصل می‌کرد.
+در این حالت Verilog خودش implicit wireهای یک‌بیتی می‌سازد. این declaration همان را صریح می‌کند. هیچ
+چیزی این دو سیگنال را نمی‌خواند، پس netlist تغییری نمی‌کند (بخش #12 را ببینید).
+
+### #5: سیگنال `Req` (ADDED، FGEMA 343-345، بعد از خط 178 GEMA)
+
+</div>
 
 ```verilog
 assign Req = Corrected;
 ```
 
-A copy of GEMA's existing `Corrected` signal on a new output port, for debug.
+<div dir="rtl">
 
-### #6 — `LISA_Datapath` instance (MODIFIED, FGEMA 389-578, GEMA 222-283)
+کپی سیگنال `Corrected` که در GEMA از قبل وجود داشت، روی یک output port جدید، برای debug.
 
-Connections added to the E-RMI datapath:
+### #6: instance ماژول `LISA_Datapath` (MODIFIED، FGEMA 389-578، GEMA 222-283)
 
-* `.Interrupt_L0 .. .Interrupt_L3`: the new stall inputs;
-* the 42 layer-memory ports of #2, each connected to the port of the same name;
-* `.Pip1`, `.Pip2` and the `ip_start/ip_end` outputs of #2, in place of GEMA's
-  `.Search_L_L0 .. .Search_H_L2`.
+اتصال‌هایی که به E-RMI datapath اضافه شده‌اند:
 
-One connection changed from commented out to connected:
+* `.Interrupt_L0` تا `.Interrupt_L3`: همان stall inputهای جدید؛
+* ۴۲ memory port از بخش #2، هر کدام به port همنام خودش وصل است؛
+* `.Pip1`، `.Pip2` و outputهای `ip_start/ip_end` از بخش #2، به جای `.Search_L_L0` تا `.Search_H_L2`
+  در GEMA.
+
+یک اتصال در GEMA comment شده بود و حالا وصل شده است:
+
+</div>
 
 ```verilog
 // GEMA:  //.FirstWord_L (FirstWordR_L),   //.FirstWord_H (FirstWordR_H),
 // FGEMA:   .FirstWord_L (FirstWord_L),      .FirstWord_H (FirstWord_H),
 ```
 
-**Note:** this does not create a working `FirstWord` signal. In GEMA the `LISA` output
-`FirstWord_L/H` has no driver (its `assign` at GEMA line 192 is commented out; FGEMA line 359).
-In FGEMA it is connected to the `FirstWord_L/H` outputs of `LISA_Datapath` and `Prediction`,
-but neither sub-module drives them (`LISA_Datapath.v:682` keeps GEMA's connection commented
-out; `Prediction.v` declares the output and never assigns it). So the net still has no driver,
-as in GEMA.
+<div dir="rtl">
 
-### #7, #9, #11, #13 — whitespace only
+**نکته:** این اتصال سیگنال `FirstWord` کارکردی نمی‌سازد.
 
-Same code as GEMA with different spacing or blank lines (FGEMA 583-596, 675-684, 773-775,
-832-834).
+- در GEMA، output `FirstWord_L/H` از `LISA` هیچ driverی ندارد، چون `assign` آن در خط 192 GEMA (خط 359
+  FGEMA) comment شده است.
+- در FGEMA این net به outputهای `FirstWord_L/H` در `LISA_Datapath` و `Prediction` وصل است، اما هیچ‌کدام
+  از این دو sub-module آن‌ها را drive نمی‌کنند:
+  - `LISA_Datapath.v:682` اتصال GEMA را همچنان comment نگه داشته است؛
+  - `Prediction.v` این output را declare کرده ولی هیچ‌جا assign نمی‌کند.
+- پس این net، درست مثل GEMA، هنوز driver ندارد.
 
-### #8 — `ReadChunkHandling` instance (MODIFIED, FGEMA 598-671, GEMA 295-329)
+### #7، #9، #11، #13: فقط whitespace
+
+همان کد GEMA است، فقط فاصله‌گذاری یا خط‌های خالی فرق دارد (FGEMA 583-596، 675-684، 773-775، 832-834).
+
+### #8: instance ماژول `ReadChunkHandling` (MODIFIED، FGEMA 598-671، GEMA 295-329)
+
+</div>
 
 ```verilog
 .Interrupt_per (Interrupt_per),     // new stall input
 .Switch_start  (Switch_start)       // new handshake output
 ```
 
-GEMA's last connection `.HLDataSel (HLDataSel)` gets a comma.
+<div dir="rtl">
 
-### #10 — `Prediction` instance (MODIFIED, FGEMA 686-771, GEMA 338-378)
+آخرین اتصال GEMA، یعنی `.HLDataSel (HLDataSel)`، یک کاما گرفته است.
+
+### #10: instance ماژول `Prediction` (MODIFIED، FGEMA 686-771، GEMA 338-378)
+
+</div>
 
 ```verilog
 .FirstWord_L (FirstWord_L), .FirstWord_H (FirstWord_H),   // commented out in GEMA (see the note in #6)
@@ -192,17 +238,26 @@ GEMA's last connection `.HLDataSel (HLDataSel)` gets a comma.
 .Req_p       (Req_p)                                        // new handshake output
 ```
 
-### #12 — `LISA_Controller` instance (MODIFIED, FGEMA 777-830, GEMA 382-403)
+<div dir="rtl">
+
+### #12: instance ماژول `LISA_Controller` (MODIFIED، FGEMA 777-830، GEMA 382-403)
+
+</div>
 
 ```verilog
 .ArrayReady_L (ArrayReady_L),
 .ArrayReady_H (ArrayReady_H),
 ```
 
-The controller's two outputs now go to the wires declared in #4 (in GEMA they went to implicit
-wires; nothing reads them in either version), plus indentation.
+<div dir="rtl">
 
-## Reproduce this page
+دو output کنترلر حالا به wireهایی وصل‌اند که در بخش #4 declare شده‌اند. در GEMA به implicit wire وصل
+بودند. در هیچ‌کدام از دو نسخه چیزی این سیگنال‌ها را نمی‌خواند. بقیه‌ی تغییرهای این بخش فقط
+indentation است.
+
+## بازتولید این صفحه
+
+</div>
 
 ```bash
 tr -d '\r' < <GEMA folder>/LISA.v > gema.v
