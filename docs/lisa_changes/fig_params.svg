@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="900" height="330" fill="#ffffff"/>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+  </defs>
+  <text x="450" y="24" text-anchor="middle" font-size="15" font-weight="bold">Each layer's memory holds the M and B of the NEXT layer's models</text>
+
+  <rect x="30"  y="60" width="160" height="70" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+  <text x="110" y="88" text-anchor="middle" font-weight="bold">Layer 0</text>
+  <text x="110" y="108" text-anchor="middle">uses M: 88 bit, B: 11 bit</text>
+  <text x="110" y="122" text-anchor="middle" fill="#555">(MW_L0, BW_L0)</text>
+
+  <rect x="250" y="60" width="160" height="70" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+  <text x="330" y="88" text-anchor="middle" font-weight="bold">Layer 1</text>
+  <text x="330" y="108" text-anchor="middle">uses M: 88 bit, B: 61 bit</text>
+  <text x="330" y="122" text-anchor="middle" fill="#555">(MW_L1, BW_L1)</text>
+
+  <rect x="470" y="60" width="160" height="70" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+  <text x="550" y="88" text-anchor="middle" font-weight="bold">Layer 2</text>
+  <text x="550" y="108" text-anchor="middle">uses M: 88 bit, B: 67 bit</text>
+  <text x="550" y="122" text-anchor="middle" fill="#555">(MW_L2, BW_L2)</text>
+
+  <rect x="690" y="60" width="160" height="70" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+  <text x="770" y="88" text-anchor="middle" font-weight="bold">Layer 3</text>
+  <text x="770" y="108" text-anchor="middle">uses M: 88 bit, B: 74 bit</text>
+  <text x="770" y="122" text-anchor="middle" fill="#555">(MW_L3, BW_L3)</text>
+
+  <rect x="30"  y="190" width="160" height="58" rx="4" fill="#fff4e5" stroke="#e08a00"/>
+  <text x="110" y="212" text-anchor="middle">memory of layer 0</text>
+  <text x="110" y="230" text-anchor="middle">row = M (88) + B (61)</text>
+  <rect x="250" y="190" width="160" height="58" rx="4" fill="#fff4e5" stroke="#e08a00"/>
+  <text x="330" y="212" text-anchor="middle">memory of layer 1</text>
+  <text x="330" y="230" text-anchor="middle">row = M (88) + B (67)</text>
+  <rect x="470" y="190" width="160" height="58" rx="4" fill="#fff4e5" stroke="#e08a00"/>
+  <text x="550" y="212" text-anchor="middle">memory of layer 2</text>
+  <text x="550" y="230" text-anchor="middle">row = M (88) + B (74)</text>
+
+  <line x1="110" y1="130" x2="110" y2="188" stroke="#333" marker-end="url(#a)"/>
+  <line x1="330" y1="130" x2="330" y2="188" stroke="#333" marker-end="url(#a)"/>
+  <line x1="550" y1="130" x2="550" y2="188" stroke="#333" marker-end="url(#a)"/>
+  <path d="M190,219 C220,219 225,140 248,118" fill="none" stroke="#e08a00" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M410,219 C440,219 445,140 468,118" fill="none" stroke="#e08a00" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M630,219 C660,219 665,140 688,118" fill="none" stroke="#e08a00" stroke-width="2" marker-end="url(#a)"/>
+
+  <text x="110" y="270" text-anchor="middle" font-weight="bold" fill="#b06000">MW_out_L0 = 88</text>
+  <text x="110" y="288" text-anchor="middle" font-weight="bold" fill="#b06000">BW_out_L0 = 61</text>
+  <text x="330" y="270" text-anchor="middle" font-weight="bold" fill="#b06000">MW_out_L1 = 88</text>
+  <text x="330" y="288" text-anchor="middle" font-weight="bold" fill="#b06000">BW_out_L1 = 67</text>
+  <text x="550" y="270" text-anchor="middle" font-weight="bold" fill="#b06000">MW_out_L2 = 88</text>
+  <text x="550" y="288" text-anchor="middle" font-weight="bold" fill="#b06000">BW_out_L2 = 74</text>
+  <text x="770" y="215" text-anchor="middle" fill="#555">layer 3 is the last:</text>
+  <text x="770" y="233" text-anchor="middle" fill="#555">no next layer, no _out</text>
+  <text x="450" y="318" text-anchor="middle" fill="#333">Rule: MW_out_Lk = MW_L(k+1) and BW_out_Lk = BW_L(k+1). All numbers are GEMA's own.</text>
+</svg>

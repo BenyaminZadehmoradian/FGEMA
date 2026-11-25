@@ -2,20 +2,38 @@
 
 # تغییرات `rtl/LISA.v` نسبت به نسخه‌ی اصلی GEMA
 
-`LISA.v` ماژول top یک GEMA core است. FGEMA همان فایل GEMA را به کار می‌برد و فقط interface آن را
-تغییر می‌دهد، به سه دلیل:
-
-- `mc_top` بتواند layer memoryها را بین coreها share کند؛
-- وقتی یک core دیگر یک layer مشترک را در اختیار دارد، این core را stall کند؛
-- ببیند هر search stage کی شروع و کی تمام می‌شود.
-
-این صفحه تک‌تک خط‌های تغییرکرده را همراه با شماره‌خط‌های GEMA و دلیل هر تغییر آورده است.
+`LISA.v` ماژول top یک GEMA core است، یعنی بیرونی‌ترین لایه‌ی یک هسته. FGEMA همان فایل GEMA را به
+کار می‌برد و فقط interface آن را تغییر می‌دهد، یعنی سیم‌هایی که هسته را به بیرون وصل می‌کنند.
+این صفحه تک‌تک خط‌های تغییرکرده را همراه با شماره‌خط‌های GEMA، دلیل هر تغییر و کد دقیق آن آورده است.
 
 * **مرجع (نسخه‌ی اصلی):** فایل `LISA.v` از پروژه‌ی single-core خود GEMA
   (`hardware/ise-projects/gema-singlecore/LISA.v`). این فایل ۴۰۷ خط دارد، line endingهایش CRLF است
   و sha256 آن `ad85df4fdc21c083…` است.
 * **FGEMA:** فایل [`rtl/LISA.v`](../rtl/LISA.v). با change markerها ۸۳۶ خط دارد و بدون آن‌ها ۵۵۷ خط.
   sha256 آن `805626758114e116…` است. همین فایل در 4-core package، در commit `6e4cdfc`، هم هست.
+
+## پیش‌زمینه در دو پاراگراف
+
+GEMA یک تکه‌ی کوتاه DNA (یک read) را در یک DNA مرجعِ خیلی بلند پیدا می‌کند. برای این کار از یک
+**learned index** به نام **E-RMI** استفاده می‌کند. این شبیه پیدا کردن یک کلمه در فرهنگ لغت است: اول
+از روی خود کلمه حدس می‌زنی تقریباً در کدام صفحه است، بعد چند صفحه این‌ور و آن‌ور را نگاه می‌کنی تا
+دقیقاً پیدایش کنی.
+
+- E-RMI این کار را در **چهار layer** (`Layer0` تا `Layer3`) انجام می‌دهد.
+- هر layer یک حدس می‌زند، با یک خط ساده به شکل `M·x + B`. در این فرمول `M` شیب است و `B` عرض از
+  مبدأ.
+- بعد آن layer حدسش را با جست‌وجو در **جدول** خودش (یک memory) اصلاح می‌کند.
+- هر layer هم‌زمان روی دو مسیر کار می‌کند: **L** برای کران پایین محدوده‌ی جواب و **H** برای کران بالا.
+  برای همین بیشتر سیگنال‌ها یک نسخه‌ی `_L` و یک نسخه‌ی `_H` دارند.
+
+FGEMA چند هسته‌ی GEMA را کنار هم اجرا می‌کند و یک لایه‌ی مدیریت به نام `mc_top` دور آن‌ها دارد. برای
+این کار سه چیز لازم بود، و همه‌ی تغییرهای `LISA.v` به خاطر همین سه چیزند:
+
+1. **جدول‌های layerها یک بار ساخته شوند و همه‌ی هسته‌ها از همان یک نسخه بخوانند.** در غیر این صورت
+   block RAM تراشه برای چند هسته کافی نیست.
+2. **وقتی دو هسته هم‌زمان یک جدول را بخواهند، یکی صبر کند.** به این صبر کردن **stall** می‌گویند.
+3. **`mc_top` بداند هر هسته کی کارش با یک layer شروع و تمام شده است.** به این اعلام‌ها
+   **handshake** می‌گویند.
 
 ## تغییرها چطور علامت خورده‌اند و چطور می‌شود بررسی‌شان کرد
 
@@ -28,37 +46,11 @@ byte به byte برمی‌گردد (بعد از تبدیل CRLF به LF). اسک
 [modules/gema_core.md، بخش ۴](modules/gema_core.md) دقیقاً همین کار را می‌کند. این بررسی برای همین
 صفحه دوباره اجرا شد و نتیجه **identical** بود.
 
-برای فهرست کردن تغییرها، فایل GEMA با فایل FGEMA مقایسه شد. پیش از مقایسه، markerها و commentهای
-`GEMA had` از فایل FGEMA حذف شدند و whitespace هم نادیده گرفته شد (`diff -w -B`). نتیجه: ۳۶ خط GEMA
-حذف یا جایگزین شده و ۱۸۸ خط اضافه شده است (۷ خط از این ۱۸۸ خط، comment سرِ فایل است). همه‌ی این
-خط‌ها در ادامه آمده‌اند.
-
-## خلاصه
-
-| چه چیزی | تعداد | اثر روی رفتار GEMA |
-|---|---|---|
-| parameterهای جدید | ۹ | فقط عرض سیگنال‌ها. مقدارها را `mc_top` تعیین می‌کند |
-| input portهای جدید | ۵ stall input + ۱۸ memory-data input | stall: core منتظر می‌ماند تا core دیگری layer مشترک را رها کند |
-| output portهای جدید | ۲۴ memory-address/enable output + ۲۴ handshake output | `mc_top` آن‌ها را می‌خواند |
-| output portهای حذف‌شده | `Start_L0..L3`، `End_L0..L3`، `Search_L/H_L0..L2` (۱۴ تا) | فقط testbench profiler خود GEMA از آن‌ها استفاده می‌کرد |
-| منطق داخلی حذف‌شده | ۴ wire به نام `End_Lk` و ۴ `assign` آن‌ها | profiler strobe بودند و هیچ چیز دیگری آن‌ها را نمی‌خواند |
-| منطق داخلی اضافه‌شده | `assign Req = Corrected;` و ۲ wire declaration | `Req` کپی یک سیگنال موجود است. این دو wire قبلاً هم بدون declaration استفاده می‌شدند |
-| اتصال‌های instance که تغییر کرده‌اند | `LISA_Datapath`، `ReadChunkHandling`، `Prediction`، `LISA_Controller` | portهای جدید به sub-moduleها پاس داده می‌شوند |
-| فقط whitespace | تغییرهای #7، #9، #11، #13 | هیچ |
-
-**داخل `LISA.v` هیچ state machine، عملیات datapath، comparison، counter یا محتوای حافظه‌ای تغییر
-نکرده است.** تغییرهای رفتاری core، یعنی stall، stage handshakeها و shared memoryها، داخل
-sub-moduleها انجام شده‌اند: `LISA_Datapath.v`، `Layer0..3.v`، `Prediction.v` و
-`ReadChunkHandling.v`. جزئیات آن‌ها در [modules/gema_core.md](modules/gema_core.md) است. `LISA.v`
-فقط این sub-moduleها را به بیرون وصل می‌کند.
-
 ## تغییرها یکی‌یکی
 
 شماره‌خط‌های «FGEMA» مربوط به [`rtl/LISA.v`](../rtl/LISA.v) با markerها هستند. شماره‌خط‌های «GEMA»
-مربوط به فایل اصلی GEMA هستند.
-
-هر کد زیر، خط‌به‌خط و بدون هیچ تغییری، از [`rtl/LISA.v`](../rtl/LISA.v) کپی شده است، همراه با
-markerها و خط‌های `GEMA had`. خط‌هایی که با `//       - GEMA had:` شروع می‌شوند، کد اصلی GEMA
+مربوط به فایل اصلی GEMA هستند. هر کد زیر، خط‌به‌خط و بدون هیچ تغییری، از `rtl/LISA.v` کپی شده است،
+همراه با markerها و خط‌های `GEMA had`. خط‌هایی که با `//       - GEMA had:` شروع می‌شوند، کد اصلی GEMA
 هستند که حذف یا جایگزین شده‌اند. بقیه‌ی خط‌های داخل marker، کد FGEMA هستند.
 
 ### #1: سرِ فایل (ADDED، FGEMA 1-9)
@@ -83,20 +75,52 @@ markerها و خط‌های `GEMA had`. خط‌هایی که با `//       - GE
 
 <div dir="rtl">
 
+
 ### #2: parameterها و portها (MODIFIED، FGEMA 33-251، GEMA 24-95)
 
-**parameterهای اضافه‌شده** (در GEMA آخرین parameter، `BW_L3 = 74` بود):
+این بزرگ‌ترین تغییر است. فهرست parameterها و portهای ماژول `LISA` را عوض می‌کند. کد کامل آن در انتهای
+همین بخش آمده است.
 
-| parameter | مقدار | کاربرد |
-|---|---|---|
-| `MW_out_L0`، `BW_out_L0` | 88، 61 | عرض `NextLayer_M/B_*_L0` |
-| `MW_out_L1`، `BW_out_L1` | 88، 67 | عرض `NextLayer_M/B_*_L1` |
-| `MW_out_L2`، `BW_out_L2` | 88، 74 | عرض `NextLayer_M/B_*_L2` |
-| `AIW`، `MW_out`، `BW_out` | 9، 88، 61 | declare شده‌اند و `mc_top` مقدارشان را می‌دهد، ولی هیچ جای `LISA.v` استفاده نمی‌شوند (بی‌اثر) |
+**چرا بعضی خط‌ها دو بار دیده می‌شوند؟**
+- marker روی یک بلوک پیوسته کار می‌کند، نه روی تک‌خط.
+- در این بلوک هم parameterهای جدید وسط فهرست GEMA اضافه شده‌اند و هم portها عوض شده‌اند. برای همین
+  کل خط‌های 24 تا 95 GEMA اول به شکل `GEMA had` آمده‌اند و بعد نسخه‌ی FGEMA از نو نوشته شده است.
+- parameterهای قدیمی در نسخه‌ی جدید فقط **indentation** متفاوتی دارند. GEMA قاطی از Tab و فاصله
+  استفاده کرده بود و FGEMA همه را به یک Tab یکدست کرده است. اسم‌ها و مقدارها عوض نشده‌اند.
 
-parameterهای خود GEMA و مقدارهایشان تغییر نکرده‌اند.
+#### ۲-۱. parameterهای جدید و دلیل مقدارهایشان
 
-**stall inputهای اضافه‌شده** (layer arbiterهای `mc_top` آن‌ها را drive می‌کنند):
+در Verilog هر port باید عرض مشخص داشته باشد، یعنی معلوم باشد چند bit است. سیگنال‌هایی که حالا از
+`LISA` بیرون می‌روند (بخش ۲-۳)، در GEMA داخل هر `Layerk` بودند و عرضشان را parameterهای خود آن layer
+تعیین می‌کردند. حالا که این سیگنال‌ها از `LISA` رد می‌شوند، `LISA` هم باید عرضشان را بداند. برای همین
+parameterهای تازه‌ای گرفته که **همان عددهای خود GEMA** را دارند. هیچ‌کدام از این عددها را FGEMA انتخاب
+نکرده است.
+
+**مثال:** جدول layer 0، برای هر سطر، `M` و `B` مدلی از **layer 1** را نگه می‌دارد که باید بعد از آن به
+کار برود.
+- layer 1 از `M` با 88 bit و `B` با 61 bit استفاده می‌کند (`MW_L1 = 88` و `BW_L1 = 61` در GEMA).
+- پس خروجی جدول layer 0 هم دقیقاً 88 و 61 bit است: `MW_out_L0 = 88` و `BW_out_L0 = 61`.
+- همین عددها در GEMA به‌عنوان مقدار پیش‌فرض داخل `Layer0.v` هم آمده‌اند: `parameter MW_out = 88` و
+  `parameter BW_out = 61`.
+
+قاعده‌ی کلی: **`MW_out_Lk = MW_L(k+1)` و `BW_out_Lk = BW_L(k+1)`**. یعنی عرض خروجی جدول هر layer
+برابر عرض ضریب‌های layer بعدی است.
+
+![parameter widths](lisa_changes/fig_params.svg)
+
+| parameter | مقدار | از کجا می‌آید | به کجا می‌رود |
+|---|---|---|---|
+| `MW_out_L0`، `BW_out_L0` | 88، 61 | برابر `MW_L1`، `BW_L1` (عرض `M` و `B` در layer 1) | عرض portهای `NextLayer_M_*_L0` و `NextLayer_B_*_L0` |
+| `MW_out_L1`، `BW_out_L1` | 88، 67 | برابر `MW_L2`، `BW_L2` | عرض `NextLayer_M/B_*_L1` |
+| `MW_out_L2`، `BW_out_L2` | 88، 74 | برابر `MW_L3`، `BW_L3` | عرض `NextLayer_M/B_*_L2` |
+| `AIW`، `MW_out`، `BW_out` | 9، 88، 61 | کپی همان مقدارهای پیش‌فرض `Layer0.v` | هیچ‌جا. داخل `LISA.v` استفاده نمی‌شوند و اثری ندارند |
+
+layer 3 آخرین layer است. layer بعدی ندارد، پس parameter `_out` هم ندارد. چرا `B` در هر layer پهن‌تر
+می‌شود (11، 61، 67، 74)، به فرمت اعداد خود GEMA برمی‌گردد. FGEMA آن را فقط کپی کرده است.
+
+#### ۲-۲. stall inputها: «صبر کن، نوبت تو نیست»
+
+پنج input تازه اضافه شده‌اند:
 
 </div>
 
@@ -106,15 +130,76 @@ input Interrupt_L0, Interrupt_L1, Interrupt_L2, Interrupt_L3, Interrupt_per,
 
 <div dir="rtl">
 
-- `Interrupt_Lk` این core را نگه می‌دارد، تا وقتی که core دیگری از shared layer k استفاده می‌کند.
-- `Interrupt_per` به `ReadChunkHandling` می‌رود.
-- در published build (`TAGGED = 1`)، `mc_top` سیگنال‌های `Interrupt_L3` و `Interrupt_per` را به 0
-  وصل کرده است.
-- وقتی هر پنج input صفر باشند، core دقیقاً با timing خود GEMA کار می‌کند.
+هر کدام یک سیم یک‌بیتی است که `mc_top` به هسته می‌دهد:
+- وقتی `Interrupt_Lk = 1` باشد، یعنی «layer k الان دست هسته‌ی دیگری است. وقتی به این layer رسیدی، صبر
+  کن».
+- وقتی `0` باشد، یعنی «راه باز است».
 
-**memory portهای اضافه‌شده برای layerهای 0، 1 و 2:** برای هر layer ۱۴ port (۶ input و ۸ output)،
-روی هم ۴۲ port. در GEMA این‌ها wireهای داخلی بین هر `Layerk` و block RAMهای خودش بودند. حالا port
-شده‌اند تا یک نسخه از layer memory در `mc_top` به همه‌ی coreها سرویس بدهد:
+**مثال:** هسته‌ی 0 در حال جست‌وجو در جدول layer 0 است. هسته‌ی 1 هم به layer 0 می‌رسد.
+1. هسته‌ی 1 درخواست می‌دهد (`ip_start_L0`).
+2. `mc_top` جواب می‌دهد `Interrupt_L0 = 1`.
+3. هسته‌ی 1 در state `3'b010` می‌ماند. این state **قبل از** شروع خواندن جدول است، پس به جدول دست
+   نزده است.
+4. هسته‌ی 0 کارش تمام می‌شود و `ip_end` می‌فرستد.
+5. `Interrupt_L0` صفر می‌شود و هسته‌ی 1 ادامه می‌دهد.
+
+![stall example](lisa_changes/fig_stall.svg)
+
+**چرا `Interrupt_L3` و `Interrupt_per` همیشه صفرند؟**
+- layer 3 و مرحله‌ی prefetching داده‌شان را از جدول مشترک نمی‌خوانند. هر دو از **DRAM** می‌خوانند،
+  یعنی حافظه‌ی بیرون از تراشه.
+- `mc_top` یک تنظیم به نام `TAGGED` دارد که شیوه‌ی اشتراک DRAM را تعیین می‌کند:
+  - **`TAGGED = 0`:** فقط یک هسته در هر لحظه می‌تواند از DRAM بخواند و بقیه باید صبر کنند. این صبر را
+    `Interrupt_L3` و `Interrupt_per` اعمال می‌کنند.
+  - **`TAGGED = 1` (نسخه‌ی منتشرشده):** هر درخواست یک **tag** (برچسب) می‌گیرد که می‌گوید مال کدام هسته
+    است. چند هسته می‌توانند هم‌زمان درخواست بفرستند و هر جواب، از روی برچسبش، به هسته‌ی درست برمی‌گردد.
+    پس لازم نیست کسی صبر کند.
+- برای همین در نسخه‌ی منتشرشده `mc_top` این دو سیم را ثابت به `0` وصل کرده است (`rtl/mc_top.v:855-859`):
+
+</div>
+
+```verilog
+    assign Interrupt_L3_v = (TAGGED != 0) ? {NC{1'b0}} : arb_L3_stall;
+    assign Interrupt_per_v = Interrupt_L3_v;
+```
+
+<div dir="rtl">
+
+نتیجه: در این build فقط `Interrupt_L0`، `Interrupt_L1` و `Interrupt_L2` ممکن است `1` شوند.
+
+**وقتی هسته هیچ‌وقت صبر نکند، دقیقاً مثل GEMA کار می‌کند؟** تقریباً، با یک استثنای یک‌کلاکی.
+- هر layer اگر `Interrupt` آن صفر باشد، با همان تعداد کلاک GEMA کار می‌کند و حتی یک کلاک هم اضافه
+  ندارد.
+- استثنا: هر بار که هسته از E-RMI به prefetching می‌رود، از یک state تازه به نام `4'b1001` رد می‌شود.
+  این همان جایی است که `Interrupt_per` می‌توانست هسته را نگه دارد.
+- چون `Interrupt_per` همیشه صفر است، هسته فقط **یک کلاک** در این state می‌ماند. پس prefetching یک کلاک
+  دیرتر از GEMA شروع می‌شود و از آن به بعد همه‌چیز همان GEMA است، فقط یک کلاک جابه‌جا.
+- این state در `ReadChunkHandling.v` است، نه در `LISA.v`.
+
+![prefetch switch](lisa_changes/fig_prefetch_switch.svg)
+
+#### ۲-۳. memory portها: جدول‌ها از هسته بیرون آمدند
+
+در GEMA هر `Layerk` جدول‌هایش را خودش داشت. جدول‌ها block RAM داخل همان layer بودند و با سیم‌های
+داخلی به آن وصل می‌شدند. اگر چهار هسته داشته باشیم، یعنی چهار نسخه‌ی کاملاً یکسان از همان جدول‌ها.
+FGEMA جدول‌های layer 0، 1 و 2 را از هسته بیرون آورده و **یک بار** در `mc_top` گذاشته است. سیم‌های
+داخلی قبلی حالا port شده‌اند تا از مرز `LISA` رد شوند و به آن یک نسخه برسند.
+
+![shared memory](lisa_changes/fig_shared_memory.svg)
+
+خواندن از یک memory مثل گرفتن کتاب از کتابخانه است:
+- **address** = شماره‌ی قفسه‌ای که می‌خواهی؛
+- **enable** = «الان بده»؛
+- **data** = چیزی که برمی‌گردد.
+
+هر layer دو جدول دارد و هر جدول دو مسیر (L و H). پس برای هر layer این ۱۴ port لازم است (k = 0، 1، 2):
+
+| جدول | از هسته به جدول (output) | از جدول به هسته (input) |
+|---|---|---|
+| جدول خطای پیش‌بینی (`ArrayData`، هر سطر 66 bit) | `ArrayAddress_L_Lk`، `ArrayAddress_H_Lk` (address)؛ `MemReadEn_L_Lk`، `MemReadEn_H_Lk` (enable) | `ArrayData_L_Lk`، `ArrayData_H_Lk` |
+| جدول ضریب‌های layer بعد (`M` و `B`) | `NextMB_Index_L_Lk`، `NextMB_Index_H_Lk` (address)؛ `ReadNextMB_L_Lk`، `ReadNextMB_H_Lk` (enable) | `NextLayer_M_L_Lk`، `NextLayer_B_L_Lk`، `NextLayer_M_H_Lk`، `NextLayer_B_H_Lk` |
+
+یعنی هر layer هشت output و شش input دارد و برای سه layer روی هم ۴۲ port می‌شود. کد این portها:
 
 </div>
 
@@ -130,9 +215,29 @@ output                 ReadNextMB_L_Lk,   ReadNextMB_H_Lk,
 
 <div dir="rtl">
 
-layer 3 مثل GEMA حافظه‌هایش را داخل core نگه می‌دارد. محتوای همه‌ی حافظه‌ها همان محتوای GEMA است.
+**مثال عددی:**
+- `AIW_L0 = 9`، پس `ArrayAddress_L_L0` نُه bit است و می‌تواند یکی از 2<sup>9</sup> = 512 سطر جدول
+  layer 0 را انتخاب کند.
+- برای layer 1 این عدد 13 bit است (8192 سطر) و برای layer 2، 17 bit (131072 سطر).
+- وقتی هسته‌ی 2 به layer 0 می‌رسد و صاحب آن است، `ArrayAddress_L_L0 = 37` و `MemReadEn_L_L0 = 1` را
+  بیرون می‌دهد.
+- `mc_mux` در `mc_top` آدرسِ هسته‌ی صاحب layer را به جدول می‌دهد.
+- محتوای سطر 37، که 66 bit است، روی `ArrayData_L_L0` برمی‌گردد. این داده به همه‌ی هسته‌ها می‌رسد، اما
+  فقط هسته‌ی صاحب layer از آن استفاده می‌کند.
 
-**output portهای حذف‌شده** (GEMA، خط‌های 82-95):
+**layer 3 چرا بیرون نیامد؟**
+- layer 3 جدول بزرگی در block RAM ندارد. داده‌اش را از **DRAM** می‌خواند، تکه‌تکه (burst)، داخل دو
+  buffer کوچک کاری به نام `Layer3_DS_L` و `Layer3_DS_H`.
+- این bufferها مال کار در حال انجامِ همان هسته‌اند و برای هر هسته داده‌ی متفاوتی دارند. چیزی برای
+  اشتراک ندارند، پس داخل هسته مانده‌اند، مثل GEMA.
+- اشتراک DRAM هم با tag انجام می‌شود (بخش ۲-۲).
+
+**آیا محتوای جدول‌ها عوض شده؟** نه. جدول‌های مشترک در `mc_top` همان IP coreهای GEMA با همان فایل‌های
+مقدار اولیه‌اند. فقط **جای** جدول عوض شده است، نه **محتوای** آن.
+
+#### ۲-۴. output portهای حذف‌شده
+
+این ۱۴ output از فهرست portهای GEMA (خط‌های 82-95) حذف شده‌اند:
 
 </div>
 
@@ -144,23 +249,73 @@ output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H
 
 <div dir="rtl">
 
-- `Start_Lk` به‌صورت یک wire داخلی باقی می‌ماند. GEMA آن را دو بار declare کرده بود، یک بار به‌عنوان
-  port و یک بار به‌عنوان wire. wire declaration در خط 179 FGEMA همان خط GEMA است.
-- `End_Lk`: بخش #3 را ببینید.
-- `Search_*` با handshake `ip_start/ip_end` در جدول زیر جایگزین شده است.
+هر سه گروه را فقط testbench خود GEMA می‌خواند. آن testbench یک **profiler** داشت که می‌شمرد هسته چند
+کلاک در هر layer می‌ماند. در FGEMA این خبرها به `mc_top` می‌رسند، با handshakeهای بخش ۲-۵.
 
-**handshake outputهای اضافه‌شده** (۲۴ تا، که `mc_top` آن‌ها را می‌خواند):
+![testbench ports](lisa_changes/fig_testbench_ports.svg)
 
-| output | معنا | آیا `mc_top` از آن استفاده می‌کند |
+- **`Start_L0..L3`:**
+  - این سیگنال را `LISA_Controller` می‌سازد و به `LISA_Datapath` می‌دهد تا layer بعدی شروع کند. پس
+    داخل هسته هنوز لازم است.
+  - در GEMA این سیگنال دو کار داشت: سیم داخلی بود (`wire Start_L0;`) و هم‌زمان به‌عنوان output به
+    testbench هم می‌رفت.
+  - FGEMA فقط خروجیِ رو به testbench را برداشته است. خود سیم داخلی و اتصالش بین Controller و Datapath
+    دست نخورده است. خط `wire Start_L0;` در خط 179 فایل FGEMA همان خط GEMA است.
+- **`End_L0..L3`:** یک strobe بود به معنی «layer k تمام شد». بخش #3 را ببینید.
+- **`Search_L_Lk` و `Search_H_Lk`:**
+  - این سیگنال تا وقتی واحد اصلاح (`PredictionCorrection`) در layer k داشت جدول را می‌گشت، `1` بود.
+  - testbench از آن برای شمردن کلاک‌های جست‌وجو استفاده می‌کرد.
+  - در FGEMA به جای این سیگنالِ «در حال جست‌وجو»، دو پالس یک‌کلاکی فرستاده می‌شود: یکی در شروع
+    (`ip_start`) و یکی در پایان (`ip_end`). برای `mc_top` همین دو لحظه کافی است: کی layer را بگیرد و
+    کی آزادش کند.
+  - `Search` داخل `PredictionCorrection` هنوز ساخته می‌شود، ولی دیگر به بیرون نمی‌رود.
+
+#### ۲-۵. handshake outputهای جدید (۲۴ سیگنال)
+
+این‌ها پیام‌هایی‌اند که هسته به `mc_top` می‌فرستد. برای فهمیدنشان، آن‌ها را بر اساس اینکه کسی به
+آن‌ها گوش می‌دهد یا نه، سه دسته کنید:
+
+![handshakes](lisa_changes/fig_handshakes.svg)
+
+**دسته‌ی ۱: واقعاً استفاده می‌شوند (۱۰ سیگنال)**
+
+| سیگنال | به زبان ساده | چه کسی گوش می‌دهد و چه می‌کند |
 |---|---|---|
-| `ip_start_L0`، `ip_start_L1`، `ip_start_L2`، `ip_start_L3` | core، layer k را درخواست می‌کند | بله: request به layer arbiter |
-| `ip_end_L_Lk`، `ip_end_H_Lk` (k = 0..3) | search سمت L یا H در layer k تمام شده است | بله: layer را آزاد می‌کند |
-| `ip_start_L_Lk`، `ip_start_H_Lk` (k = 0..2) | search سمت L یا H در layer k شروع می‌شود | فقط debug output |
-| `Switch_start`، `Switch_end` | core بین E-RMI و prefetching جابه‌جا می‌شود | بله: request و release به layer-3 arbiter |
-| `Pip1` | layer 1 شروع شده، پس این core از اولین memory burst خود گذشته است | بله: staggered start (`mc_start`) |
-| `Pip2` | همان معنا، برای layer 3 | فقط debug output |
-| `Req` | برابر `Corrected` (بخش #5 را ببینید) | فقط debug output |
-| `Req_p` | prefetching request از `Prediction` | فقط debug output |
+| `ip_start_L0`، `ip_start_L1`، `ip_start_L2` | «می‌خواهم وارد layer k شوم.» یک پالس یک‌کلاکی | arbiter همان layer (`arb_Lk`). اگر layer آزاد نباشد، `Interrupt_Lk` را `1` می‌کند |
+| `ip_end_L_L0..L2`، `ip_end_H_L0..L2` | «کارِ مسیر L (یا H) من در layer k تمام شد.» | `mc_lane_join` صبر می‌کند تا هر دو مسیر L و H تمام شوند، بعد layer را آزاد می‌کند تا نفر بعدی وارد شود |
+| `Pip1` | «وارد layer 1 شدم، پس از اولین خواندن از حافظه رد شده‌ام.» | `mc_start`، که هسته‌ها را یکی‌یکی و با فاصله راه می‌اندازد، با این پالس اجازه می‌دهد هسته‌ی بعدی شروع کند |
+
+مثال کامل یک دور، برای layer 0 و دو هسته:
+1. هسته‌ی 1 `ip_start_L0` می‌فرستد.
+2. arbiter می‌بیند هسته‌ی 0 صاحب layer است و `Interrupt_L0 = 1` می‌دهد.
+3. هسته‌ی 0 مسیر L را تمام می‌کند (`ip_end_L_L0`) و بعد مسیر H را (`ip_end_H_L0`).
+4. `mc_lane_join` حالا می‌داند هر دو مسیر تمام شده‌اند و layer 0 را آزاد می‌کند.
+5. `Interrupt_L0` برای هسته‌ی 1 صفر می‌شود (همان شکل stall در بخش ۲-۲).
+
+**دسته‌ی ۲: وصل‌اند، ولی در این build اثری ندارند (۵ سیگنال)**
+
+| سیگنال | به زبان ساده | چرا اثر ندارد |
+|---|---|---|
+| `ip_start_L3`، `ip_end_L_L3`، `ip_end_H_L3` | همان پیام‌های بالا، برای layer 3 | به `arb_L3` می‌روند، اما با `TAGGED = 1` نتیجه‌ی آن arbiter (stall) هیچ‌وقت به هسته نمی‌رسد (بخش ۲-۲) |
+| `Switch_start` | «از E-RMI به prefetching می‌روم.» | همان `arb_L3`، همان دلیل |
+| `Switch_end` | «prefetching این read تمام شد.» | همان `arb_L3`، همان دلیل |
+
+این سیگنال‌ها برای حالت `TAGGED = 0` ساخته شده‌اند. در آن حالت DRAM با صبر کردن بین هسته‌ها تقسیم
+می‌شود و این پیام‌ها می‌گویند کی هسته DRAM را می‌خواهد و کی رها می‌کند.
+
+**دسته‌ی ۳: فقط برای debug (۹ سیگنال)**
+
+| سیگنال | به زبان ساده | وضعیت |
+|---|---|---|
+| `Pip2` | مثل `Pip1`، برای layer 3 | `mc_top` از آن استفاده نمی‌کند |
+| `Req` | کپی `Corrected` («این chunk اصلاح شد»)، بخش #5 | فقط debug |
+| `Req_p` | درخواستی از واحد prefetching (`Prediction`) | فقط debug |
+| `ip_start_L_L0..L2`، `ip_start_H_L0..L2` | قرار بود «جست‌وجوی مسیر L/H شروع شد» باشند | **همیشه `0`**: تنها خطی که آن‌ها را `1` می‌کرد comment شده است (`PredictionCorrection.v:308`) |
+
+سیگنال‌های دسته‌ی ۳ در implementation با macro `MCGEMA_NO_DEBUG_PORTS` از فهرست portهای `mc_top` حذف
+می‌شوند.
+
+#### کد کامل تغییر #2
 
 کد دقیق تغییر #2 در `rtl/LISA.v`، خط‌های 33 تا 251:
 
@@ -390,6 +545,7 @@ output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H
 
 <div dir="rtl">
 
+
 ### #3: حذف `End_L0..L3` (REMOVED، FGEMA 253-263، GEMA 97-105)
 
 </div>
@@ -424,6 +580,7 @@ assign End_L0 = Corrected_L0 | RangeViolation_L0;   // and the same for L1, L2, 
 
 <div dir="rtl">
 
+
 ### #4: دو wire declaration (ADDED، FGEMA 336-341، بعد از خط 177 GEMA)
 
 </div>
@@ -454,6 +611,7 @@ wire              ArrayReady_H;
 
 <div dir="rtl">
 
+
 ### #5: سیگنال `Req` (ADDED، FGEMA 343-345، بعد از خط 178 GEMA)
 
 </div>
@@ -478,13 +636,14 @@ assign Req               = Corrected;
 
 <div dir="rtl">
 
+
 ### #6: instance ماژول `LISA_Datapath` (MODIFIED، FGEMA 389-578، GEMA 222-283)
 
 اتصال‌هایی که به E-RMI datapath اضافه شده‌اند:
 
 * `.Interrupt_L0` تا `.Interrupt_L3`: همان stall inputهای جدید؛
-* ۴۲ memory port از بخش #2، هر کدام به port همنام خودش وصل است؛
-* `.Pip1`، `.Pip2` و outputهای `ip_start/ip_end` از بخش #2، به جای `.Search_L_L0` تا `.Search_H_L2`
+* ۴۲ memory port از بخش ۲-۳، هر کدام به port همنام خودش وصل است؛
+* `.Pip1`، `.Pip2` و outputهای `ip_start/ip_end` از بخش ۲-۵، به جای `.Search_L_L0` تا `.Search_H_L2`
   در GEMA.
 
 یک اتصال در GEMA comment شده بود و حالا وصل شده است:
@@ -707,6 +866,7 @@ assign Req               = Corrected;
 
 <div dir="rtl">
 
+
 ### #7، #9، #11، #13: فقط whitespace
 
 همان کد GEMA است، فقط فاصله‌گذاری یا خط‌های خالی فرق دارد (FGEMA 583-596، 675-684، 773-775، 832-834).
@@ -776,6 +936,7 @@ assign Req               = Corrected;
 ```
 
 <div dir="rtl">
+
 
 ### #8: instance ماژول `ReadChunkHandling` (MODIFIED، FGEMA 598-671، GEMA 295-329)
 
@@ -872,6 +1033,7 @@ assign Req               = Corrected;
 ```
 
 <div dir="rtl">
+
 
 ### #10: instance ماژول `Prediction` (MODIFIED، FGEMA 686-771، GEMA 338-378)
 
@@ -980,6 +1142,7 @@ assign Req               = Corrected;
 
 <div dir="rtl">
 
+
 ### #12: instance ماژول `LISA_Controller` (MODIFIED، FGEMA 777-830، GEMA 382-403)
 
 </div>
@@ -1057,6 +1220,7 @@ indentation است.
 ```
 
 <div dir="rtl">
+
 
 ## بازتولید این صفحه
 

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="900" height="300" fill="#ffffff"/>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+    <marker id="x" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c62828"/></marker>
+    <marker id="g" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2e7d32"/></marker>
+  </defs>
+  <text x="450" y="24" text-anchor="middle" font-size="15" font-weight="bold">Start_Lk stays inside the core; the exits to GEMA's testbench are gone</text>
+
+  <rect x="30" y="45" width="560" height="235" rx="10" fill="#e8f0fe" stroke="#3367d6"/>
+  <text x="45" y="66" font-weight="bold">LISA (one core)</text>
+  <rect x="60" y="110" width="160" height="70" rx="6" fill="#ffffff" stroke="#3367d6"/>
+  <text x="140" y="140" text-anchor="middle">LISA_Controller</text>
+  <text x="140" y="158" text-anchor="middle" font-size="11">steps the 4 layers</text>
+  <rect x="380" y="110" width="180" height="150" rx="6" fill="#ffffff" stroke="#3367d6"/>
+  <text x="470" y="140" text-anchor="middle">LISA_Datapath</text>
+  <text x="470" y="158" text-anchor="middle" font-size="11">Layer0 .. Layer3</text>
+
+  <line x1="220" y1="140" x2="378" y2="140" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="300" y="162" text-anchor="middle">Start_L0..L3 (wire)</text>
+  <text x="300" y="180" text-anchor="middle" font-size="11" fill="#2e7d32">still needed: kept</text>
+
+  <polyline points="250,140 250,88 698,88" fill="none" stroke="#c62828" stroke-dasharray="5,4" marker-end="url(#x)"/>
+  <text x="470" y="82" text-anchor="middle" font-size="11" fill="#c62828">old output port Start_L0..L3: removed</text>
+
+  <rect x="700" y="55" width="180" height="120" rx="8" fill="#f3f3f3" stroke="#777"/>
+  <text x="790" y="110" text-anchor="middle" font-weight="bold">GEMA testbench</text>
+  <text x="790" y="130" text-anchor="middle" font-size="11">layer profiler:</text>
+  <text x="790" y="145" text-anchor="middle" font-size="11">counts clocks per layer</text>
+
+  <line x1="560" y1="150" x2="698" y2="150" stroke="#c62828" stroke-dasharray="5,4" marker-end="url(#x)"/>
+  <text x="628" y="143" text-anchor="middle" font-size="11" fill="#c62828">End_Lk, Search_*</text>
+  <text x="628" y="166" text-anchor="middle" font-size="11" fill="#c62828">removed</text>
+
+  <rect x="700" y="195" width="180" height="70" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="790" y="225" text-anchor="middle" font-weight="bold">mc_top</text>
+  <text x="790" y="243" text-anchor="middle" font-size="11">arbiters, lane join</text>
+  <line x1="560" y1="230" x2="698" y2="230" stroke="#2e7d32" stroke-width="2" marker-end="url(#g)"/>
+  <text x="628" y="223" text-anchor="middle" font-size="11" fill="#2e7d32">ip_start / ip_end</text>
+  <text x="628" y="246" text-anchor="middle" font-size="11" fill="#2e7d32">new</text>
+</svg>

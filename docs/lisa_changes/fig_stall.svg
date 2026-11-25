@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="900" height="330" fill="#ffffff"/>
+  <text x="450" y="24" text-anchor="middle" font-size="15" font-weight="bold">Example: core 1 wants layer 0 while core 0 is still using it</text>
+  <!-- grid: cycles 1..10, x = 200 + (c-1)*65 -->
+  <g stroke="#e3e3e3">
+    <line x1="200" y1="40" x2="200" y2="290"/><line x1="265" y1="40" x2="265" y2="290"/><line x1="330" y1="40" x2="330" y2="290"/>
+    <line x1="395" y1="40" x2="395" y2="290"/><line x1="460" y1="40" x2="460" y2="290"/><line x1="525" y1="40" x2="525" y2="290"/>
+    <line x1="590" y1="40" x2="590" y2="290"/><line x1="655" y1="40" x2="655" y2="290"/><line x1="720" y1="40" x2="720" y2="290"/>
+    <line x1="785" y1="40" x2="785" y2="290"/><line x1="850" y1="40" x2="850" y2="290"/>
+  </g>
+  <g text-anchor="middle" fill="#666" font-size="12">
+    <text x="232" y="52">1</text><text x="297" y="52">2</text><text x="362" y="52">3</text><text x="427" y="52">4</text><text x="492" y="52">5</text>
+    <text x="557" y="52">6</text><text x="622" y="52">7</text><text x="687" y="52">8</text><text x="752" y="52">9</text><text x="817" y="52">10</text>
+  </g>
+  <text x="20" y="52" fill="#666" font-size="12">clock</text>
+
+  <!-- row 1: core 0 owns layer 0 (cycles 1..5) -->
+  <text x="20" y="90">core 0 uses layer 0</text>
+  <rect x="200" y="74" width="325" height="24" fill="#c8e6c9" stroke="#2e7d32"/>
+  <text x="362" y="91" text-anchor="middle">core 0 searches in layer-0 memory</text>
+
+  <!-- row 2: core 0 ip_end at cycle 5 -->
+  <text x="20" y="130">core 0: ip_end_*_L0</text>
+  <polyline points="200,135 460,135 460,113 525,113 525,135 850,135" fill="none" stroke="#2e7d32" stroke-width="2"/>
+  <text x="492" y="108" text-anchor="middle" font-size="11" fill="#2e7d32">done</text>
+
+  <!-- row 3: core 1 ip_start_L0 pulse at cycle 2 -->
+  <text x="20" y="170">core 1: ip_start_L0</text>
+  <polyline points="200,175 265,175 265,153 330,153 330,175 850,175" fill="none" stroke="#3367d6" stroke-width="2"/>
+  <text x="297" y="148" text-anchor="middle" font-size="11" fill="#3367d6">request</text>
+
+  <!-- row 4: core 1 Interrupt_L0 high cycles 3..6 -->
+  <text x="20" y="210">core 1: Interrupt_L0</text>
+  <polyline points="200,215 330,215 330,193 590,193 590,215 850,215" fill="none" stroke="#c62828" stroke-width="2"/>
+  <text x="460" y="188" text-anchor="middle" font-size="11" fill="#c62828">= 1 : wait (stall)</text>
+
+  <!-- row 5: core 1 uses layer 0 from cycle 7 -->
+  <text x="20" y="252">core 1 uses layer 0</text>
+  <rect x="330" y="236" width="260" height="24" fill="#ffebee" stroke="#c62828"/>
+  <text x="460" y="253" text-anchor="middle">waits in state 3'b010</text>
+  <rect x="590" y="236" width="260" height="24" fill="#e8f0fe" stroke="#3367d6"/>
+  <text x="720" y="253" text-anchor="middle">now core 1 searches</text>
+
+  <text x="450" y="315" text-anchor="middle" fill="#333">Cycle numbers are an example. With nobody else on the layer, Interrupt_L0 stays 0 and the core never waits.</text>
+</svg>
