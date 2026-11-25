@@ -1,40 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="420" viewBox="0 0 920 420" font-family="Helvetica, Arial, sans-serif" font-size="13">
-  <rect width="920" height="420" fill="#ffffff"/>
-  <defs>
-    <marker id="g" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2e7d32"/></marker>
-    <marker id="y" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b06000"/></marker>
-    <marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#999"/></marker>
-  </defs>
-  <text x="460" y="24" text-anchor="middle" font-size="15" font-weight="bold">The 24 new handshake outputs of one core, and who listens</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="560" viewBox="0 0 600 560" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="560" fill="#ffffff"/>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">24 new "news" outputs</text>
 
-  <rect x="30" y="50" width="200" height="350" rx="10" fill="#e8f0fe" stroke="#3367d6"/>
-  <text x="130" y="76" text-anchor="middle" font-weight="bold">core (LISA)</text>
+  <rect x="20" y="55" width="560" height="190" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="40" y="88" font-size="20" font-weight="bold" fill="#2e7d32">1. Used (10)</text>
+  <g font-size="17">
+    <text x="40" y="125">ip_start_L0..L2</text><text x="300" y="125" fill="#555">"I want layer k"</text>
+    <text x="40" y="160">ip_end_L/H_L0..L2</text><text x="300" y="160" fill="#555">"I am done in layer k"</text>
+    <text x="40" y="195">Pip1</text><text x="300" y="195" fill="#555">"next core may start"</text>
+  </g>
 
-  <!-- group 1: used -->
-  <rect x="300" y="50" width="590" height="120" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="315" y="70" font-weight="bold" fill="#2e7d32">1. Used by mc_top (they change what happens)</text>
-  <text x="315" y="95">ip_start_L0, ip_start_L1, ip_start_L2  ->  "I want layer k"  ->  arbiter arb_Lk</text>
-  <text x="315" y="118">ip_end_L_Lk, ip_end_H_Lk (k = 0..2)  ->  "lane L / H is done in layer k"  ->  release</text>
-  <text x="315" y="141">Pip1  ->  "I am past my first memory burst"  ->  mc_start lets the next core start</text>
-  <line x1="230" y1="110" x2="298" y2="110" stroke="#2e7d32" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="20" y="260" width="560" height="135" rx="10" fill="#fff4e5" stroke="#e08a00" stroke-width="2"/>
+  <text x="40" y="293" font-size="20" font-weight="bold" fill="#b06000">2. Wired, no effect now (5)</text>
+  <g font-size="17">
+    <text x="40" y="328">ip_start_L3, ip_end_L/H_L3</text>
+    <text x="40" y="360">Switch_start, Switch_end</text>
+    <text x="300" y="380" fill="#555">only for TAGGED = 0</text>
+  </g>
 
-  <!-- group 2: wired, no effect -->
-  <rect x="300" y="185" width="590" height="95" rx="8" fill="#fff4e5" stroke="#e08a00"/>
-  <text x="315" y="205" font-weight="bold" fill="#b06000">2. Connected, but no effect in this build (TAGGED = 1)</text>
-  <text x="315" y="230" font-size="12">ip_start_L3, ip_end_L_L3, ip_end_H_L3, Switch_start, Switch_end  ->  arb_L3 (stall masked)</text>
-  <text x="315" y="253" fill="#555">(they would matter only if DRAM were shared by waiting, i.e. TAGGED = 0)</text>
-  <line x1="230" y1="232" x2="298" y2="232" stroke="#b06000" stroke-width="2" marker-end="url(#y)"/>
-
-  <!-- group 3: debug -->
-  <rect x="300" y="295" width="590" height="105" rx="8" fill="#f3f3f3" stroke="#999"/>
-  <text x="315" y="315" font-weight="bold" fill="#555">3. Debug outputs only (removed with MCGEMA_NO_DEBUG_PORTS)</text>
-  <text x="315" y="340">Pip2, Req (= Corrected), Req_p</text>
-  <text x="315" y="363">ip_start_L_Lk, ip_start_H_Lk (k = 0..2): always 0</text>
-  <text x="315" y="386" fill="#555">(the only line that would set them is commented out)</text>
-  <line x1="230" y1="345" x2="298" y2="345" stroke="#999" stroke-width="2" marker-end="url(#r)"/>
-
-  <text x="130" y="130" text-anchor="middle" font-size="12">3 + 6 + 1 = 10 signals</text>
-  <text x="130" y="236" text-anchor="middle" font-size="12">5 signals</text>
-  <text x="130" y="350" text-anchor="middle" font-size="12">3 + 6 = 9 signals</text>
-  <text x="130" y="380" text-anchor="middle" font-size="12" font-weight="bold">total 24</text>
+  <rect x="20" y="410" width="560" height="130" rx="10" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
+  <text x="40" y="443" font-size="20" font-weight="bold" fill="#555">3. Debug only (9)</text>
+  <g font-size="17">
+    <text x="40" y="478">Pip2, Req, Req_p</text>
+    <text x="40" y="512">ip_start_L/H_L0..L2</text><text x="300" y="512" fill="#555">always 0</text>
+  </g>
 </svg>

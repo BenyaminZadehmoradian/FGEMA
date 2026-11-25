@@ -1,40 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="370" viewBox="0 0 900 370" font-family="Helvetica, Arial, sans-serif" font-size="13">
-  <rect width="900" height="370" fill="#ffffff"/>
-  <text x="450" y="24" text-anchor="middle" font-size="15" font-weight="bold">Two cores, one DRAM channel: who may send the next read?</text>
-  <text x="20" y="48" fill="#555" font-size="12">Each box = one read request to DRAM (A1 = 1st read of core A). DRAM serves one request at a time in both cases.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="440" fill="#ffffff"/>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">One DRAM, two cores (A and B)</text>
+  <text x="300" y="58" text-anchor="middle" font-size="16" fill="#555">each box = one read, in the order DRAM serves them</text>
 
-  <text x="20" y="85" font-weight="bold">TAGGED = 0</text>
-  <text x="20" y="102" font-size="11" fill="#555">core A books DRAM for its</text>
-  <text x="20" y="116" font-size="11" fill="#555">whole stage; B must stop</text>
-  <g font-size="13" text-anchor="middle">
-    <rect x="200" y="72" width="70" height="34" fill="#c8e6c9" stroke="#2e7d32"/><text x="235" y="94">A1</text>
-    <rect x="270" y="72" width="70" height="34" fill="#c8e6c9" stroke="#2e7d32"/><text x="305" y="94">A2</text>
-    <rect x="340" y="72" width="70" height="34" fill="#c8e6c9" stroke="#2e7d32"/><text x="375" y="94">A3</text>
-    <rect x="410" y="72" width="70" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="445" y="94">B1</text>
-    <rect x="480" y="72" width="70" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="515" y="94">B2</text>
-    <rect x="550" y="72" width="70" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="585" y="94">B3</text>
+  <text x="20" y="102" font-size="19" font-weight="bold">TAGGED = 0</text>
+  <text x="20" y="124" font-size="16" fill="#555">A books DRAM</text>
+  <g font-size="20" text-anchor="middle" font-weight="bold">
+    <rect x="180" y="80" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="212" y="112">A</text>
+    <rect x="245" y="80" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="277" y="112">A</text>
+    <rect x="310" y="80" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="342" y="112">A</text>
+    <rect x="375" y="80" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="407" y="112">B</text>
+    <rect x="440" y="80" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="472" y="112">B</text>
+    <rect x="505" y="80" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="537" y="112">B</text>
   </g>
-  <rect x="200" y="114" width="210" height="22" fill="#ffebee" stroke="#c62828"/>
-  <text x="305" y="130" text-anchor="middle" font-size="11" fill="#c62828">core B: Interrupt = 1 (frozen)</text>
-  <text x="640" y="94" font-size="12" fill="#555">B starts only after A</text>
-  <text x="640" y="110" font-size="12" fill="#555">has finished everything</text>
+  <rect x="180" y="138" width="195" height="30" rx="4" fill="#ffebee" stroke="#c62828"/>
+  <text x="277" y="159" text-anchor="middle" font-size="16" fill="#c62828">B is frozen</text>
 
-  <text x="20" y="200" font-weight="bold">TAGGED = 1</text>
-  <text x="20" y="217" font-size="11" fill="#555">turns change after every</text>
-  <text x="20" y="231" font-size="11" fill="#555">single request; nobody stops</text>
-  <g font-size="13" text-anchor="middle">
-    <rect x="200" y="187" width="70" height="34" fill="#c8e6c9" stroke="#2e7d32"/><text x="235" y="209">A1</text>
-    <rect x="270" y="187" width="70" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="305" y="209">B1</text>
-    <rect x="340" y="187" width="70" height="34" fill="#c8e6c9" stroke="#2e7d32"/><text x="375" y="209">A2</text>
-    <rect x="410" y="187" width="70" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="445" y="209">B2</text>
-    <rect x="480" y="187" width="70" height="34" fill="#c8e6c9" stroke="#2e7d32"/><text x="515" y="209">A3</text>
-    <rect x="550" y="187" width="70" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="585" y="209">B3</text>
+  <text x="20" y="232" font-size="19" font-weight="bold">TAGGED = 1</text>
+  <text x="20" y="254" font-size="16" fill="#555">turns alternate</text>
+  <g font-size="20" text-anchor="middle" font-weight="bold">
+    <rect x="180" y="210" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="212" y="242">A</text>
+    <rect x="245" y="210" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="277" y="242">B</text>
+    <rect x="310" y="210" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="342" y="242">A</text>
+    <rect x="375" y="210" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="407" y="242">B</text>
+    <rect x="440" y="210" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="472" y="242">A</text>
+    <rect x="505" y="210" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="537" y="242">B</text>
   </g>
-  <text x="640" y="209" font-size="12" fill="#555">Interrupt stays 0</text>
+  <text x="375" y="290" text-anchor="middle" font-size="16" fill="#2e7d32">nobody is frozen</text>
 
-  <rect x="200" y="255" width="420" height="95" rx="8" fill="#fff4e5" stroke="#e08a00"/>
-  <text x="410" y="277" text-anchor="middle" font-weight="bold" fill="#b06000">the "tag" list inside mc_port (in order of sending)</text>
-  <text x="410" y="300" text-anchor="middle">A, B, A, B, A, B</text>
-  <text x="410" y="322" text-anchor="middle" font-size="11" fill="#555">DRAM answers in the same order without saying for whom;</text>
-  <text x="410" y="336" text-anchor="middle" font-size="11" fill="#555">the list tells mc_port where each answer goes</text>
+  <rect x="60" y="320" width="480" height="100" rx="10" fill="#fff4e5" stroke="#e08a00" stroke-width="2"/>
+  <text x="300" y="352" text-anchor="middle" font-size="19" font-weight="bold" fill="#b06000">the "tag" list in mc_port</text>
+  <text x="300" y="384" text-anchor="middle" font-size="20">A, B, A, B, A, B</text>
+  <text x="300" y="408" text-anchor="middle" font-size="16" fill="#555">tells who gets each answer</text>
 </svg>

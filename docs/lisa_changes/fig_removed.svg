@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="380" fill="#ffffff"/>
+  <defs>
+    <marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c62828"/></marker>
+    <marker id="g" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2e7d32"/></marker>
+  </defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">Who hears the "start / end" news?</text>
+  <rect x="200" y="55" width="200" height="70" rx="10" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+  <text x="300" y="98" text-anchor="middle" font-size="20" font-weight="bold">core (LISA)</text>
+
+  <path d="M240,125 L130,215" stroke="#c62828" stroke-width="3" stroke-dasharray="8,6" fill="none" marker-end="url(#r)"/>
+  <path d="M360,125 L470,215" stroke="#2e7d32" stroke-width="3" fill="none" marker-end="url(#g)"/>
+  <text x="165" y="168" font-size="30" fill="#c62828" font-weight="bold">✗</text>
+  <text x="420" y="168" font-size="30" fill="#2e7d32" font-weight="bold">✓</text>
+
+  <rect x="30" y="220" width="220" height="70" rx="10" fill="#f3f3f3" stroke="#777" stroke-width="2"/>
+  <text x="140" y="250" text-anchor="middle" font-size="18" font-weight="bold">GEMA testbench</text>
+  <text x="140" y="275" text-anchor="middle" font-size="16">Start, End, Search</text>
+  <rect x="350" y="220" width="220" height="70" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="460" y="250" text-anchor="middle" font-size="18" font-weight="bold">mc_top</text>
+  <text x="460" y="275" text-anchor="middle" font-size="16">ip_start, ip_end</text>
+
+  <text x="140" y="325" text-anchor="middle" font-size="17" fill="#c62828">removed (GEMA)</text>
+  <text x="460" y="325" text-anchor="middle" font-size="17" fill="#2e7d32">new (FGEMA)</text>
+</svg>

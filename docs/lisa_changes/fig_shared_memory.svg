@@ -1,65 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="400" viewBox="0 0 920 400" font-family="Helvetica, Arial, sans-serif" font-size="13">
-  <rect width="920" height="400" fill="#ffffff"/>
-  <defs>
-    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
-  </defs>
-  <text x="200" y="26" text-anchor="middle" font-size="15" font-weight="bold">GEMA: every core has its own copy</text>
-  <text x="680" y="26" text-anchor="middle" font-size="15" font-weight="bold">FGEMA: one copy in mc_top, shared</text>
-  <line x1="440" y1="40" x2="440" y2="390" stroke="#bbb" stroke-dasharray="5,4"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="560" viewBox="0 0 600 560" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="560" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker></defs>
 
-  <!-- GEMA: two cores, each with memory inside -->
-  <rect x="30" y="50" width="340" height="150" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
-  <text x="45" y="72" font-weight="bold">core 0 (LISA)</text>
-  <rect x="50" y="90" width="120" height="90" rx="6" fill="#ffffff" stroke="#3367d6"/>
-  <text x="110" y="140" text-anchor="middle">Layer0</text>
-  <rect x="230" y="90" width="120" height="90" rx="6" fill="#fff4e5" stroke="#e08a00"/>
-  <text x="290" y="132" text-anchor="middle">layer-0 memory</text>
-  <text x="290" y="150" text-anchor="middle">(block RAM)</text>
-  <line x1="170" y1="120" x2="228" y2="120" stroke="#333" marker-end="url(#a)"/>
-  <text x="199" y="113" text-anchor="middle" font-size="11">address</text>
-  <line x1="228" y1="155" x2="172" y2="155" stroke="#333" marker-end="url(#a)"/>
-  <text x="199" y="172" text-anchor="middle" font-size="11">data</text>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">GEMA way: 4 copies</text>
+  <g font-size="18" text-anchor="middle">
+    <rect x="30"  y="50" width="120" height="110" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="90"  y="78">core 0</text>
+    <rect x="170" y="50" width="120" height="110" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="230" y="78">core 1</text>
+    <rect x="310" y="50" width="120" height="110" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="370" y="78">core 2</text>
+    <rect x="450" y="50" width="120" height="110" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="510" y="78">core 3</text>
+    <rect x="50"  y="95" width="80" height="48" rx="4" fill="#fff4e5" stroke="#e08a00"/><text x="90"  y="126">mem</text>
+    <rect x="190" y="95" width="80" height="48" rx="4" fill="#fff4e5" stroke="#e08a00"/><text x="230" y="126">mem</text>
+    <rect x="330" y="95" width="80" height="48" rx="4" fill="#fff4e5" stroke="#e08a00"/><text x="370" y="126">mem</text>
+    <rect x="470" y="95" width="80" height="48" rx="4" fill="#fff4e5" stroke="#e08a00"/><text x="510" y="126">mem</text>
+  </g>
+  <text x="300" y="190" text-anchor="middle" font-size="17" fill="#c62828">same content 4 times: too much block RAM</text>
 
-  <rect x="30" y="225" width="340" height="150" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
-  <text x="45" y="247" font-weight="bold">core 1 (LISA)</text>
-  <rect x="50" y="265" width="120" height="90" rx="6" fill="#ffffff" stroke="#3367d6"/>
-  <text x="110" y="315" text-anchor="middle">Layer0</text>
-  <rect x="230" y="265" width="120" height="90" rx="6" fill="#fff4e5" stroke="#e08a00"/>
-  <text x="290" y="307" text-anchor="middle">layer-0 memory</text>
-  <text x="290" y="325" text-anchor="middle">(same content again)</text>
-  <line x1="170" y1="295" x2="228" y2="295" stroke="#333" marker-end="url(#a)"/>
-  <line x1="228" y1="330" x2="172" y2="330" stroke="#333" marker-end="url(#a)"/>
+  <line x1="20" y1="215" x2="580" y2="215" stroke="#ccc" stroke-dasharray="6,5"/>
 
-  <!-- FGEMA -->
-  <rect x="465" y="50" width="170" height="150" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
-  <text x="480" y="72" font-weight="bold">core 0 (LISA)</text>
-  <rect x="485" y="90" width="110" height="90" rx="6" fill="#ffffff" stroke="#3367d6"/>
-  <text x="540" y="140" text-anchor="middle">Layer0</text>
-  <rect x="465" y="225" width="170" height="150" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
-  <text x="480" y="247" font-weight="bold">core 1 (LISA)</text>
-  <rect x="485" y="265" width="110" height="90" rx="6" fill="#ffffff" stroke="#3367d6"/>
-  <text x="540" y="315" text-anchor="middle">Layer0</text>
-
-  <rect x="655" y="50" width="250" height="325" rx="8" fill="#f3f3f3" stroke="#777"/>
-  <text x="670" y="72" font-weight="bold">mc_top</text>
-  <rect x="675" y="150" width="70" height="80" rx="4" fill="#ffffff" stroke="#555"/>
-  <text x="710" y="185" text-anchor="middle">mc_mux</text>
-  <text x="710" y="202" text-anchor="middle" font-size="11">picks the</text>
-  <text x="710" y="215" text-anchor="middle" font-size="11">owner</text>
-  <rect x="775" y="150" width="115" height="80" rx="6" fill="#fff4e5" stroke="#e08a00"/>
-  <text x="832" y="185" text-anchor="middle">layer-0 memory</text>
-  <text x="832" y="203" text-anchor="middle">ONE copy</text>
-  <rect x="675" y="290" width="215" height="60" rx="4" fill="#ffffff" stroke="#555"/>
-  <text x="782" y="315" text-anchor="middle">arbiter arb_L0</text>
-  <text x="782" y="333" text-anchor="middle" font-size="11">who owns layer 0 now?</text>
-
-  <!-- port arrows crossing the LISA boundary -->
-  <line x1="595" y1="120" x2="673" y2="170" stroke="#333" marker-end="url(#a)"/>
-  <text x="606" y="114" font-size="11" fill="#333">address</text>
-  <line x1="595" y1="300" x2="673" y2="215" stroke="#333" marker-end="url(#a)"/>
-  <line x1="745" y1="190" x2="773" y2="190" stroke="#333" marker-end="url(#a)"/>
-  <path d="M832,148 C832,95 700,95 597,160" fill="none" stroke="#e08a00" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="760" y="100" font-size="11" fill="#b06000">ArrayData_*_L0 (to all cores)</text>
-  <path d="M832,232 C832,270 700,270 597,330" fill="none" stroke="#e08a00" stroke-width="1.6" marker-end="url(#a)"/>
-  <line x1="782" y1="288" x2="720" y2="232" stroke="#777" stroke-dasharray="4,3" marker-end="url(#a)"/>
+  <text x="300" y="255" text-anchor="middle" font-size="22" font-weight="bold">FGEMA way: 1 copy</text>
+  <g font-size="18" text-anchor="middle">
+    <rect x="30"  y="275" width="120" height="55" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="90"  y="309">core 0</text>
+    <rect x="170" y="275" width="120" height="55" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="230" y="309">core 1</text>
+    <rect x="310" y="275" width="120" height="55" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="370" y="309">core 2</text>
+    <rect x="450" y="275" width="120" height="55" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="510" y="309">core 3</text>
+  </g>
+  <g stroke="#555" stroke-width="2">
+    <line x1="90"  y1="330" x2="250" y2="385" marker-end="url(#a)"/>
+    <line x1="230" y1="330" x2="280" y2="385" marker-end="url(#a)"/>
+    <line x1="370" y1="330" x2="320" y2="385" marker-end="url(#a)"/>
+    <line x1="510" y1="330" x2="350" y2="385" marker-end="url(#a)"/>
+  </g>
+  <rect x="200" y="390" width="200" height="56" rx="8" fill="#ffffff" stroke="#555" stroke-width="2"/>
+  <text x="300" y="424" text-anchor="middle" font-size="18">mux: whose turn?</text>
+  <line x1="300" y1="446" x2="300" y2="472" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="190" y="476" width="220" height="56" rx="8" fill="#fff4e5" stroke="#e08a00" stroke-width="2"/>
+  <text x="300" y="510" text-anchor="middle" font-size="18" font-weight="bold">mem (1 copy)</text>
+  <text x="430" y="510" font-size="16" fill="#555">in mc_top</text>
 </svg>

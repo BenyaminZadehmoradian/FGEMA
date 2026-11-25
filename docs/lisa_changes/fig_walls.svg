@@ -1,44 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" font-family="Helvetica, Arial, sans-serif" font-size="13">
-  <rect width="900" height="420" fill="#ffffff"/>
-  <defs>
-    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#e08a00"/></marker>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="700" viewBox="0 0 600 700" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="700" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#e08a00"/></marker></defs>
 
-  <text x="20" y="28" font-size="15" font-weight="bold">GEMA: the 88 M wires never leave Layer0, so only Layer0 must know "88"</text>
-  <rect x="20" y="42" width="860" height="110" rx="8" fill="#f3f3f3" stroke="#777"/>
-  <text x="32" y="62" font-weight="bold" fill="#555">LISA</text>
-  <rect x="300" y="55" width="560" height="88" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
-  <text x="312" y="74" font-weight="bold" fill="#3367d6">Layer0</text>
-  <rect x="330" y="85" width="150" height="45" rx="5" fill="#fff4e5" stroke="#e08a00"/>
-  <text x="405" y="112" text-anchor="middle">M memory</text>
-  <rect x="670" y="85" width="170" height="45" rx="5" fill="#ffffff" stroke="#3367d6"/>
-  <text x="755" y="112" text-anchor="middle">computes M·x + B</text>
-  <line x1="480" y1="107" x2="668" y2="107" stroke="#e08a00" stroke-width="3" marker-end="url(#a)"/>
-  <text x="575" y="100" text-anchor="middle" font-size="12" fill="#b06000">88 wires (inside, no wall)</text>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">GEMA: no door needed</text>
+  <rect x="60" y="50" width="480" height="150" rx="10" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+  <text x="80" y="78" font-size="19" font-weight="bold" fill="#3367d6">Layer0</text>
+  <rect x="85" y="100" width="150" height="70" rx="6" fill="#fff4e5" stroke="#e08a00"/>
+  <text x="160" y="142" text-anchor="middle" font-size="19">M memory</text>
+  <rect x="365" y="100" width="150" height="70" rx="6" fill="#ffffff" stroke="#3367d6"/>
+  <text x="440" y="142" text-anchor="middle" font-size="19">M·x + B</text>
+  <line x1="235" y1="135" x2="362" y2="135" stroke="#e08a00" stroke-width="4" marker-end="url(#a)"/>
+  <text x="300" y="125" text-anchor="middle" font-size="16" fill="#b06000">88 wires</text>
 
-  <text x="20" y="190" font-size="15" font-weight="bold">FGEMA: the memory moved to mc_top, so the 88 wires cross 3 walls; every wall needs a port of 88 bit</text>
-  <rect x="20" y="205" width="860" height="200" rx="8" fill="#f3f3f3" stroke="#777"/>
-  <text x="32" y="225" font-weight="bold" fill="#555">mc_top</text>
-  <rect x="40" y="290" width="150" height="45" rx="5" fill="#fff4e5" stroke="#e08a00"/>
-  <text x="115" y="312" text-anchor="middle">M memory</text>
-  <text x="115" y="327" text-anchor="middle" font-size="11">(one copy for all cores)</text>
+  <text x="300" y="262" text-anchor="middle" font-size="22" font-weight="bold">FGEMA: 3 doors, each 88 wires</text>
+  <rect x="200" y="282" width="200" height="60" rx="6" fill="#fff4e5" stroke="#e08a00" stroke-width="2"/>
+  <text x="300" y="319" text-anchor="middle" font-size="19">M memory</text>
+  <text x="420" y="319" font-size="16" fill="#555">in mc_top</text>
 
-  <rect x="250" y="235" width="620" height="160" rx="8" fill="#ececec" stroke="#555"/>
-  <text x="262" y="254" font-weight="bold" fill="#333">LISA (one core)</text>
-  <rect x="400" y="262" width="460" height="122" rx="8" fill="#eef3fb" stroke="#5a7fc0"/>
-  <text x="412" y="280" font-weight="bold" fill="#3d5f9a">LISA_Datapath</text>
-  <rect x="550" y="289" width="300" height="86" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
-  <text x="562" y="307" font-weight="bold" fill="#3367d6">Layer0</text>
-  <rect x="670" y="315" width="170" height="45" rx="5" fill="#ffffff" stroke="#3367d6"/>
-  <text x="755" y="342" text-anchor="middle">computes M·x + B</text>
+  <rect x="40"  y="380" width="520" height="300" rx="10" fill="#ececec" stroke="#555" stroke-width="2"/>
+  <text x="60" y="408" font-size="19" font-weight="bold">LISA</text>
+  <rect x="80"  y="445" width="440" height="220" rx="10" fill="#eef3fb" stroke="#5a7fc0" stroke-width="2"/>
+  <text x="100" y="473" font-size="19" font-weight="bold" fill="#3d5f9a">LISA_Datapath</text>
+  <rect x="120" y="510" width="360" height="140" rx="10" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+  <text x="140" y="538" font-size="19" font-weight="bold" fill="#3367d6">Layer0</text>
+  <rect x="225" y="575" width="150" height="55" rx="6" fill="#ffffff" stroke="#3367d6"/>
+  <text x="300" y="610" text-anchor="middle" font-size="19">M·x + B</text>
 
-  <line x1="190" y1="337" x2="668" y2="337" stroke="#e08a00" stroke-width="3" marker-end="url(#a)"/>
-  <rect x="243" y="327" width="14" height="20" fill="#e08a00"/>
-  <rect x="393" y="327" width="14" height="20" fill="#e08a00"/>
-  <rect x="543" y="327" width="14" height="20" fill="#e08a00"/>
-  <text x="250" y="368" text-anchor="middle" font-size="11" fill="#b06000">port 1</text>
-  <text x="250" y="382" text-anchor="middle" font-size="11" fill="#b06000">NextLayer_M_L_L0</text>
-  <text x="400" y="368" text-anchor="middle" font-size="11" fill="#b06000">port 2</text>
-  <text x="550" y="368" text-anchor="middle" font-size="11" fill="#b06000">port 3</text>
-  <text x="325" y="320" text-anchor="middle" font-size="11" fill="#b06000">needs MW_out_L0 = 88</text>
+  <line x1="300" y1="342" x2="300" y2="572" stroke="#e08a00" stroke-width="4" marker-end="url(#a)"/>
+  <g fill="#e08a00">
+    <rect x="288" y="372" width="24" height="16"/>
+    <rect x="288" y="437" width="24" height="16"/>
+    <rect x="288" y="502" width="24" height="16"/>
+  </g>
+  <g font-size="17" fill="#b06000">
+    <text x="322" y="386">door 1 (port)</text>
+    <text x="322" y="451">door 2</text>
+    <text x="322" y="516">door 3</text>
+  </g>
 </svg>
