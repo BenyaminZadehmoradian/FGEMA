@@ -15,6 +15,7 @@
 
 - [LISA.v](LISA.md): بالاترین ماژول یک هسته
 - [LISA_Datapath.v](LISA_Datapath.md): چهار layer و سیم‌هایی که به آن‌ها می‌رسد
+- [Layer0.v](Layer0.md): اولین layer؛ memoryها بیرون رفتند و صبر اضافه شد
 
 (فصل‌های بعدی یکی‌یکی اضافه می‌شوند.)
 
