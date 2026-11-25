@@ -7,7 +7,7 @@
 
 - فایل اصلی GEMA: `hardware/ise-projects/gema-singlecore/LISA.v` (۴۰۷ خط)
 - فایل FGEMA: [`rtl/LISA.v`](../rtl/LISA.v) (۸۳۶ خط، با علامت‌ها)
-- ۱۳ تغییر دارد، با شماره‌های #1 تا #13.
+- ۱۳ تغییر دارد که از 1 تا 13 شماره خورده‌اند.
 
 ## ۱. پیش‌زمینه
 
@@ -54,7 +54,7 @@ FGEMA چهار هسته‌ی GEMA را کنار هم می‌گذارد و یک �
 - خط‌هایی که با `- GEMA had:` شروع می‌شوند، کد قدیمی GEMA هستند که comment شده‌اند.
 - بقیه‌ی خط‌های بین دو علامت، کد جدید FGEMA هستند.
 
-مثال، کوتاه‌ترین تغییر (#5):
+مثال، کوتاه‌ترین تغییر (تغییر 5):
 
 </div>
 
@@ -76,14 +76,14 @@ assign Req               = Corrected;
 
 برای دیدن کد دقیق هر تغییر، روی «کد دقیق» بزنید تا باز شود.
 
-### #1: سرِ فایل
+### تغییر 1: سرِ فایل
 
 ۷ خط توضیح (comment) در اول فایل اضافه شده است. هیچ کدی ندارد.
 
 </div>
 
 <details>
-<summary>کد دقیق تغییر #1 (خط 1 تا 9 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 1 (خط 1 تا 9)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
@@ -102,7 +102,7 @@ assign Req               = Corrected;
 <div dir="rtl">
 
 
-### #2: parameterها و portها
+### تغییر 2: parameterها و portها
 
 این بزرگ‌ترین تغییر است. فهرست ورودی‌ها و خروجی‌های هسته را عوض می‌کند و پنج بخش دارد:
 
@@ -112,7 +112,7 @@ assign Req               = Corrected;
 - **۲-د.** خروجی‌های حذف‌شده
 - **۲-ه.** خروجی‌های خبر (handshake)
 
-نکته: در کد #2 بعضی خط‌ها دو بار دیده می‌شوند، یک بار با `GEMA had` و یک بار بدون آن. این خط‌ها عوض
+نکته: در کد تغییر 2 بعضی خط‌ها دو بار دیده می‌شوند، یک بار با `GEMA had` و یک بار بدون آن. این خط‌ها عوض
 نشده‌اند؛ فقط فاصله‌ی اول خط (indentation) یکدست شده است.
 
 #### ۲-الف. parameterهای جدید
@@ -175,7 +175,7 @@ layer 1 مدل‌های زیادی دارد: مدل 0، مدل 1، …، مدل 
 
 - **در GEMA:** memory و محاسبه هر دو داخل اتاق `Layer0` بودند، پس سیم‌ها از هیچ دری رد نمی‌شدند.
 - **در FGEMA:** memory به `mc_top` منتقل شد تا بین هسته‌ها مشترک باشد. حالا سیم‌ها از سه در رد
-  می‌شوند: `LISA` ← `LISA_Datapath` ← `Layer0`.
+  می‌شوند: اول `LISA`، بعد `LISA_Datapath` و آخر `Layer0`.
 
 ![walls](lisa_changes/fig_walls.svg)
 
@@ -185,11 +185,13 @@ layer 1 مدل‌های زیادی دارد: مدل 0، مدل 1، …، مدل 
 </div>
 
 ```verilog
-// GEMA, Layer0.v: wires stay inside Layer0
-wire [MW_out-1:0] NextLayer_M_L;          // MW_out = 88
+// GEMA, Layer0.v (no door):
+wire [MW_out-1:0] NextLayer_M_L;
+// MW_out = 88
 
-// FGEMA, LISA.v: same wires, now through a door (port)
-input [MW_out_L0-1:0] NextLayer_M_L_L0,   // MW_out_L0 = 88
+// FGEMA, LISA.v (a door):
+input [MW_out_L0-1:0] NextLayer_M_L_L0,
+// MW_out_L0 = 88
 ```
 
 <div dir="rtl">
@@ -200,14 +202,26 @@ input [MW_out_L0-1:0] NextLayer_M_L_L0,   // MW_out_L0 = 88
 اگر عدد `1,250,000` را در جایی بنویسید که فقط ۶ رقم جا دارد، `250,000` می‌شود. یعنی `M` غلط می‌شود و
 جواب هم غلط درمی‌آید. پس FGEMA همه‌ی عددها را عیناً از GEMA برداشته است.
 
-**parameterهای جدید:**
+**همه‌ی parameterهای جدید:**
 
-- `MW_out_L0 = 88` و `BW_out_L0 = 61`: عرض `M` و `B` که از memoryهای layer 0 می‌آیند (یعنی ضریب‌های
-  layer 1).
-- `MW_out_L1 = 88` و `BW_out_L1 = 67`: همین، برای layer 1 (ضریب‌های layer 2).
-- `MW_out_L2 = 88` و `BW_out_L2 = 74`: همین، برای layer 2 (ضریب‌های layer 3).
-- `AIW = 9`، `MW_out = 88` و `BW_out = 61`: تعریف شده‌اند ولی داخل `LISA.v` جایی استفاده نمی‌شوند و
-  اثری ندارند.
+</div>
+
+```verilog
+// widths of M and B read from
+// the memories inside layer 0:
+MW_out_L0 = 88   BW_out_L0 = 61
+// ... inside layer 1:
+MW_out_L1 = 88   BW_out_L1 = 67
+// ... inside layer 2:
+MW_out_L2 = 88   BW_out_L2 = 74
+// declared but never used:
+AIW = 9   MW_out = 88   BW_out = 61
+```
+
+<div dir="rtl">
+
+مثلاً `BW_out_L0 = 61` یعنی: عدد `B` که از memoryهای داخل layer 0 بیرون می‌آید (ضریب مدل‌های layer 1)
+61 bit است. سه parameter آخر هیچ اثری ندارند.
 
 #### ۲-ب. ورودی‌های صبر (stall)
 
@@ -216,13 +230,17 @@ input [MW_out_L0-1:0] NextLayer_M_L_L0,   // MW_out_L0 = 88
 </div>
 
 ```verilog
-input Interrupt_L0, Interrupt_L1, Interrupt_L2, Interrupt_L3, Interrupt_per,
+input Interrupt_L0,
+input Interrupt_L1,
+input Interrupt_L2,
+input Interrupt_L3,
+input Interrupt_per,
 ```
 
 <div dir="rtl">
 
-- `Interrupt_L0 = 1` یعنی: «layer 0 الان دست هسته‌ی دیگری است. صبر کن.»
-- `Interrupt_L0 = 0` یعنی: «راه باز است.»
+- اگر `Interrupt_L0` برابر `1` باشد یعنی: «layer 0 الان دست هسته‌ی دیگری است. صبر کن.»
+- اگر برابر `0` باشد یعنی: «راه باز است.»
 
 مثال:
 
@@ -261,8 +279,11 @@ FGEMA از `TAGGED = 1` استفاده می‌کند، پس این دو سیم �
 </div>
 
 ```verilog
-assign Interrupt_L3_v = (TAGGED != 0) ? {NC{1'b0}} : arb_L3_stall;
-assign Interrupt_per_v = Interrupt_L3_v;
+assign Interrupt_L3_v =
+    (TAGGED != 0) ? {NC{1'b0}}
+                  : arb_L3_stall;
+assign Interrupt_per_v =
+    Interrupt_L3_v;
 ```
 
 <div dir="rtl">
@@ -302,37 +323,37 @@ memoryهای layer 0، 1 و 2 را فقط یک بار، داخل `mc_top`، سا
 - **memory خطا (`ArrayData`):** برای اصلاح حدس به کار می‌رود. هر سطرش 66 bit است.
 - **memory `M` و memory `B`:** ضریب‌های layer بعد (بخش ۲-الف). این دو یک address مشترک دارند.
 
-هر memory هم دو مسیر L و H دارد. پس هر layer این portها را دارد:
-
-- **memory خطا:**
-  - از هسته به memory: `ArrayAddress_L/H_Lk` (address) و `MemReadEn_L/H_Lk` (enable)
-  - از memory به هسته: `ArrayData_L/H_Lk` (data)
-- **memory `M` و `B`:**
-  - از هسته به memory: `NextMB_Index_L/H_Lk` (address) و `ReadNextMB_L/H_Lk` (enable)
-  - از memory به هسته: `NextLayer_M_L/H_Lk` و `NextLayer_B_L/H_Lk` (data)
-
-برای هر layer هشت خروجی و شش ورودی، یعنی 14 port. برای سه layer روی هم 42 port می‌شود.
+هر memory هم دو مسیر L و H دارد. پس برای هر layer (k = 0، 1 یا 2) این 14 port لازم است:
 
 </div>
 
 ```verilog
-input  [ADW-1:0]       ArrayData_L_Lk,    ArrayData_H_Lk,
-output [AIW_Lk-1:0]    ArrayAddress_L_Lk, ArrayAddress_H_Lk,
-input  [MW_out_Lk-1:0] NextLayer_M_L_Lk,  NextLayer_M_H_Lk,
-input  [BW_out_Lk-1:0] NextLayer_B_L_Lk,  NextLayer_B_H_Lk,
-output [AIW_Lk-1:0]    NextMB_Index_L_Lk, NextMB_Index_H_Lk,
-output                 MemReadEn_L_Lk,    MemReadEn_H_Lk,
-output                 ReadNextMB_L_Lk,   ReadNextMB_H_Lk,
+// memory for errors
+//  core -> memory:
+ArrayAddress_L_Lk  ArrayAddress_H_Lk
+MemReadEn_L_Lk     MemReadEn_H_Lk
+//  memory -> core:
+ArrayData_L_Lk     ArrayData_H_Lk
+
+// memories for M and B
+//  core -> memory:
+NextMB_Index_L_Lk  NextMB_Index_H_Lk
+ReadNextMB_L_Lk    ReadNextMB_H_Lk
+//  memory -> core:
+NextLayer_M_L_Lk   NextLayer_M_H_Lk
+NextLayer_B_L_Lk   NextLayer_B_H_Lk
 ```
 
 <div dir="rtl">
+
+یعنی 8 خروجی و 6 ورودی برای هر layer. برای سه layer روی هم 42 port می‌شود.
 
 **مثال عددی:**
 
 - address در layer 0، نُه bit است، پس 2<sup>9</sup> = 512 سطر را می‌تواند انتخاب کند.
 - در layer 1، address سیزده bit است (8192 سطر). در layer 2، هفده bit است (131072 سطر).
 - هسته‌ی 2 که نوبت layer 0 را دارد، این‌ها را می‌فرستد: `ArrayAddress_L_L0 = 37` و `MemReadEn_L_L0 = 1`.
-- `mc_mux` (داخل `mc_top`) address همان هسته‌ای را که نوبت دارد، به memory می‌دهد.
+- ماژول `mc_mux` (داخل `mc_top`) address همان هسته‌ای را که نوبت دارد، به memory می‌دهد.
 - محتوای سطر 37 (66 bit) روی `ArrayData_L_L0` برمی‌گردد.
 
 **چرا layer 3 بیرون نیامد؟** layer 3 جدولی داخل تراشه ندارد. داده‌اش را از DRAM می‌آورد و در دو buffer
@@ -346,9 +367,12 @@ output                 ReadNextMB_L_Lk,   ReadNextMB_H_Lk,
 </div>
 
 ```verilog
-output Start_L0, Start_L1, Start_L2, Start_L3,
-output End_L0,   End_L1,   End_L2,   End_L3,
-output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H_L2
+// removed outputs (14):
+Start_L0  Start_L1  Start_L2  Start_L3
+End_L0    End_L1    End_L2    End_L3
+Search_L_L0   Search_H_L0
+Search_L_L1   Search_H_L1
+Search_L_L2   Search_H_L2
 ```
 
 <div dir="rtl">
@@ -372,7 +396,7 @@ output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H
   است.
 - **`End_L0..L3`:** یک strobe است به معنی «layer k تمام شد». مثال:
   `End_L0 = Corrected_L0 | RangeViolation_L0`. یعنی layer 0 یا حدسش را اصلاح کرد، **یا** جواب بیرون از
-  محدوده بود. (تغییر #3)
+  محدوده بود. (تغییر 3)
 - **`Search_L/H_Lk`:** یک level است به معنی «در حال جست‌وجو». FGEMA به جای آن دو strobe دارد: `ip_start`
   برای شروع و `ip_end` برای پایان. برای `mc_top` همین دو لحظه کافی است.
 
@@ -384,9 +408,9 @@ output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H
 
 **دسته‌ی ۱: کار می‌کنند (10 سیگنال)**
 
-- `ip_start_L0`، `ip_start_L1`، `ip_start_L2`: «می‌خواهم وارد layer k شوم.» اگر layer آزاد نباشد، arbiter
+- سیگنال‌های `ip_start_L0`، `ip_start_L1` و `ip_start_L2`: «می‌خواهم وارد layer k شوم.» اگر layer آزاد نباشد، arbiter
   جواب می‌دهد `Interrupt_Lk = 1`.
-- `ip_end_L_Lk` و `ip_end_H_Lk` (k = 0، 1، 2): «مسیر L (یا H) من در layer k تمام شد.» وقتی خبر هر دو مسیر
+- سیگنال‌های `ip_end_L_Lk` و `ip_end_H_Lk` (برای k برابر 0، 1 و 2): «مسیر L (یا H) من در layer k تمام شد.» وقتی خبر هر دو مسیر
   رسید، layer آزاد می‌شود.
 - `Pip1`: «وارد layer 1 شدم.» با این خبر `mc_start` اجازه می‌دهد هسته‌ی بعدی شروع کند. به این ترتیب
   هسته‌ها پشت سر هم راه می‌افتند، نه همه با هم.
@@ -400,7 +424,7 @@ output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H
 
 **دسته‌ی ۲: وصل‌اند ولی الان اثری ندارند (5 سیگنال)**
 
-- `ip_start_L3`، `ip_end_L_L3` و `ip_end_H_L3`: همان خبرهای بالا، برای layer 3.
+- سیگنال‌های `ip_start_L3`، `ip_end_L_L3` و `ip_end_H_L3`: همان خبرهای بالا، برای layer 3.
 - `Switch_start`: «از E-RMI به prefetching می‌روم.»
 - `Switch_end`: «prefetching تمام شد.»
 
@@ -410,9 +434,9 @@ output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H
 **دسته‌ی ۳: فقط برای debug (9 سیگنال)**
 
 - `Pip2`: مثل `Pip1` ولی برای layer 3. جایی استفاده نمی‌شود.
-- `Req`: کپی `Corrected` است (تغییر #5).
+- سیگنال `Req`: کپی `Corrected` است (تغییر 5).
 - `Req_p`: یک سیگنال از واحد prefetching.
-- `ip_start_L_Lk` و `ip_start_H_Lk` (k = 0..2): همیشه `0` هستند، چون تنها خطی که آن‌ها را `1` می‌کرد
+- سیگنال‌های `ip_start_L_Lk` و `ip_start_H_Lk` (برای k برابر 0، 1 و 2): همیشه `0` هستند، چون تنها خطی که آن‌ها را `1` می‌کرد
   comment شده است (`PredictionCorrection.v:308`).
 
 در ساخت نهایی روی FPGA (implementation)، این 9 سیگنال با macro `MCGEMA_NO_DEBUG_PORTS` از خروجی‌های
@@ -421,7 +445,7 @@ output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H
 </div>
 
 <details>
-<summary>کد دقیق تغییر #2 (خط 33 تا 251 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 2 (خط 33 تا 251)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (145 new line(s), replaces 72) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; layer memory interface promoted from internal wire to module port so the data structure can be shared between cores; stage start/end handshake reported to the management layer (mc_top); stage-switch handshake (E-RMI <-> prefetching) =====
@@ -650,15 +674,17 @@ output Search_L_L0, Search_H_L0, Search_L_L1, Search_H_L1, Search_L_L2, Search_H
 <div dir="rtl">
 
 
-### #3: حذف `End_L0..L3`
+### تغییر 3: حذف `End_L0..L3`
 
 GEMA این چهار strobe را می‌ساخت (بخش ۲-د):
 
 </div>
 
 ```verilog
-wire End_L0; wire End_L1; wire End_L2; wire End_L3;
-assign End_L0 = Corrected_L0 | RangeViolation_L0;   // same for L1, L2, L3
+wire End_L0, End_L1, End_L2, End_L3;
+assign End_L0 = Corrected_L0
+              | RangeViolation_L0;
+// the same for L1, L2, L3
 ```
 
 <div dir="rtl">
@@ -668,7 +694,7 @@ assign End_L0 = Corrected_L0 | RangeViolation_L0;   // same for L1, L2, L3
 </div>
 
 <details>
-<summary>کد دقیق تغییر #3 (خط 253 تا 263 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 3 (خط 253 تا 263)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #3 : REMOVED vs GEMA (9 line(s)) — per-layer End_L0..L3 strobes removed with their ports; only GEMA's testbench layer profiler used them, the end of a stage is now reported by the ip_end handshake =====
@@ -689,7 +715,7 @@ assign End_L0 = Corrected_L0 | RangeViolation_L0;   // same for L1, L2, L3
 <div dir="rtl">
 
 
-### #4: تعریف دو سیم
+### تغییر 4: تعریف دو سیم
 
 </div>
 
@@ -706,7 +732,7 @@ FGEMA فقط آن‌ها را صریح تعریف کرده است. هیچ چیز
 </div>
 
 <details>
-<summary>کد دقیق تغییر #4 (خط 336 تا 341 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 4 (خط 336 تا 341)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #4 START : ADDED vs GEMA (4 line(s)) — IMP-IMPLICIT-01: declares nets that were already used without a declaration (1-bit wires, as inferred); no netlist change =====
@@ -722,14 +748,14 @@ wire              ArrayReady_H;
 <div dir="rtl">
 
 
-### #5: سیگنال `Req`
+### تغییر 5: سیگنال `Req`
 
 `Req` همان `Corrected` است که روی یک خروجی جدید گذاشته شده، فقط برای debug.
 
 </div>
 
 <details>
-<summary>کد دقیق تغییر #5 (خط 343 تا 345 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 5 (خط 343 تا 345)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #5 START : ADDED vs GEMA (1 line(s)) — resource request toward the management layer (mc_top): Req follows Corrected =====
@@ -742,7 +768,7 @@ assign Req               = Corrected;
 <div dir="rtl">
 
 
-### #6: اتصال‌های `LISA_Datapath`
+### تغییر 6: اتصال‌های `LISA_Datapath`
 
 `LISA_Datapath` همان بخش E-RMI است، یعنی چهار layer. اتصال‌های جدیدش:
 
@@ -767,7 +793,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary>کد دقیق تغییر #6 (خط 389 تا 578 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 6 (خط 389 تا 578)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #6 START : MODIFIED vs GEMA (126 new line(s), replaces 62) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; layer memory interface promoted from internal wire to module port so the data structure can be shared between cores; stage start/end handshake reported to the management layer (mc_top) =====
@@ -967,14 +993,14 @@ assign Req               = Corrected;
 <div dir="rtl">
 
 
-### #7، #9، #11، #13: فقط فاصله‌گذاری
+### تغییرهای 7، 9، 11 و 13: فقط فاصله‌گذاری
 
 همان کد GEMA است. فقط فاصله‌ها یا خط‌های خالی فرق دارد.
 
 </div>
 
 <details>
-<summary>کد دقیق تغییر #7 (خط 583 تا 596 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 7 (خط 583 تا 596)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #7 START : MODIFIED vs GEMA (6 new line(s), replaces 6) — whitespace only: same code as GEMA, different spacing or blank lines =====
@@ -1000,7 +1026,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary>کد دقیق تغییر #9 (خط 675 تا 684 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 9 (خط 675 تا 684)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #9 START : MODIFIED vs GEMA (4 new line(s), replaces 4) — whitespace only: same code as GEMA, different spacing or blank lines =====
@@ -1022,7 +1048,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary>کد دقیق تغییر #11 (خط 773 تا 775 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 11 (خط 773 تا 775)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #11 : REMOVED vs GEMA (1 line(s)) — whitespace only: same code as GEMA, different spacing or blank lines =====
@@ -1037,7 +1063,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary>کد دقیق تغییر #13 (خط 832 تا 834 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 13 (خط 832 تا 834)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #13 : REMOVED vs GEMA (1 line(s)) — whitespace only: same code as GEMA, different spacing or blank lines =====
@@ -1050,7 +1076,7 @@ assign Req               = Corrected;
 <div dir="rtl">
 
 
-### #8: اتصال‌های `ReadChunkHandling`
+### تغییر 8: اتصال‌های `ReadChunkHandling`
 
 `ReadChunkHandling` مدیر یک read است: تکه‌ها را یکی‌یکی می‌گیرد و تصمیم می‌گیرد بعد چه کند. دو اتصال
 جدید دارد:
@@ -1058,8 +1084,10 @@ assign Req               = Corrected;
 </div>
 
 ```verilog
-.Interrupt_per (Interrupt_per),   // new: wait input
-.Switch_start  (Switch_start)     // new: news output
+// new wait input:
+.Interrupt_per (Interrupt_per),
+// new news output:
+.Switch_start  (Switch_start)
 ```
 
 <div dir="rtl">
@@ -1067,7 +1095,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary>کد دقیق تغییر #8 (خط 598 تا 671 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 8 (خط 598 تا 671)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #8 START : MODIFIED vs GEMA (37 new line(s), replaces 35) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; stage-switch handshake (E-RMI <-> prefetching) =====
@@ -1151,16 +1179,20 @@ assign Req               = Corrected;
 <div dir="rtl">
 
 
-### #10: اتصال‌های `Prediction`
+### تغییر 10: اتصال‌های `Prediction`
 
 `Prediction` همان مرحله‌ی prefetching است. اتصال‌های جدیدش:
 
 </div>
 
 ```verilog
-.FirstWord_L (FirstWord_L),   // was commented out in GEMA (no effect, see #6)
-.Switch_end  (Switch_end),    // new: news output
-.Req_p       (Req_p)          // new: debug output
+// was commented out in GEMA
+// (no effect, see change 6):
+.FirstWord_L (FirstWord_L),
+// new news output:
+.Switch_end  (Switch_end),
+// new debug output:
+.Req_p       (Req_p)
 ```
 
 <div dir="rtl">
@@ -1168,7 +1200,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary>کد دقیق تغییر #10 (خط 686 تا 771 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 10 (خط 686 تا 771)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #10 START : MODIFIED vs GEMA (43 new line(s), replaces 41) — stage-switch handshake (E-RMI <-> prefetching); resource request raised toward the management layer (mc_top) =====
@@ -1264,7 +1296,7 @@ assign Req               = Corrected;
 <div dir="rtl">
 
 
-### #12: اتصال‌های `LISA_Controller`
+### تغییر 12: اتصال‌های `LISA_Controller`
 
 </div>
 
@@ -1275,12 +1307,12 @@ assign Req               = Corrected;
 
 <div dir="rtl">
 
-خروجی‌های کنترلر حالا به همان سیم‌هایی وصل‌اند که در #4 تعریف شدند. باقی این تغییر فقط فاصله‌گذاری است.
+خروجی‌های کنترلر حالا به همان سیم‌هایی وصل‌اند که در تغییر 4 تعریف شدند. باقی این تغییر فقط فاصله‌گذاری است.
 
 </div>
 
 <details>
-<summary>کد دقیق تغییر #12 (خط 777 تا 830 در rtl/LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 12 (خط 777 تا 830)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #12 START : MODIFIED vs GEMA (30 new line(s), replaces 22) — controller instance: its ArrayReady_L/H outputs now go to declared nets (IMP-IMPLICIT-01, nothing reads them), plus indentation =====
