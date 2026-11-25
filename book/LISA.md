@@ -25,7 +25,7 @@
 هر کدام از این حدس‌ها را یک **layer** می‌زند. GEMA چهار layer دارد، از `Layer0` تا `Layer3`. اسم کل
 این روش **E-RMI** است.
 
-![layers](lisa_changes/fig_layers.svg)
+![layers](fig/LISA/fig_layers.svg)
 
 هر layer دو جست‌وجو را هم‌زمان انجام می‌دهد:
 
@@ -39,7 +39,7 @@
 
 FGEMA چهار هسته‌ی GEMA را کنار هم می‌گذارد و یک «مدیر» به نام `mc_top` دور آن‌ها قرار می‌دهد.
 
-![overview](lisa_changes/fig_overview.svg)
+![overview](fig/LISA/fig_overview.svg)
 
 برای این کار سه چیز لازم بود. همه‌ی تغییرهای `LISA.v` به خاطر همین سه چیز است:
 
@@ -83,7 +83,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 1 (خط 1 تا 9)</summary>
+<summary dir="rtl">کد دقیق تغییر 1 (خط 1 تا 9 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
@@ -145,7 +145,7 @@ layer 1 مدل‌های زیادی دارد: مدل 0، مدل 1، …، مدل 
 این عددها در **دو memory جدا** نگه داشته می‌شوند: یکی فقط برای `M`ها و یکی فقط برای `B`ها. مثل دو
 دفترچه که شماره‌ی صفحه‌هایشان یکی است:
 
-![notebooks](lisa_changes/fig_notebooks.svg)
+![notebooks](fig/LISA/fig_notebooks.svg)
 
 مثال قدم‌به‌قدم:
 
@@ -177,7 +177,7 @@ layer 1 مدل‌های زیادی دارد: مدل 0، مدل 1، …، مدل 
 - **در FGEMA:** memory به `mc_top` منتقل شد تا بین هسته‌ها مشترک باشد. حالا سیم‌ها از سه در رد
   می‌شوند: اول `LISA`، بعد `LISA_Datapath` و آخر `Layer0`.
 
-![walls](lisa_changes/fig_walls.svg)
+![walls](fig/LISA/fig_walls.svg)
 
 برای ساختن درِ روی دیوار `LISA`، فایل `LISA.v` باید عدد 88 را بداند. برای همین این parameter به آن
 اضافه شد:
@@ -248,7 +248,7 @@ input Interrupt_per,
 2. هسته‌ی 1 هم به layer 0 می‌رسد. `Interrupt_L0` برایش `1` می‌شود، پس صبر می‌کند.
 3. هسته‌ی 0 کارش تمام می‌شود. `Interrupt_L0` به `0` برمی‌گردد و هسته‌ی 1 شروع می‌کند.
 
-![stall](lisa_changes/fig_stall.svg)
+![stall](fig/LISA/fig_stall.svg)
 
 هسته‌ی منتظر **پیش از** دست زدن به memory صبر می‌کند (در state `3'b010`). پس چیزی را خراب نمی‌کند.
 
@@ -265,7 +265,7 @@ DRAM می‌خوانند. همه‌ی هسته‌ها یک DRAM مشترک دا�
 - **`TAGGED = 1` (یکی‌یکی، همان چیزی که FGEMA استفاده می‌کند):** باجه بعد از **هر** درخواست نوبت را
   عوض می‌کند: A، B، A، B، … و هیچ هسته‌ای متوقف نمی‌شود.
 
-![tagged](lisa_changes/fig_tagged.svg)
+![tagged](fig/LISA/fig_tagged.svg)
 
 **«tag» یعنی چه؟** DRAM فقط جواب را برمی‌گرداند و نمی‌گوید جواب مال کیست. برای همین `mc_port` (داخل
 `mc_top`) یک فهرست نگه می‌دارد: «اول A پرسید، بعد B، بعد A، …». هر جوابی که می‌رسد، طبق همین فهرست به
@@ -302,7 +302,7 @@ GEMA طول می‌کشد.
 هسته را نگه دارد. چون `Interrupt_per` همیشه `0` است، هسته فقط یک کلاک در آن می‌ماند. این state داخل
 `ReadChunkHandling.v` است، نه داخل `LISA.v`.
 
-![prefetch](lisa_changes/fig_prefetch_switch.svg)
+![prefetch](fig/LISA/fig_prefetch_switch.svg)
 
 #### ۲-ج. memory portها
 
@@ -310,7 +310,7 @@ GEMA طول می‌کشد.
 memoryهای layer 0، 1 و 2 را فقط یک بار، داخل `mc_top`، ساخته است. چون memory از هسته بیرون رفته، سیم‌هایش
 حالا port هستند.
 
-![shared](lisa_changes/fig_shared_memory.svg)
+![shared](fig/LISA/fig_shared_memory.svg)
 
 خواندن از memory مثل گرفتن کتاب از کتابخانه است:
 
@@ -380,14 +380,14 @@ Search_L_L2   Search_H_L2
 این 14 خروجی را فقط testbench خود GEMA استفاده می‌کرد تا بشمارد هر layer چند کلاک طول می‌کشد. FGEMA به
 آن testbench نیازی ندارد و به جایش به `mc_top` خبر می‌دهد (بخش ۲-ه).
 
-![removed](lisa_changes/fig_removed.svg)
+![removed](fig/LISA/fig_removed.svg)
 
 دو نوع سیگنال داریم:
 
 - **strobe:** سیگنالی که فقط **یک کلاک** `1` می‌شود، مثل زنگ در.
 - **level:** سیگنالی که تا وقتی کاری ادامه دارد `1` می‌ماند، مثل چراغ «اشغال».
 
-![strobe](lisa_changes/fig_strobe.svg)
+![strobe](fig/LISA/fig_strobe.svg)
 
 حالا سه گروه خروجی حذف‌شده:
 
@@ -404,7 +404,7 @@ Search_L_L2   Search_H_L2
 
 24 خروجی جدید اضافه شده که هسته با آن‌ها به `mc_top` خبر می‌دهد. این خروجی‌ها سه دسته‌اند:
 
-![handshakes](lisa_changes/fig_handshakes.svg)
+![handshakes](fig/LISA/fig_handshakes.svg)
 
 **دسته‌ی ۱: کار می‌کنند (10 سیگنال)**
 
@@ -445,7 +445,7 @@ Search_L_L2   Search_H_L2
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 2 (خط 33 تا 251)</summary>
+<summary dir="rtl">کد دقیق تغییر 2 (خط 33 تا 251 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (145 new line(s), replaces 72) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; layer memory interface promoted from internal wire to module port so the data structure can be shared between cores; stage start/end handshake reported to the management layer (mc_top); stage-switch handshake (E-RMI <-> prefetching) =====
@@ -694,7 +694,7 @@ assign End_L0 = Corrected_L0
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 3 (خط 253 تا 263)</summary>
+<summary dir="rtl">کد دقیق تغییر 3 (خط 253 تا 263 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #3 : REMOVED vs GEMA (9 line(s)) — per-layer End_L0..L3 strobes removed with their ports; only GEMA's testbench layer profiler used them, the end of a stage is now reported by the ip_end handshake =====
@@ -732,7 +732,7 @@ FGEMA فقط آن‌ها را صریح تعریف کرده است. هیچ چیز
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 4 (خط 336 تا 341)</summary>
+<summary dir="rtl">کد دقیق تغییر 4 (خط 336 تا 341 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #4 START : ADDED vs GEMA (4 line(s)) — IMP-IMPLICIT-01: declares nets that were already used without a declaration (1-bit wires, as inferred); no netlist change =====
@@ -755,7 +755,7 @@ wire              ArrayReady_H;
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 5 (خط 343 تا 345)</summary>
+<summary dir="rtl">کد دقیق تغییر 5 (خط 343 تا 345 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #5 START : ADDED vs GEMA (1 line(s)) — resource request toward the management layer (mc_top): Req follows Corrected =====
@@ -793,7 +793,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 6 (خط 389 تا 578)</summary>
+<summary dir="rtl">کد دقیق تغییر 6 (خط 389 تا 578 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #6 START : MODIFIED vs GEMA (126 new line(s), replaces 62) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; layer memory interface promoted from internal wire to module port so the data structure can be shared between cores; stage start/end handshake reported to the management layer (mc_top) =====
@@ -1000,7 +1000,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 7 (خط 583 تا 596)</summary>
+<summary dir="rtl">کد دقیق تغییر 7 (خط 583 تا 596 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #7 START : MODIFIED vs GEMA (6 new line(s), replaces 6) — whitespace only: same code as GEMA, different spacing or blank lines =====
@@ -1026,7 +1026,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 9 (خط 675 تا 684)</summary>
+<summary dir="rtl">کد دقیق تغییر 9 (خط 675 تا 684 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #9 START : MODIFIED vs GEMA (4 new line(s), replaces 4) — whitespace only: same code as GEMA, different spacing or blank lines =====
@@ -1048,7 +1048,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 11 (خط 773 تا 775)</summary>
+<summary dir="rtl">کد دقیق تغییر 11 (خط 773 تا 775 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #11 : REMOVED vs GEMA (1 line(s)) — whitespace only: same code as GEMA, different spacing or blank lines =====
@@ -1063,7 +1063,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 13 (خط 832 تا 834)</summary>
+<summary dir="rtl">کد دقیق تغییر 13 (خط 832 تا 834 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #13 : REMOVED vs GEMA (1 line(s)) — whitespace only: same code as GEMA, different spacing or blank lines =====
@@ -1095,7 +1095,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 8 (خط 598 تا 671)</summary>
+<summary dir="rtl">کد دقیق تغییر 8 (خط 598 تا 671 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #8 START : MODIFIED vs GEMA (37 new line(s), replaces 35) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; stage-switch handshake (E-RMI <-> prefetching) =====
@@ -1200,7 +1200,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 10 (خط 686 تا 771)</summary>
+<summary dir="rtl">کد دقیق تغییر 10 (خط 686 تا 771 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #10 START : MODIFIED vs GEMA (43 new line(s), replaces 41) — stage-switch handshake (E-RMI <-> prefetching); resource request raised toward the management layer (mc_top) =====
@@ -1312,7 +1312,7 @@ assign Req               = Corrected;
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 12 (خط 777 تا 830)</summary>
+<summary dir="rtl">کد دقیق تغییر 12 (خط 777 تا 830 در LISA.v)</summary>
 
 ```verilog
 //===== MCGEMA CHANGE #12 START : MODIFIED vs GEMA (30 new line(s), replaces 22) — controller instance: its ArrayReady_L/H outputs now go to declared nets (IMP-IMPLICIT-01, nothing reads them), plus indentation =====

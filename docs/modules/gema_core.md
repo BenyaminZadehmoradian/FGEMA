@@ -187,8 +187,8 @@ This matches the table in [README "The GEMA core files"](../../README.md#the-gem
 
 ### LISA.v (core top)
 
-Every changed line of `LISA.v`, with the code and the GEMA line numbers, is in
-[../LISA_changes.md](../LISA_changes.md).
+Every changed line of `LISA.v`, explained in Persian with examples and figures, is in
+[book/LISA.md](../../book/LISA.md).
 
 | # | kind | lines in rtl file | GEMA lines replaced | reason |
 |---|---|---|---|---|
