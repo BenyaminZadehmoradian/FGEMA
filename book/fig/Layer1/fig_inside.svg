@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="640" viewBox="0 0 600 640" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="640" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker></defs>
+
+  <text x="300" y="30" text-anchor="middle" font-size="22" font-weight="bold">GEMA: Layer1</text>
+  <rect x="20" y="45" width="560" height="260" rx="12" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+  <rect x="45" y="65" width="510" height="50" rx="6" fill="#ffffff" stroke="#3367d6"/>
+  <text x="300" y="97" text-anchor="middle" font-size="19">guess = M·x + B</text>
+  <rect x="45" y="135" width="240" height="50" rx="6" fill="#ffffff" stroke="#3367d6"/>
+  <text x="165" y="167" text-anchor="middle" font-size="18">correct lane L</text>
+  <rect x="315" y="135" width="240" height="50" rx="6" fill="#ffffff" stroke="#3367d6"/>
+  <text x="435" y="167" text-anchor="middle" font-size="18">correct lane H</text>
+  <g font-size="16" text-anchor="middle">
+    <rect x="45"  y="215" width="160" height="65" rx="6" fill="#fff4e5" stroke="#e08a00"/><text x="125" y="243">error</text><text x="125" y="264">memory</text>
+    <rect x="220" y="215" width="160" height="65" rx="6" fill="#fff4e5" stroke="#e08a00"/><text x="300" y="243">M memory</text><text x="300" y="264">(layer 2)</text>
+    <rect x="395" y="215" width="160" height="65" rx="6" fill="#fff4e5" stroke="#e08a00"/><text x="475" y="243">B memory</text><text x="475" y="264">(layer 2)</text>
+  </g>
+
+  <text x="300" y="350" text-anchor="middle" font-size="22" font-weight="bold">FGEMA: Layer1</text>
+  <rect x="20" y="365" width="560" height="200" rx="12" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+  <rect x="45" y="385" width="510" height="50" rx="6" fill="#ffffff" stroke="#3367d6"/>
+  <text x="300" y="417" text-anchor="middle" font-size="19">guess = M·x + B</text>
+  <rect x="45" y="455" width="240" height="50" rx="6" fill="#ffffff" stroke="#3367d6"/>
+  <text x="165" y="487" text-anchor="middle" font-size="18">correct lane L</text>
+  <rect x="315" y="455" width="240" height="50" rx="6" fill="#ffffff" stroke="#3367d6"/>
+  <text x="435" y="487" text-anchor="middle" font-size="18">correct lane H</text>
+  <g stroke="#e08a00" stroke-width="3">
+    <line x1="165" y1="507" x2="165" y2="600" marker-end="url(#a)"/>
+    <line x1="435" y1="507" x2="435" y2="600" marker-end="url(#a)"/>
+  </g>
+  <text x="300" y="545" text-anchor="middle" font-size="17" fill="#b06000">memories: gone</text>
+  <text x="300" y="625" text-anchor="middle" font-size="17" fill="#b06000">to the shared memories in mc_top (through ports)</text>
+</svg>

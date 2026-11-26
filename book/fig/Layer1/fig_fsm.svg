@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="640" viewBox="0 0 600 640" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="640" fill="#ffffff"/>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker>
+    <marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c62828"/></marker>
+  </defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">Layer1 steps (state machine)</text>
+
+  <g font-size="18">
+    <rect x="150" y="55"  width="300" height="56" rx="10" fill="#f3f3f3" stroke="#777" stroke-width="2"/>
+    <text x="170" y="89" font-weight="bold">000</text><text x="230" y="89">wait for Start</text>
+
+    <rect x="150" y="150" width="300" height="56" rx="10" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+    <text x="170" y="184" font-weight="bold">001</text><text x="230" y="184">M·x  (+ ip_start)</text>
+
+    <rect x="150" y="245" width="300" height="56" rx="10" fill="#ffebee" stroke="#c62828" stroke-width="3"/>
+    <text x="170" y="279" font-weight="bold">010</text><text x="230" y="279">+ B</text>
+
+    <rect x="150" y="340" width="300" height="56" rx="10" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+    <text x="170" y="374" font-weight="bold">011</text><text x="230" y="374">start correcting</text>
+    <text x="465" y="374" fill="#2e7d32" font-weight="bold">+ Pip1</text>
+
+    <rect x="150" y="435" width="300" height="56" rx="10" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+    <text x="170" y="469" font-weight="bold">100</text><text x="230" y="469">wait for L and H</text>
+
+    <rect x="150" y="530" width="300" height="56" rx="10" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+    <text x="170" y="564" font-weight="bold">101</text><text x="230" y="564">one lane is done</text>
+  </g>
+  <g stroke="#555" stroke-width="2">
+    <line x1="300" y1="111" x2="300" y2="146" marker-end="url(#a)"/>
+    <line x1="300" y1="206" x2="300" y2="241" marker-end="url(#a)"/>
+    <line x1="300" y1="301" x2="300" y2="336" marker-end="url(#a)"/>
+    <line x1="300" y1="396" x2="300" y2="431" marker-end="url(#a)"/>
+    <line x1="300" y1="491" x2="300" y2="526" marker-end="url(#a)"/>
+  </g>
+  <!-- self loop on 010 -->
+  <path d="M450,262 C540,240 540,305 452,286" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#r)"/>
+  <text x="470" y="232" font-size="16" fill="#c62828" font-weight="bold">Interrupt_L1 = 1</text>
+  <text x="485" y="322" font-size="16" fill="#c62828">stay here</text>
+  <text x="20" y="279" font-size="16" fill="#c62828">NEW</text>
+  <text x="300" y="625" text-anchor="middle" font-size="17" fill="#333">done: back to 000 (Corrected or RangeViolation)</text>
+</svg>
