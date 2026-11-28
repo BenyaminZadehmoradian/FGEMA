@@ -8,8 +8,7 @@
 //  Ownership moves ONLY when the owner releases (`rel`). A request and a
 //  release are one-clock pulses; mc_queue keeps the order.
 //
-//  THIS BUILD: arb_L0, arb_L1 and arb_L2 in mc_top (and their group copies
-//  when LAYERREP / L1REP > 1). Layer 3 has no arbiter: its memory accesses go
+//  THIS BUILD: arb_L0, arb_L1 and arb_L2 in mc_top. Layer 3 has no arbiter: its memory accesses go
 //  through the tagged mc_ports, which take every core's strobes per request.
 //  (A preemptive variant for a layer-3 memory token, PREEMPT / IDLE_K / GRACE,
 //  was removed on 2026-11-28 together with that token.)

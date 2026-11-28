@@ -106,7 +106,6 @@ module mc_portpool #(
     parameter N       = 4,
     parameter AW      = 25,
     parameter DW      = 66,
-    parameter MERGE   = 1,       // 0 = keep both lanes' requests separate
     // WORK-POOLPATH-01 / A6: how the merged answer is recognised.
     //
     //   1 = compare the delivered address against the one held (the original)
@@ -123,8 +122,6 @@ module mc_portpool #(
     // outstanding: while pend[g] is set, the low lane's in-flight
     // request IS the merged one, so its Ready cannot belong to anything else.
     parameter ANSCHK  = 1,
-    // N1 (WORK-RANDFIRST-01): passed straight down to both channel ports.
-    parameter RANDFIRST = 0,
     // WORK-POOLREG-01 (F-N5): 1 = one register stage on the REQUEST side.
     //
     // Measured (post-PAR TRCE, NC=8, POOL=1, ARRAYDUP=1, 14.42 ns, 20 levels):
@@ -151,19 +148,13 @@ module mc_portpool #(
     // post-PAR 69.33 -> 77.34 MHz (+11.5%), the pool leaves the worst paths.
     // Net run time at NC=8 -2.0%, inside placement noise. Kept OFF.
     parameter REQREG = 0,
-    // WORK-BENDINJ-01 (F-N13): passed straight down to both channel ports --
-    // BurstEnd injection against the shared per-channel burst counter
-    // (0 = off, 1 = every burst word that would pay #tCAS, 2 = only those the
-    // requester alone would not have paid). See mc_port.
-    parameter BENDINJ = 0,
     // WORK-XDISPATCH-01 (mc_top POOL=2). 0 = the static split above: a core's
     // two requesters are nailed to ONE channel (contiguous halves, SPLIT). 1 =
     // CROSS-CHANNEL DISPATCH: both channel ports see all 2N requesters, and a
     // request goes to whichever channel grants it first. Legal for the same
     // reason the pool is: both harness channels read the same arrays.
     //
-    //   * exclusive  -- chan_a arbitrates first; chan_b runs mc_port PAIR=3
-    //                   ("exclude") with peer_grant = chan_a's grant this edge
+    //   * exclusive  -- chan_a arbitrates first; chan_b runs mc_port EXCLUDE=1 with peer_grant = chan_a's grant this edge
     //                   | the requesters chan_a owns (in flight there). chan_a
     //                   excludes what chan_b owns. A strobe both ports latched
     //                   is CANCELLED in the port that did not win it, so a
@@ -183,18 +174,15 @@ module mc_portpool #(
     // word is taken from that channel and held from it until the next answer.
     // 0 builds exactly the previous logic (constant-folded).
     //
-    // Two dispatch policies (both exclusive, both with affinity):
-    //   1 = HOME FIRST, STEAL LATE. Each requester keeps the static split's
+    // Policy (exclusive, with affinity): HOME FIRST, STEAL LATE. Each
+    // requester keeps the static split's
     //       channel as its home and its strobe goes there on the strobe edge,
     //       exactly as with 0. Only if home did NOT grant it on that edge is a
     //       copy offered to the other channel, one cycle later (from a pool
     //       register, with its own address/sideband); whichever channel grants
     //       first serves it and the other drops its latched copy.
-    //   2 = OPEN. Both channels see every strobe on its edge; chan_a leads.
-    //       Measured first (L1024 NC4: 46,648 vs 45,784 cycles, +1.9%): chan_a
-    //       grabs nearly everything (91% busy vs 41%) because it always has
-    //       room on its pop edge, so bursts pile onto one channel. Kept for
-    //       the record.
+    // (A second policy, OPEN -- both channels see every strobe, chan_a leads --
+    // needed 50,500 clocks against 49,556 at NC = 4, L = 1024 and was removed.)
     parameter XDISPATCH = 0,
     // WORK-LOOKAHEAD-01 (mc_top POOLLOOKAHEAD). The measured NC=8 critical path
     // (WORK-POOLREG-01) ran core -> Address_H -> the l_addr==h_addr compare ->
@@ -208,16 +196,7 @@ module mc_portpool #(
     // address that reaches m_addr is the low lane's. Cost: +1 cycle on every
     // high-lane request that is NOT merged. Merged pairs cost nothing: the low
     // lane goes out on its strobe edge as before. 0 = the pool as it was.
-    parameter LOOKAHEAD = 0,
-    // WORK-HOLDFIX-01 (FORMAL-FND-01). With 0, while a merge is pending the
-    // high lane is shown the LOW lane's held word; on the edge an un-merged
-    // high-lane answer pops and a new merge is accepted, the high lane's word
-    // therefore changes one cycle after its Ready. With 1 the high lane is
-    // shown the merged word only on the edge the merged answer lands (`mine`)
-    // and otherwise its own last word -- the held merged word (mhold) if its
-    // last answer was a merge, the port's held word if it was its own -- until
-    // its next Ready. Data path only; no request or Ready changes.
-    parameter HOLDFIX = 0
+    parameter LOOKAHEAD = 0
 )(
     input                   Clk,
     input                   Reset,
@@ -258,9 +237,9 @@ module mc_portpool #(
     localparam R = 2*N;          // requesters per channel port
 
     // ---- the duplicate pair ------------------------------------------------
-    // With MERGE=1: standalone single-word reads only; with MERGE=2 (what this
-    // build uses, POOLMERGE=2) burst words are merged too -- see `same` below.
-    // For MERGE=1, Burst=0 alone is not enough: the first
+    // Standalone single-word reads AND burst words are merged (the old MERGE=2;
+    // MERGE=1, standalone only, was removed) -- see `same` below.
+    // For the old MERGE=1, Burst=0 alone is not enough: the first
     // word of a burst also carries Burst=0 and it is the strobe that starts the
     // memory's burst counter. BurstEnd=1 with Burst=0 is a standalone read.
     // (FirstWord cannot be used: GEMA leaves it undriven, so it reads as X.)
@@ -279,7 +258,7 @@ module mc_portpool #(
     wire [R-1:0]    q_burst_a, q_burst_b, q_bend_a, q_bend_b;
     wire [R-1:0]    a_cready, b_cready;
     wire [R*DW-1:0] a_cdata,  b_cdata;
-    wire [R-1:0]    a_nt, b_nt, a_cand, b_cand, a_grant, b_grant;
+    wire [R-1:0]    a_nt, b_nt, a_grant, b_grant;
     wire [AW-1:0]   a_ansaddr, b_ansaddr;
     // WORK-XDISPATCH-01: which requester has a request in flight on which
     // channel (all zero when XDISPATCH=0)
@@ -359,14 +338,13 @@ module mc_portpool #(
             // design at its first read; the cause was `accept`, not the burst
             // merge (see BACK-TO-BACK MERGES). With that fixed MERGE=2 passes
             // the per-read gate everywhere and is what mc_top instantiates
-            // (POOLMERGE=2); this module's own default stays 1 so the unit
-            // bench keeps exercising both.
-            wire same = (MERGE != 0)
-                     && il_read[g] && ih_read[g]
+            // and the only form kept: on 2026-11-28 standalone reads only
+            // (the old MERGE=1) needed 60,438 clocks and no fold at all 62,309,
+            // against 49,556 (NC = 4, L = 1024).
+            wire same = il_read[g] && ih_read[g]
                      && (il_addr[g*AW +: AW] == ih_addr[g*AW +: AW])
                      && (il_burst[g] == ih_burst[g])
-                     && (il_bend[g]  == ih_bend[g])
-                     && ((MERGE > 1) || (!il_burst[g] && il_bend[g]));
+                     && (il_bend[g]  == ih_bend[g]);
             assign pairable[g] = same;
 
             // NOTE the absence of a "was the low strobe granted?" test here.
@@ -514,8 +492,8 @@ module mc_portpool #(
                         else if (inh) begin avH <= !(gaL ? a_bend : b_bend); abH <= gbL; end
                         // steal offer: a free (not affinity-bound) strobe that
                         // its home channel did not grant on its own edge
-                        ltL_v <= (XDISPATCH == 1) && il_read[g] && !rL && !homeL;
-                        ltH_v <= (XDISPATCH == 1) && h_req      && !rH && !homeH;
+                        ltL_v <= il_read[g] && !rL && !homeL;
+                        ltH_v <= h_req      && !rH && !homeH;
                         if (il_read[g]) begin ltL_a <= il_addr[g*AW +: AW]; ltL_b <= il_burst[g]; ltL_e <= il_bend[g]; end
                         if (h_req)      begin ltH_a <= h_qaddr; ltH_b <= h_qburst; ltH_e <= h_qbend; end
                     end
@@ -523,11 +501,11 @@ module mc_portpool #(
                 assign own_a[RL] = oaL; assign own_b[RL] = obL;
                 assign own_a[RH] = oaH; assign own_b[RH] = obH;
                 // live strobe: to its group's channel if bound; otherwise to
-                // home (policy 1) or to both (policy 2). Late copy: non-home.
-                wire lA = rL ? !abL : ((XDISPATCH == 1) ? (ONA != 0) : 1'b1);
-                wire lB = rL ?  abL : ((XDISPATCH == 1) ? (ONA == 0) : 1'b1);
-                wire hA = rH ? !abH : ((XDISPATCH == 1) ? (ONA != 0) : 1'b1);
-                wire hB = rH ?  abH : ((XDISPATCH == 1) ? (ONA == 0) : 1'b1);
+                // home. Late copy: non-home.
+                wire lA = rL ? !abL : (ONA != 0);
+                wire lB = rL ?  abL : (ONA == 0);
+                wire hA = rH ? !abH : (ONA != 0);
+                wire hB = rH ?  abH : (ONA == 0);
                 wire sLA = ltL_v && (ONA == 0), sLB = ltL_v && (ONA != 0);
                 wire sHA = ltH_v && (ONA == 0), sHB = ltH_v && (ONA != 0);
                 assign q_read_a[RL] = (il_read[g] & lA) | sLA;
@@ -570,17 +548,13 @@ module mc_portpool #(
             // the merged word has to be HELD after Ready -- GEMA writes MemData
             // into a BRAM port after the edge, not on it -- but the port's own
             // answer must win in the cycle it lands
-            // WORK-HOLDFIX-01: HOLDFIX=1 switches to the merged word only on the
-            // edge it lands (mine implies pend), else holds the lane's own last
-            wire [DW-1:0] h_data_fnd =
-                  pend[g]                     ? l_data_g
-                : (mvalid[g] && !h_ready_g)   ? mhold[g]
-                                              : h_data_g;
-            wire [DW-1:0] h_data_fix =
+            // WORK-HOLDFIX-01 (FORMAL-FND-01): the merged word only on the edge
+            // the merged answer lands (`mine`), otherwise the high lane's own
+            // last word, until its next Ready
+            assign h_data[g*DW +: DW] =
                   mine                        ? l_data_g
                 : (mvalid[g] && !h_ready_g)   ? mhold[g]
                                               : h_data_g;
-            assign h_data[g*DW +: DW] = (HOLDFIX != 0) ? h_data_fix : h_data_fnd;
             assign merged_o[g] = mine;
 
             always @(posedge Clk, posedge Reset) begin
@@ -605,8 +579,7 @@ module mc_portpool #(
         end
     endgenerate
 
-    mc_port #(.N(R), .AW(AW), .DW(DW), .RANDFIRST(RANDFIRST),
-              .BENDINJ(BENDINJ), .PAIR((XDISPATCH != 0) ? 3 : 0)) chan_a (
+    mc_port #(.N(R), .AW(AW), .DW(DW), .EXCLUDE(XDISPATCH)) chan_a (
         .Clk(Clk), .Reset(Reset),
         .c_addr(q_addr_a), .c_read(q_read_a), .c_burst(q_burst_a), .c_bend(q_bend_a),
         .c_first({R{1'b0}}),
@@ -615,12 +588,11 @@ module mc_portpool #(
         .m_ready(a_ready), .m_data(a_data),
         .no_token(a_nt),
         // WORK-XDISPATCH-01: chan_a leads and only avoids what chan_b owns
-        .peer_cand({R{1'b1}}), .peer_grant((XDISPATCH != 0) ? own_b : {R{1'b0}}),
-        .cand_o(a_cand), .grant_o(a_grant),
+        .peer_grant((XDISPATCH != 0) ? own_b : {R{1'b0}}),
+        .grant_o(a_grant),
         .ans_addr(a_ansaddr));
 
-    mc_port #(.N(R), .AW(AW), .DW(DW), .RANDFIRST(RANDFIRST),
-              .BENDINJ(BENDINJ), .PAIR((XDISPATCH != 0) ? 3 : 0)) chan_b (
+    mc_port #(.N(R), .AW(AW), .DW(DW), .EXCLUDE(XDISPATCH)) chan_b (
         .Clk(Clk), .Reset(Reset),
         .c_addr(q_addr_b), .c_read(q_read_b), .c_burst(q_burst_b), .c_bend(q_bend_b),
         .c_first({R{1'b0}}),
@@ -630,8 +602,8 @@ module mc_portpool #(
         .no_token(b_nt),
         // WORK-XDISPATCH-01: chan_b avoids chan_a's grant this edge and
         // whatever chan_a owns
-        .peer_cand({R{1'b1}}), .peer_grant((XDISPATCH != 0) ? (a_grant | own_a) : {R{1'b0}}),
-        .cand_o(b_cand), .grant_o(b_grant),
+        .peer_grant((XDISPATCH != 0) ? (a_grant | own_a) : {R{1'b0}}),
+        .grant_o(b_grant),
         .ans_addr(b_ansaddr));
 
 endmodule

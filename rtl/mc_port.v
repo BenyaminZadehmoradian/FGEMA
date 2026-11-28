@@ -23,7 +23,9 @@
 //  flight (MAXOUT), the burst locks (LOCK 1/2/3, GL_CAP, GL_SLACK, HAS_BURST:
 //  49,614 clocks without a lock, 50,097..59,286 with one), the bank-aware
 //  tie-break (BANKAWARE) and the duplicated grant decode (GRANTDUP: same
-//  clocks, no Fmax gain over 8 seeds).
+//  clocks, no Fmax gain over 8 seeds), lane pairing (PAIR), random-first
+//  arbitration (RANDFIRST: 49,551 vs 49,556) and BurstEnd injection (BENDINJ,
+//  forbidden: it changes BurstEnd on the frozen hardware <-> DRAM interface).
 //==============================================================================
 `timescale 1 ns / 1 ps
 
@@ -31,47 +33,11 @@ module mc_port #(
     parameter N       = 3,              // number of cores
     parameter AW      = 25,             // address width
     parameter DW      = 66,             // data width
-    // WORK-ARB-02 (lane pairing). GEMA drives its Low and High
-    // lanes as a pair and a core proceeds only when BOTH answers are back;
-    // two ports arbitrating independently hand a core one lane now and the
-    // other a round later (measured: 34.9% of core time at NC=8 spent with
-    // exactly one lane answered, 2.2% at NC=1). PAIR=1 makes this port the
-    // LEADER: among eligible cores it prefers those also eligible on the peer
-    // port (`peer_cand`). PAIR=2 makes it the FOLLOWER: if the leader's grant
-    // (`peer_grant`) is eligible here it is taken as-is, else own arbitration.
-    parameter PAIR    = 0,
-    // N1 (WORK-RANDFIRST-01). A RANDOM read blocks the core that issued it for a
-    // whole tCAS -- the reference memory pays #tCAS per word outside a burst --
-    // while a burst word is throughput: the core is streaming and the next word
-    // is already useful a cycle later. Measured at L=1024: random reads are
-    // 18.5% of requests but 67.1% of memory stalls (WORK-RANDREAD-01). The
-    // arbiter is blind to that distinction today. With RANDFIRST=1 a pending
-    // random read is preferred over burst traffic; when none is pending the
-    // pool is unchanged, so bursts cannot starve while randoms are rare.
-    // Arbitration order changes timing only -- every answer still carries its
-    // tag -- so correctness is unaffected and the per-read gate proves it.
-    parameter RANDFIRST = 0,
-    // F-N13 (WORK-BENDINJ-01). The reference memory keeps ONE BurstCounter
-    // per channel: every accepted strobe increments it; a Burst=0 word resets
-    // it only if BurstEnd=1 (and always pays #tCAS); a Burst=1 word with the
-    // count past 8 and no BurstEnd pays #tCAS and sets it to 1; a BurstEnd
-    // word resets it to 0. BurstEnd carries no data meaning -- MemData is
-    // Mem[Address] on every path. This port is the ONLY driver of its
-    // channel, so it can mirror that counter exactly from its own strobes.
-    //   0 = off: m_bend is the requester's own bit (bit-for-bit as before)
-    //   1 = force BurstEnd=1 on every Burst=1 strobe that would otherwise be
-    //       the one to pay #tCAS (count past 8, no BurstEnd) -- the memory
-    //       then resets its counter instead of suspending
-    //   2 = the same, but only when the REQUESTER's own private counter (the
-    //       counter it would have alone on a channel, as in the single-core
-    //       reference) would NOT have paid #tCAS on this word: undoes only the
-    //       cost of interleaving several requesters on one shared counter
-    // The requesters never see m_bend; answers and data are untouched. mc_top
-    // passes it to the genome ports only.
-    // NOTE 2026-09-26 (owner): BENDINJ gives BurstEnd a new meaning on the
-    // frozen hardware<->DRAM interface and is FORBIDDEN; it stays only so the
-    // published numbers remain reproducible. Do not combine it with anything.
-    parameter BENDINJ = 0
+    // WORK-XDISPATCH-01 (mc_portpool, mc_top POOL=2). EXCLUDE=1: `peer_grant`
+    // names requesters the OTHER channel has just granted or owns; they are not
+    // eligible here, and a strobe of theirs this port latched earlier is
+    // cancelled, so one request is served by exactly one channel.
+    parameter EXCLUDE = 0
 )(
     input                   Clk,
     input                   Reset,
@@ -93,11 +59,8 @@ module mc_port #(
 
     output      [N-1:0]     no_token,   // strobed, not granted, nothing latched yet
 
-    // WORK-ARB-02 lane pairing (tie peer_cand high, peer_grant
-    // low and leave the outputs on dummy wires when unpaired)
-    input       [N-1:0]     peer_cand,  // the peer port's eligible set this edge
-    input       [N-1:0]     peer_grant, // the leader's grant this edge (follower)
-    output      [N-1:0]     cand_o,     // this port's eligible set this edge
+    // WORK-XDISPATCH-01 (EXCLUDE=1 only; tie low otherwise)
+    input       [N-1:0]     peer_grant, // requesters the other channel granted or owns
     output      [N-1:0]     grant_o,    // this port's grant this edge
 
     // WORK-LANESHARE-01 (read-only). The address of the request
@@ -113,10 +76,6 @@ module mc_port #(
 
     localparam SW = (N < 2) ? 1 : (N < 4) ? 2 : (N < 8) ? 3 : (N < 16) ? 4 : 5;
 
-    // WORK-BENDINJ-01: the BurstEnd the port drives, and who is strobing
-    // (one-hot; only read by BENDINJ=2). m_bend itself is assigned below.
-    wire          m_bend_raw;
-    wire [N-1:0]  who_oh;
 
     // ---- who may issue THIS cycle -------------------------------------
     // A core competes with a live strobe when it has nothing pending, or
@@ -164,24 +123,11 @@ module mc_port #(
     // (after this edge's pop)
     wire          room  = (nout_ap == {(SW+1){1'b0}});
     // the eligible set: wants, and there is room
-    // WORK-XDISPATCH-01: PAIR=3 is EXCLUDE -- `peer_grant` names requesters
-    // the OTHER channel has just granted or owns, and they are not eligible
-    // here; a strobe of theirs this port latched earlier is cancelled
-    // below, so one request is served by exactly one channel. PAIR=3 never
-    // follows and never prefers (mc_portpool ties peer_cand high).
-    wire [N-1:0]  xcl   = (PAIR == 3) ? peer_grant : {N{1'b0}};
+    // WORK-XDISPATCH-01 (EXCLUDE=1): requesters the other channel took
+    wire [N-1:0]  xcl   = (EXCLUDE != 0) ? peer_grant : {N{1'b0}};
     wire [N-1:0]  elig  = want & {N{room}} & ~xcl;
-    assign cand_o = elig;
 
-    // ---- WORK-ARB-02: the pool to arbitrate over ---------------------------
-    // leader (PAIR=1) and follower (PAIR=2) both prefer cores that are
-    // eligible on BOTH lanes; with PAIR=0 the pool is simply `elig`.
-    wire [N-1:0]  pref  = elig & peer_cand;
-    wire [N-1:0]  paired = (PAIR != 0 && (|pref)) ? pref : elig;
-    // N1: among whatever the pairing rule left, prefer the requesters whose
-    // current strobe is NOT part of a burst.
-    wire [N-1:0]  rnd   = paired & ~c_burst;
-    wire [N-1:0]  pool  = (RANDFIRST != 0 && (|rnd)) ? rnd : paired;
+    wire [N-1:0]  pool  = elig;
 
     // ---- rotate + fixed priority encode over the pool (as mc_sched) ------
     reg  [SW-1:0] cur;
@@ -196,12 +142,7 @@ module mc_port #(
     wire [SW:0]   wrap   = sum - N[SW:0];
     wire [SW-1:0] choice = (sum >= N) ? wrap[SW-1:0] : sum[SW-1:0];
 
-    // the follower takes the leader's grant whenever that core is eligible
-    // here too; otherwise it arbitrates on its own
-    wire [N-1:0]  follow_g = peer_grant & elig;
-    wire          follow   = (PAIR == 2) && (|follow_g);
-    wire [N-1:0]  grant = follow ? follow_g
-                        : (any ? ({{(N-1){1'b0}}, 1'b1} << choice) : {N{1'b0}});
+    wire [N-1:0]  grant = any ? ({{(N-1){1'b0}}, 1'b1} << choice) : {N{1'b0}};
     wire          fire  = |grant;
     assign grant_o = grant;
     // index of the granted core, for the record and the fairness pointer
@@ -258,8 +199,7 @@ module mc_port #(
     wire [AW-1:0] g_addr_sel = g_pend ? g_paddr : g_caddr;
     assign m_addr  = fire ? g_addr_sel : head_addr;
     assign m_burst = g_pend ? g_pburst : g_cburst;
-    assign m_bend_raw = g_pend ? g_pbend  : g_cbend;
-    assign who_oh  = grant;
+    assign m_bend  = g_pend ? g_pbend  : g_cbend;
     assign m_first = g_pend ? g_pfirst : g_cfirst;
 
     // the answer goes to whoever is at the head of the record
@@ -282,7 +222,7 @@ module mc_port #(
             end
             // latch every strobe that was not granted this cycle
             for (i = 0; i < N; i = i + 1) begin
-                // WORK-XDISPATCH-01 (PAIR=3): the other channel took it --
+                // WORK-XDISPATCH-01 (EXCLUDE=1): the other channel took it --
                 // drop a latched, not-yet-issued copy, and latch nothing
                 if (xcl[i] && pending[i] && !issued[i]) pending[i] <= 1'b0;
                 if (c_read[i] && !grant[i] && !busy[i] && !xcl[i]) begin
@@ -308,58 +248,6 @@ module mc_port #(
         end
     end
 
-    // ---- WORK-BENDINJ-01: BurstEnd injection (F-N13) -------------------------
-    // `bcnt` mirrors the reference block's BurstCounter for this channel,
-    // saturated at 8: only "count after this strobe > 8", i.e. "count before
-    // >= 8", is ever tested, and min(count, 8) preserves that predicate under
-    // every update rule. It is updated on every strobe this port sends
-    // (m_read), which is every strobe the block accepts: with one request in
-    // flight the port never sends
-    // one while the block is suspended (tb_mc_port_burst2: fired == accepted).
-    generate
-    if (BENDINJ != 0) begin : g_bendinj
-        reg  [3:0]    bcnt;                       // shared (channel) counter
-        wire          b_tcas = m_read && m_burst && !m_bend_raw && (bcnt >= 4'd8);
-        wire          own_ok;                     // BENDINJ=2: requester alone would not pay
-        if (BENDINJ == 2) begin : g_own
-            reg  [3:0] ocnt [0:N-1];              // per-requester private counters
-            reg  [3:0] w_cnt; integer oi;
-            always @* begin
-                w_cnt = 4'd0;
-                for (oi = 0; oi < N; oi = oi + 1) if (who_oh[oi]) w_cnt = ocnt[oi];
-            end
-            assign own_ok = (w_cnt < 4'd8);
-            always @(posedge Clk) begin
-                if (Reset) begin
-                    for (oi = 0; oi < N; oi = oi + 1) ocnt[oi] <= 4'd0;
-                end else if (m_read) begin
-                    for (oi = 0; oi < N; oi = oi + 1) if (who_oh[oi]) begin
-                        if (!m_burst)                             ocnt[oi] <= m_bend_raw ? 4'd0 : ((ocnt[oi] >= 4'd8) ? 4'd8 : ocnt[oi] + 4'd1);
-                        else if (ocnt[oi] >= 4'd8 && !m_bend_raw) ocnt[oi] <= 4'd1;
-                        else if (m_bend_raw)                      ocnt[oi] <= 4'd0;
-                        else                                      ocnt[oi] <= ocnt[oi] + 4'd1;
-                    end
-                end
-            end
-        end else begin : g_all
-            assign own_ok = 1'b1;
-        end
-        wire inj = b_tcas && own_ok;
-        assign m_bend = m_bend_raw | inj;
-        always @(posedge Clk) begin
-            if (Reset)             bcnt <= 4'd0;
-            else if (m_read) begin
-                // the block's rules, applied to what it actually receives (m_bend)
-                if (!m_burst)                          bcnt <= m_bend ? 4'd0 : ((bcnt >= 4'd8) ? 4'd8 : bcnt + 4'd1);
-                else if (bcnt >= 4'd8 && !m_bend)      bcnt <= 4'd1;   // pays #tCAS
-                else if (m_bend)                       bcnt <= 4'd0;
-                else                                   bcnt <= bcnt + 4'd1;
-            end
-        end
-    end else begin : g_nobendinj
-        assign m_bend = m_bend_raw;
-    end
-    endgenerate
 
     // live on the Ready edge, then the held copy until the next
     genvar g;
