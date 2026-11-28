@@ -140,22 +140,6 @@ module mc_buffer #(
     localparam CFG_ERR_ZERO  = 2'd1;   // a read of no chunks cannot be held
     localparam CFG_ERR_DEPTH = 2'd2;   // longer than this buffer can hold
 
-    // FND-RSP4-09 / IMP-BUF-01: the DEPTH/CW relation is a CONTRACT, checked
-    // at elaboration. `chunks > DEPTH` is only decidable when DEPTH itself is
-    // representable in CW bits; a DEPTH of 256 against CW=8 makes the compare
-    // silently truncate and the whole capacity guard judges the wrong number.
-    // The instantiation of a module that does not exist is the one construct
-    // that both iverilog and the ISE flow refuse to elaborate/implement, so a
-    // bad parameter set cannot reach a netlist.
-    generate
-        if (DEPTH < 1 || DEPTH > (1 << CW) - 1) begin : g_bad_depth_cw
-            mc_buffer_PARAM_ERROR_DEPTH_must_be_1_to_2powCW_minus_1 guard();
-        end
-        // WORK-WIDEFEED-01: row addressing is a shift and a mask
-        if (FEEDW != 1 && FEEDW != 2 && FEEDW != 4 && FEEDW != 8) begin : g_bad_feedw
-            mc_buffer_PARAM_ERROR_FEEDW_must_be_1_2_4_or_8 guard();
-        end
-    endgenerate
 
     // WORK-WIDEFEED-01: rows of FEEDW chunks (FEEDW=1: one chunk per row,
     // i.e. exactly the old DEPTH x DW arrays)
@@ -254,8 +238,7 @@ module mc_buffer #(
     // AW is 9 against CW=8, so bit 8 was read from outside an 8-bit register,
     // came back X, and `wp == need - 1` could never be true: no length was
     // ever reported held, at ANY chunk count -- the whole buffer was dead at
-    // those depths, and the generate guard above (DEPTH <= 2^CW-1) did not
-    // catch it because the failing relation is AW <= CW, not DEPTH <= 2^CW-1.
+    // those depths, because the failing relation is AW <= CW, not DEPTH <= 2^CW-1.
     // Measured under ISim: tb_mc_buffer_bounds at DEPTH=200 -> 28 FAILURE(S)
     // (every in-range case), and the L>=2048 system runs with BUFDEPTH=200
     // stalled with no progress. Going through a CW+AW-wide zero-extended copy

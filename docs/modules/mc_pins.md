@@ -233,7 +233,7 @@ AREA_GROUP "AG_slot1" RANGE = RAMB18_X0Y70:RAMB18_X9Y139;
 ```
 
 * **Lines 53-54** put cores 0 and 1 (`core/cores[0].core`, `core/cores[1].core`, the `LISA` instances
-  of [mc_top.v:1533](../../rtl/mc_top.v)) into area group `AG_slot0`.
+  of [mc_top.v:1498](../../rtl/mc_top.v)) into area group `AG_slot0`.
 * **Lines 55-58** give `AG_slot0` the bottom half of the device: slices X36-X161, rows Y0-Y174; DSP48
   X0-X10, Y0-Y69; RAMB36 X0-X9, Y0-Y34; RAMB18 X0-X9, Y0-Y69.
 * **Lines 59-64** do the same for cores 2 and 3 in `AG_slot1`, the top half (slice rows Y175-Y349,

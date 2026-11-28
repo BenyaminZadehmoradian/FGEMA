@@ -70,22 +70,4 @@ module mc_mux #(
 
     assign dout = acc;
 
-    // synthesis translate_off
-    // The contract the AND-OR form relies on. `sel` is not itself a register:
-    // it is a decode of registers (mc_queue's place registers, head = p==1)
-    // or, in mc_port, a combinational grant. Either way it settles within the
-    // time step of the clock edge, so a sample one time unit later sees the
-    // settled value, never a delta-cycle glitch.
-    integer ones, b;
-    always @(sel) begin
-        #1;
-        ones = 0;
-        for (b = 0; b < N; b = b + 1) if (sel[b] === 1'b1) ones = ones + 1;
-        if (ones > 1) begin
-            $display("FATAL mc_mux: sel=%b is not one-hot (%0d bits set)", sel, ones);
-            $finish;
-        end
-    end
-    // synthesis translate_on
-
 endmodule

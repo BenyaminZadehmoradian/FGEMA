@@ -16,7 +16,7 @@ source [rtl/mc_buffer.v](../../rtl/mc_buffer.v).
 ## Where it sits
 
 There are `NC = 4` instances, `bufs[0].buf_i` … `bufs[3].buf_i`, made by the generate loop
-at `mc_top.v:599-641` (instance line `mc_top.v:602`). In Fig. 1
+at `mc_top.v:573-615` (instance line `mc_top.v:576`). In Fig. 1
 ([../fgema_architecture.png](../fgema_architecture.png)) they are the four "Read Buffer"
 blocks between the read feed and the cores.
 
@@ -26,43 +26,43 @@ blocks between the read feed and the cores.
 * **Core side.** Buffer *i* feeds GEMA core *i*. In this build the data and the valid go
   through one register stage (`PIPEFEED = 1`, see "What the core sees" below).
 * **Release.** The core's `Finish` frees the slot (`PIPEFIN = 0`, so `release_v = Finish_v`,
-  `mc_top.v:457`).
-* **Read number.** `rd_id` goes into the result payload (`mc_top.v:667`), and from there to
+  `mc_top.v:431`).
+* **Read number.** `rd_id` goes into the result payload (`mc_top.v:632`), and from there to
   [mc_result](mc_result.md).
 
 | signal in mc_top | port | note |
 |---|---|---|
-| `NumOfChunks` (top-level input) | `chunks` | the raw input, `mc_top.v:616`; the cores get the latched copy `cfg_NumOfChunks_q` |
-| `fill_valid & buf_sel[bi]` | `wr_en` | `mc_top.v:617` |
-| `fill_data` (top-level input) | `wr_data` | `mc_top.v:618`, shared by all four buffers |
-| `read_seq` | `wr_id` | `mc_top.v:619`; counter at `mc_top.v:410-414`, +1 on every `|buf_wr_last` |
-| `buf_wr_ready[bi]` | `wr_ready` | to `mc_sched.wr_ready` (`mc_top.v:464`) |
-| `buf_wr_last[bi]` | `wr_last` | OR-ed into `mc_sched.advance` (`mc_top.v:466`) and `read_seq` |
-| `cfg_accept` | `cfg_valid` | `mc_top.v:623`; `cfg_accept = cfg_valid && cfg_ready` (`mc_top.v:515`) |
-| `buf_cfg_ready[bi]` | `cfg_ready` | AND-ed into `mc_top.cfg_ready` (`mc_top.v:514`) |
-| `buf_cfg_error[bi]`, `buf_cfg_code[2bi+:2]` | `cfg_error`, `cfg_error_code` | OR / first-error into `config_error`, `config_error_code` (`mc_top.v:587-597`) |
-| `InputDataReceived_v[bi]` | `rd_en` | from core *bi* (`mc_top.v:1619`) |
-| `buf_data[bi*42+:42]` | `rd_data` | to the `PIPEFEED` register `fd_q` (`mc_top.v:431`) |
-| `buf_rd_id[bi*16+:16]` | `rd_id` | result payload (`mc_top.v:667`) |
-| `buf_valid[bi]` | `rd_valid` | to the `PIPEFEED` register `fv_q` (`mc_top.v:432`) |
+| `NumOfChunks` (top-level input) | `chunks` | the raw input, `mc_top.v:590`; the cores get the latched copy `cfg_NumOfChunks_q` |
+| `fill_valid & buf_sel[bi]` | `wr_en` | `mc_top.v:591` |
+| `fill_data` (top-level input) | `wr_data` | `mc_top.v:592`, shared by all four buffers |
+| `read_seq` | `wr_id` | `mc_top.v:593`; counter at `mc_top.v:384-388`, +1 on every `|buf_wr_last` |
+| `buf_wr_ready[bi]` | `wr_ready` | to `mc_sched.wr_ready` (`mc_top.v:438`) |
+| `buf_wr_last[bi]` | `wr_last` | OR-ed into `mc_sched.advance` (`mc_top.v:440`) and `read_seq` |
+| `cfg_accept` | `cfg_valid` | `mc_top.v:597`; `cfg_accept = cfg_valid && cfg_ready` (`mc_top.v:489`) |
+| `buf_cfg_ready[bi]` | `cfg_ready` | AND-ed into `mc_top.cfg_ready` (`mc_top.v:488`) |
+| `buf_cfg_error[bi]`, `buf_cfg_code[2bi+:2]` | `cfg_error`, `cfg_error_code` | OR / first-error into `config_error`, `config_error_code` (`mc_top.v:561-571`) |
+| `InputDataReceived_v[bi]` | `rd_en` | from core *bi* (`mc_top.v:1584`) |
+| `buf_data[bi*42+:42]` | `rd_data` | to the `PIPEFEED` register `fd_q` (`mc_top.v:405`) |
+| `buf_rd_id[bi*16+:16]` | `rd_id` | result payload (`mc_top.v:632`) |
+| `buf_valid[bi]` | `rd_valid` | to the `PIPEFEED` register `fv_q` (`mc_top.v:406`) |
 | `buf_done[bi]` | `done` | **not used** in mc_top (the wire is driven and read by nothing) |
-| `release_v[bi]` (= `Finish_v[bi]`) | `release_read` | `mc_top.v:638` |
+| `release_v[bi]` (= `Finish_v[bi]`) | `release_read` | `mc_top.v:612` |
 | `buf_ready[bi]` | `ready` | to [mc_start](mc_start.md): `input_ready` (buffer 0 only) and `ready` (all) |
 
 ## Parameters
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
-| `DW` | 42 | bits per chunk | `mc_top.v:602` (`.DW(DW)`), `DW = 42` at `mc_top.v:67` |
+| `DW` | 42 | bits per chunk | `mc_top.v:576` (`.DW(DW)`), `DW = 42` at `mc_top.v:66` |
 | `DEPTH` | 200 | most chunks one read may have (one slot holds 200 chunks; 4,200 nt per the README) | `.DEPTH(BUFDEPTH)`, `BUFDEPTH = 200` at `mc_top.v:34` |
 | `AW` | 9 | width of the counters `cnt0`, `cnt1`, `rp`; wide enough to hold `DEPTH` itself | derived at `mc_buffer.v:62-65`, never passed in |
-| `CW` | 8 | width of the `chunks` input | `.CW(NBNC)`, `NBNC = 8` at `mc_top.v:69` |
-| `IDW` | 16 | width of the read number | `.IDW(RDIW)`, `RDIW = 16` at `mc_top.v:91` |
+| `CW` | 8 | width of the `chunks` input | `.CW(NBNC)`, `NBNC = 8` at `mc_top.v:68` |
+| `IDW` | 16 | width of the read number | `.IDW(RDIW)`, `RDIW = 16` at `mc_top.v:90` |
 | `FEEDW` | 1 | chunks per write beat | `.FEEDW(FEEDW)`, `FEEDW = 1` at `mc_top.v:35` and in `tb_fgema` |
-| `FL`, `ROWS` (localparams) | 0, 200 | row-address shift and rows per slot | `mc_buffer.v:162-163` |
+| `FL`, `ROWS` (localparams) | 0, 200 | row-address shift and rows per slot | `mc_buffer.v:146-147` |
 
 With `FEEDW = 1` every wide-feed expression reduces to the one-chunk case: one row is one
-chunk, `n_take` is always 1, and `last_beat` is `cnt_w == need - 1` (`mc_buffer.v:274-280`
+chunk, `n_take` is always 1, and `last_beat` is `cnt_w == need - 1` (`mc_buffer.v:257-263`
 says so). The `FEEDW > 1` row/lane logic is built, but it is the identity in this build.
 
 ## Ports
@@ -92,7 +92,7 @@ says so). The `FEEDW > 1` row/lane logic is built, but it is the identity in thi
 
 ### Storage: two slots
 
-`rtl/mc_buffer.v:162-174`
+`rtl/mc_buffer.v:146-158`
 ```verilog
     localparam FL   = (FEEDW == 8) ? 3 : (FEEDW == 4) ? 2 : (FEEDW == 2) ? 1 : 0;
     localparam ROWS = (DEPTH + FEEDW - 1) / FEEDW;
@@ -118,19 +118,19 @@ Each slot (`mem0`, `mem1`) holds one whole read: 200 rows × 42 bits, chunk *c* 
 * `rs` ("read slot"): the slot whose read is offered to the core. This is always the older read.
 * `rp` ("read pointer"): the index of the next chunk to hand over from slot `rs`, that is the
   number of chunks of slot `rs` read so far. It counts up from 0 (declaration comment at
-  `mc_buffer.v:174`, increment at `mc_buffer.v:344-345`).
+  `mc_buffer.v:158`, increment at `mc_buffer.v:327-328`).
 * `id0`, `id1`: the read number of the read in each slot.
 
 The file's header states the invariant (`mc_buffer.v:45`): if `ws != rs`, then slot `rs`
 is complete (it was filled first). So `ws == rs` means "nothing complete, or both complete".
 
 The read port (`rd_data`) is combinational: `mem[rs][rp]` is on the output in the same
-cycle (`mc_buffer.v:286-288`). An asynchronous read like this cannot be a block RAM. That is
+cycle (`mc_buffer.v:269-271`). An asynchronous read like this cannot be a block RAM. That is
 why the storage is LUT RAM (see Resources).
 
 ### Length configuration and capacity check
 
-`rtl/mc_buffer.v:194-197`
+`rtl/mc_buffer.v:178-181`
 ```verilog
     wire        cfg_zero  = (chunks == {CW{1'b0}});
     wire        cfg_over  = (chunks > DEPTH[CW-1:0]);
@@ -138,7 +138,7 @@ why the storage is LUT RAM (see Resources).
                               cfg_over  ? CFG_ERR_DEPTH : CFG_OK;
 ```
 
-`rtl/mc_buffer.v:216-230`
+`rtl/mc_buffer.v:200-214`
 ```verilog
     assign cfg_ready = (cnt0 == {AW{1'b0}}) && (cnt1 == {AW{1'b0}});
 
@@ -167,14 +167,14 @@ transferred (`cfg_valid && cfg_ready`), not on every cycle:
   `cfg_done` = 0. Because `wr_ready = cfg_done & ~complete_w`, the buffer then refuses every
   write. Its counts stay 0, so `cfg_ready` stays high and a corrected length can be sent.
 * mc_top drives `cfg_valid` with `cfg_accept`, which already contains the AND of all four
-  `cfg_ready` outputs (`mc_top.v:514-515`). All four buffers therefore take the same length
+  `cfg_ready` outputs (`mc_top.v:488-489`). All four buffers therefore take the same length
   on the same clock (see [mc_top.md](mc_top.md) for the full configuration handshake and
   the error record).
 
 The length is used at counter width through a zero-extended copy, so the part-select is
 legal for every `AW`/`CW` pair:
 
-`rtl/mc_buffer.v:264-265`
+`rtl/mc_buffer.v:247-248`
 ```verilog
     wire [CW+AW-1:0] cfg_chunks_ext = {{AW{1'b0}}, cfg_chunks};
     wire [AW-1:0]    need           = cfg_chunks_ext[AW-1:0];
@@ -183,14 +183,12 @@ legal for every `AW`/`CW` pair:
 In the reported run the testbench sends `NumOfChunks = 49` once. mc_top accepts it in cycle
 5 (`cfg_accept` = 1; the testbench counter `ccc` = 5), and the first chunk is written in cycle 6.
 
-Two parameter checks run at elaboration (`mc_buffer.v:150-158`). If `DEPTH` is not in
-1 … 2^CW−1 (here 1 … 255), or `FEEDW` is not 1, 2, 4 or 8, the code instantiates a module that
-does not exist, so neither simulation nor synthesis can build it. `DEPTH = 200`, `CW = 8`,
-`FEEDW = 1` pass.
+`DEPTH` must be 1 … 2^CW−1 (here 1 … 255) and `FEEDW` 1, 2, 4 or 8; the module does not check
+this itself. This build uses `DEPTH = 200`, `CW = 8`, `FEEDW = 1`.
 
 ### Write control (fill side)
 
-`rtl/mc_buffer.v:268-284`
+`rtl/mc_buffer.v:251-267`
 ```verilog
     wire [AW-1:0] cnt_w      = ws ? cnt1 : cnt0;
     wire [AW-1:0] cnt_r      = rs ? cnt1 : cnt0;
@@ -211,7 +209,7 @@ does not exist, so neither simulation nor synthesis can build it. `DEPTH = 200`,
     assign ready    = complete_r;
 ```
 
-`rtl/mc_buffer.v:310-328`
+`rtl/mc_buffer.v:293-311`
 ```verilog
             if (take && !rel_w) begin
                 // one row per beat; cnt_w is a multiple of FEEDW here
@@ -242,7 +240,7 @@ and the count goes up by one. On the last chunk of a read (`last_beat`):
 * `ws` flips, so the next read goes to the other slot;
 * the slot's read number is taken from `wr_id`. `wr_id` is mc_top's `read_seq`. It still
   holds this read's number in that cycle, because `read_seq` counts up on the same edge
-  (`mc_top.v:410-414`). Reads are therefore numbered 0, 1, 2 … in the order the feed delivers
+  (`mc_top.v:384-388`). Reads are therefore numbered 0, 1, 2 … in the order the feed delivers
   them.
 
 `wr_ready` is low when slot `ws` is complete. With the invariant this happens only when
@@ -250,7 +248,7 @@ both slots hold a complete read. In that case the scheduler skips this buffer.
 
 ### Read control (core side)
 
-`rtl/mc_buffer.v:285-290`
+`rtl/mc_buffer.v:268-273`
 ```verilog
     assign rd_valid = complete_r && (rp < need);
     wire [FEEDW*DW-1:0] rd_row = rs ? mem1[rp >> FL] : mem0[rp >> FL];
@@ -260,7 +258,7 @@ both slots hold a complete read. In that case the scheduler skips this buffer.
     assign done     = complete_r && rd_en && (rp == need - 1'b1);
 ```
 
-`rtl/mc_buffer.v:344-345`
+`rtl/mc_buffer.v:327-328`
 ```verilog
             if (complete_r && rd_en && (rp < need))
                 rp <= rp + 1'b1;
@@ -271,16 +269,16 @@ only once that slot is complete: `ready` = `complete_r`. Each `rd_en` (the core'
 `InputDataReceived` pulse) moves `rp` on by one. `rp` can reach `need` (one past the last
 chunk). Then `rd_valid` falls by itself, so the last chunk cannot be handed out twice while
 the buffer waits for the release. Taking the last chunk does **not** free the slot (comment at
-`mc_buffer.v:330-343`).
+`mc_buffer.v:313-326`).
 
 ### Release
 
-`rtl/mc_buffer.v:297`
+`rtl/mc_buffer.v:280`
 ```verilog
     wire rel_w = release_read && (ws == rs);   // the release also hits slot ws
 ```
 
-`rtl/mc_buffer.v:353-358`
+`rtl/mc_buffer.v:336-341`
 ```verilog
             if (release_read) begin
                 if (rs) cnt1 <= {AW{1'b0}};
@@ -316,7 +314,7 @@ Two actions can fall on one clock:
 The buffer outputs do not go to the core directly. mc_top adds a register stage
 (`PIPEFEED = 1`) and a gate:
 
-`rtl/mc_top.v:426-440`
+`rtl/mc_top.v:400-414`
 ```verilog
     generate
         if (PIPEFEED) begin : g_pipefeed
@@ -335,7 +333,7 @@ The buffer outputs do not go to the core directly. mc_top adds a register stage
     endgenerate
 ```
 
-`rtl/mc_top.v:455`
+`rtl/mc_top.v:429`
 ```verilog
     assign InputDataReady_v = buf_valid_c & ~(result_queued | finish_q);
 ```
@@ -440,11 +438,17 @@ PASS as in the README):
 * **Unused output:** `done` (`buf_done` is read by nothing in mc_top).
 * **`cfg_error`** reaches the package pin `config_error`. **`cfg_error_code`** reaches
   mc_top's `config_error_code`, which mc_pins leaves unconnected (see [mc_pins.md](mc_pins.md)).
-* **Simulation-only check** (`mc_buffer.v:232-249`, inside `synthesis translate_off`): if a
+* **Simulation-only check** (`mc_buffer.v:216-233`, inside `synthesis translate_off`): if a
   bad length is accepted and the plusarg `+mcgema_allow_bad_cfg` is not given, the buffer
   prints `FATAL mc_buffer: chunks=<n> rejected, code <c> (DEPTH=200)` and calls `$finish`.
-* **Elaboration guards** (`mc_buffer.v:150-158`): instantiate a non-existent module for an
-  illegal `DEPTH`/`CW` or `FEEDW`. Not triggered in this build.
+* **Size and number of slots do not limit this run** (measured 2026-11-28, ISim, `tb_fgema`,
+  NC = 4, L = 1024, 500 reads, every read equal to GEMA):
+  * `BUFDEPTH` = 255 instead of 200 gives the same 49,614 clocks. `DEPTH` only sets the longest
+    read a slot can take; L = 1024 has far fewer chunks than 200.
+  * A probe counted the clocks each core waits in `ReadChunkHandling` state `4'b0001` with
+    `InputDataReady` = 0, i.e. waiting for its buffer: 120, 137, 119 and 149 clocks for cores
+    0-3 over the whole run of 49,614 clocks (≤ 0.3 %). So the second slot already hides the feed; a third slot or more memories
+    cannot save more than these clocks.
 * The comments mention the unit testbenches `tb_mc_buffer` and `tb_mc_buffer_bounds`. As the
   header says (`mc_buffer.v:51-52`), they belong to the MCGEMA project and are **not** in this
   package.

@@ -29,7 +29,6 @@ The main parts of `mc_top`, in the order of the file:
 | Part | Lines | Built in this configuration? |
 |---|---|---|
 | Parameters, port list, debug-port macro | 32-263 | yes |
-| Elaboration guards (NC, LAYERREP, L1REP) | 265-295 | guards only, nothing is built when the parameters are legal |
 | Wire declarations | 297-425 | yes |
 | Read counter `read_seq` | 433-437 | yes |
 | Feed register (PIPEFEED) and feed gate | 439-480 | `g_pipefeed` yes |
@@ -56,10 +55,6 @@ The main parts of `mc_top`, in the order of the file:
 
 | Instance | Module | Count | Line | Built? | Doc |
 |---|---|---|---|---|---|
-| `g_bad_nc.guard` | `mc_top_PARAM_ERROR_NC_must_be_1_to_8` (no such module on purpose) | 1 | 273 | no (NC is legal) | - |
-| `g_bad_layerrep.guard` | `mc_top_PARAM_ERROR_LAYERREP_must_divide_NC` | 1 | 281 | no | - |
-| `g_bad_l1rep.guard` | `mc_top_PARAM_ERROR_L1REP_must_divide_NC` | 1 | 290 | no | - |
-| `g_bad_l1rep_arrayreg.guard` | `mc_top_PARAM_ERROR_L1REP_excludes_ARRAYREG` | 1 | 293 | no | - |
 | `sched` | `mc_sched` | 1 | 485 | yes | [mc_sched.md](mc_sched.md) |
 | `bufs[0..3].buf_i` | `mc_buffer` | NC = 4 | 625 | yes | [mc_buffer.md](mc_buffer.md) |
 | `starter` | `mc_start` | 1 | 670 | yes | [mc_start.md](mc_start.md) |
@@ -92,7 +87,7 @@ the layer that **reads** them: `L0_M_Mem` holds layer 1's coefficients but is re
 ## Parameters
 
 `NC` and `POOL` are passed from outside (testbench parameters and the XST `-generics`); every other
-parameter is the default written in [rtl/mc_top.v:33-93](../../rtl/mc_top.v). The README notes that
+parameter is the default written in [rtl/mc_top.v:33-92](../../rtl/mc_top.v). The README notes that
 three defaults (`POOLHOLDFIX`, `PIPEFEED`, `POOLLOOKAHEAD`) were set in this copy to the reported
 configuration.
 
@@ -100,7 +95,7 @@ configuration.
 
 | Parameter | Value in this build | Meaning | Where set | Effect in this build |
 |---|---|---|---|---|
-| `NC` | 4 | number of GEMA cores; legal range 1-8 (guard at line 272) | default 4; also `tb_fgema` (`NC = 4`) and `-generics {NC=4 ...}` | active |
+| `NC` | 4 | number of GEMA cores; used up to 8 | default 4; also `tb_fgema` (`NC = 4`) and `-generics {NC=4 ...}` | active |
 | `BUFDEPTH` | 200 | chunks one read buffer slot holds (4,200 nt); also the bound for a legal `NumOfChunks` | default | active (`mc_buffer` DEPTH, `cfg_bad_len`, `error_depth`) |
 | `FEEDW` | 1 | chunks per fill transfer (`fill_data` = FEEDW × 42 bits) | default; tb and mc_pins pass 1 | active |
 | `PREEMPT` | 1 | episode arbitration (rotation of an idle owner) | default | only `arb_L3` and the four `mc_port`; `arb_L3` is removed and the tagged ports set `idle` = 0 (`mc_port.v:504`), so no rotation happens |
@@ -119,7 +114,6 @@ configuration.
 | `POOLHOLDFIX` | 1 | merged H-lane word held until its next Ready | default (set in this copy) | active |
 | `POOLGRANTDUP` | 0 | extra grant-decode copies | default | 0 |
 | `PORTRANDFIRST` | 0 | random reads win over bursts | default | 0 |
-| `STAGGER` | 0 | extra hold of core i's first start, i × STAGGER cycles | default | 0: core i starts on ip_start_L1 of core i-1 only |
 | `ARRAYREG` | 0 | register on the shared layer-1 array | default | not built |
 | `ARRAYDUP` | 0 | second copy of the layer-1 array | default | not built |
 | `PAIR` | 0 | gen_l leads / gen_h follows | default | only `port_gen_l/h` (disabled) |
@@ -193,7 +187,7 @@ The host presents `N`, `NumOfReads`, `NumOfChunks`, `NInvalidBits` and holds `cf
 transfer happens on a clock edge where `cfg_valid && cfg_ready`. `cfg_ready` is high only while every
 buffer is empty (`buf_cfg_ready`), no error record stands and no result is waiting:
 
-`rtl/mc_top.v:514-529`
+`rtl/mc_top.v:488-503`
 
 ```verilog
     assign cfg_ready  = (&buf_cfg_ready) && !err_valid_r && !result_valid;
@@ -219,7 +213,7 @@ length on the same edge or none does. The cores read only the latched `cfg_*_q` 
 (lines 1571-1574). A length of 0 or more than `BUFDEPTH` is judged twice: by each buffer (its
 `cfg_error`) and in `mc_top` for the error record:
 
-`rtl/mc_top.v:536-537`
+`rtl/mc_top.v:510-511`
 
 ```verilog
     wire cfg_bad_len = (NumOfChunks == {NBNC{1'b0}}) ||
@@ -239,7 +233,7 @@ package's simulation the length is always 49, so the error path is never exercis
 (`buf_sel`, one-hot) and moves on to the next buffer, round robin, when the selected buffer reports
 that a whole read is in (`advance` = OR of the `wr_last` pulses):
 
-`rtl/mc_top.v:462-471`
+`rtl/mc_top.v:436-445`
 
 ```verilog
     mc_sched #(.N(NC)) sched (
@@ -257,7 +251,7 @@ that a whole read is in (`advance` = OR of the `wr_last` pulses):
 Each buffer is written only when it is selected (`wr_en = fill_valid & buf_sel[bi]`) and records the
 read number `read_seq` with the read. `read_seq` counts whole reads in the order they are admitted:
 
-`rtl/mc_top.v:410-414`
+`rtl/mc_top.v:384-388`
 
 ```verilog
     reg [RDIW-1:0] read_seq;
@@ -269,7 +263,7 @@ read number `read_seq` with the read. `read_seq` counts whole reads in the order
 
 The buffer side of the instance (the read port faces the core):
 
-`rtl/mc_top.v:617-639`
+`rtl/mc_top.v:591-613`
 
 ```verilog
                 .wr_en      (fill_valid & buf_sel[bi]),
@@ -309,7 +303,7 @@ With `PIPEFEED` = 1 the chunk and its valid reach the core one clock later. The 
 cleared in the cycle after the core's acknowledge, so the core never sees the chunk it has just taken
 as still valid:
 
-`rtl/mc_top.v:424-440`
+`rtl/mc_top.v:398-414`
 
 ```verilog
     wire [NC*DW-1:0] buf_data_c;
@@ -335,7 +329,7 @@ The valid that the core finally sees, `InputDataReady_v`, is also withheld while
 result is still waiting in `mc_result` (`result_queued`); `finish_q` covers the extra clock of the
 PIPEFIN register and is 0 here (line 718). `release_v` is the raw `Finish_v` because `PIPEFIN` < 2:
 
-`rtl/mc_top.v:455-457`
+`rtl/mc_top.v:429-431`
 
 ```verilog
     assign InputDataReady_v = buf_valid_c & ~(result_queued | finish_q);
@@ -350,27 +344,18 @@ read prevents that. In Fig. 21(b) the gate is visible in cycle 2456.
 ### 4. Start
 
 `mc_start` releases each core exactly once. Core 0 starts when its buffer is ready; core i starts
-when core i-1 raises `ip_start_L1` (it has reached layer 1). `rearm` is tied to 0 on purpose: GEMA's
-`Start` is a one-time release, after which the core's `ReadChunkHandling` asks for every chunk by
-itself (comment at lines 674-679).
+when core i-1 raises `ip_start_L1` (it has reached layer 1). GEMA's `Start` is a one-time release,
+after which the core's `ReadChunkHandling` asks for every chunk by itself, so a repeat start is not
+needed.
 
-`rtl/mc_top.v:647-660`
+`rtl/mc_top.v:621-625`
 
 ```verilog
-    mc_start #(.N(NC), .STAGGER(STAGGER)) starter (
+    mc_start #(.N(NC)) starter (
         .Clk(Clk), .Reset(Reset),
         .input_ready (buf_ready[0]),
         .l1_start (ip_start_L1_v),
-        // Tied off, deliberately. The external Start is a ONE-TIME release:
-        // it feeds ReadChunkHandling, which then drives StartProcess into the
-        // controller for every chunk on its own. `Controller.P_State = 0000`
-        // is waiting for StartProcess, an internal signal - not for this.
-        // Re-pulsing Start here would restart a core mid-read. The reference
-        // fires its Start_C<i> exactly once too.
-        .rearm       ({NC{1'b0}}),
-        .ready       (buf_ready),
-        .start       (Start_v),
-        .armed       ());
+        .start       (Start_v));
 ```
 
 ### 5. Cores
@@ -385,7 +370,7 @@ the core's memory addresses and strobes, its shared-memory addresses and read en
 `ip_end_*`, `Switch_start/end`). Every per-core output is a slice `[gi*W +: W]` of a packed
 `_v` vector.
 
-`rtl/mc_top.v:1532-1551`
+`rtl/mc_top.v:1497-1516`
 
 ```verilog
         for (gi = 0; gi < NC; gi = gi + 1) begin : cores
@@ -419,7 +404,7 @@ For every core the payload is packed as {read id, ChunkCounter, OutLow, OutHigh,
 (74 bits). The read id comes from the core's buffer (`buf_rd_id`), so a result names the read it
 answers:
 
-`rtl/mc_top.v:663-673`
+`rtl/mc_top.v:628-638`
 
 ```verilog
     wire [NC*RW-1:0] result_payload;
@@ -438,7 +423,7 @@ answers:
 With `PIPEFIN` = 0 the `g_nopipefin` branch passes `Finish_v` and the payload straight to
 `mc_result` and ties `finish_q` to 0:
 
-`rtl/mc_top.v:692-696`
+`rtl/mc_top.v:657-661`
 
 ```verilog
         end else begin : g_nopipefin
@@ -448,7 +433,7 @@ With `PIPEFIN` = 0 the `g_nopipefin` branch passes `Finish_v` and the payload st
         end
 ```
 
-`rtl/mc_top.v:699-711`
+`rtl/mc_top.v:664-676`
 
 ```verilog
     wire [RW-1:0]    result_word;
@@ -479,7 +464,7 @@ arbiter and eight address muxes. The core asks for layer k with `ip_start_L<k>`;
 requesters with `Interrupt_L<k>`; the join releases the layer only after both lanes have ended
 (`ip_end_L_L<k>` and `ip_end_H_L<k>` arrive on different clocks):
 
-`rtl/mc_top.v:726-750`
+`rtl/mc_top.v:691-715`
 
 ```verilog
     wire [NC-1:0] own_L0;
@@ -523,7 +508,7 @@ is tested by `sim/unit/tb_relfin.v` ([mc_layer_arb.md](mc_layer_arb.md), "Verifi
 The owner's address, read enable and next-model index go through `mc_mux` (an AND-OR mux that gives
 zero when nobody owns the layer):
 
-`rtl/mc_top.v:1102-1106`
+`rtl/mc_top.v:1067-1071`
 
 ```verilog
     // the owning core's word reaches the memory; nobody owning drives zero
@@ -537,7 +522,7 @@ Port A of each dual-port ROM carries the low lane and port B the high lane, beca
 both lanes at once (comment at lines 1176-1179). The answer (`ArrayData_*`, `NextLayer_*`) goes to all
 cores; only the owner uses it:
 
-`rtl/mc_top.v:1158-1162`
+`rtl/mc_top.v:1123-1127`
 
 ```verilog
     Layer0_DataStructure L0_DS (
@@ -563,7 +548,7 @@ Layer 3's data (`Layer3_DS_L/H`) stays inside each core (2 RAMB36 per core); onl
 
 `join_L3` and `arb_L3` are still instantiated, but with `TAGGED` = 1 their stall is not used:
 
-`rtl/mc_top.v:821-836`
+`rtl/mc_top.v:786-801`
 
 ```verilog
     wire [NC-1:0] arb_L3_stall;
@@ -596,7 +581,7 @@ output, XST reports `arb_L3`'s outputs as loadless and the instance is removed; 
 All four `mc_port` instances are elaborated. With `POOL` = 1 the two genome ports get `c_read` = 0
 and `m_ready` = 0, so they never issue and never answer:
 
-`rtl/mc_top.v:890-905`
+`rtl/mc_top.v:855-870`
 
 ```verilog
         .Clk(Clk), .Reset(Reset),
@@ -623,7 +608,7 @@ DRAM channel 1 (L) (`gen_l_*`, `Burst_L` ...), and cores 2-3 use channel B, DRAM
 (`gen_h_*`): `mc_portpool.v:355` sets `ONA = (g < SPLIT)` with `SPLIT = (N+1)/2`. When both lanes of
 a core want the same word in the same cycle, the word is fetched once (README, "Configuration"):
 
-`rtl/mc_top.v:1021-1040`
+`rtl/mc_top.v:986-1005`
 
 ```verilog
         if (POOL) begin : g_pool
@@ -650,7 +635,7 @@ a core want the same word in the same cycle, the word is fetched once (README, "
 
 The pins take the pool side, and the cores take the pool's answers:
 
-`rtl/mc_top.v:1052-1064`
+`rtl/mc_top.v:1017-1029`
 
 ```verilog
     assign Ready_L_v    = POOL ? pool_l_ready : Ready_L_port;
@@ -668,7 +653,7 @@ The pins take the pool side, and the cores take the pool's answers:
     assign FirstWord_H  = POOL ? pool_b_first : FirstWord_H_pt;
 ```
 
-`rtl/mc_top.v:1094-1099`
+`rtl/mc_top.v:1059-1064`
 
 ```verilog
         end else begin : g_nolanemerge
@@ -691,7 +676,7 @@ because tagged ports drive `idle` = 0 (`mc_port.v:504`).
 `` `define MCGEMA_NO_DEBUG_PORTS`` they become internal wires with the same names, so the rest of the
 file is unchanged:
 
-`rtl/mc_top.v:103-106`
+`rtl/mc_top.v:102-105`
 
 ```verilog
 `ifndef MCGEMA_NO_DEBUG_PORTS
@@ -700,7 +685,7 @@ file is unchanged:
     output  [NC*(MIW)-1:0]         OutHigh_v,
 ```
 
-`rtl/mc_top.v:209-214`
+`rtl/mc_top.v:208-213`
 
 ```verilog
 `ifdef MCGEMA_NO_DEBUG_PORTS
@@ -718,9 +703,9 @@ debug vectors in either variant. Some of them are used inside `mc_top` (for exam
 connection to a port goes away. 466 functional pins + 368 debug bits would be 834 IOBs, more than the
 500 of the package.
 
-### 11. Simulation-only checks and elaboration guards
+### 11. Simulation-only check
 
-`rtl/mc_top.v:576-585`
+`rtl/mc_top.v:550-559`
 
 ```verilog
     // synthesis translate_off
@@ -734,19 +719,6 @@ connection to a port goes away. 466 functional pins + 368 debug bits would be 83
         end
     // synthesis translate_on
 ```
-
-`rtl/mc_top.v:248-252`
-
-```verilog
-    generate
-        if (NC < 1 || NC > 8) begin : g_bad_nc
-            mc_top_PARAM_ERROR_NC_must_be_1_to_8 guard();
-        end
-    endgenerate
-```
-
-An illegal `NC`, `LAYERREP` or `L1REP` instantiates a module that does not exist, so elaboration
-stops with its name as the message (lines 271-297).
 
 ## Timing example
 
@@ -824,8 +796,7 @@ The expected answer for read 0 in `sim/expected_L1024_500_2.txt` is `0 1 0 50784
   24 muxes + 9 ROM IP cores for layers 0-2, the pool for DRAM channels 1-2, two tagged ports for the
   IIT interfaces, the PIPEFEED register and the feed gate.
 * **Tied off or masked:** `Interrupt_L3_v` and `Interrupt_per_v` = 0 (TAGGED, lines 855, 859); the
-  genome ports' `c_read` and `m_ready` = 0 (POOL, lines 916, 927, 952, 963); `rearm` of `mc_start` = 0
-  (line 680); `port_idle` of arb_L0-L2 = 0 (lines 767, 794, 819); `finish_q` = 0 (PIPEFIN = 0).
+  genome ports' `c_read` and `m_ready` = 0 (POOL, lines 916, 927, 952, 963); `port_idle` of arb_L0-L2 = 0 (lines 767, 794, 819); `finish_q` = 0 (PIPEFIN = 0).
 * **Elaborated but removed by synthesis:** `arb_L3`, `join_L3`, `port_gen_l`, `port_gen_h` (XST
   reports their outputs as loadless; none of them is in the MAP hierarchy).
 * **Not built:** PIPEFIN, PIPEANS, LAYERREG/address register, ARRAYREG, ARRAYDUP, LAYERREP/L1REP
@@ -851,7 +822,6 @@ The expected answer for read 0 in `sim/expected_L1024_500_2.txt` is `0 1 0 50784
   * the prefetch comment (lines 857-858) names `ReadChunkHandling` state `4'b1001` and says that with
     `TAGGED` = 1 there is no token and both stalls are 0;
   * the `arb_L3` comment (lines 838-843) says that with `TAGGED` = 1 synthesis removes it and `join_L3`;
-  * the `STAGGER` comment (line 52) describes a delay of each core's one-time start;
   * the header (lines 4-6) says the file is generated by `gen_mc_top.py` and that a package copy may
     set other parameter defaults (README lists them). The generator is not in the package.
   * Several comments still mention `tb_mc_top_cfg` (lines 526, 556, 589) and tracking tags
@@ -890,7 +860,7 @@ counted by MAP outside the hierarchy table (they belong to `mc_pins`).
   the shared memories, the pool, the IIT ports and the result path together.
 * **Watchdog**: the testbench prints `FATAL: no-progress stall` if no result arrives for 20,000 clocks.
 * **RTL self-checks** (simulation only): mc_top's `cfg_accept`/`result_valid` FATAL (lines
-  599-608); the elaboration guards (lines 271-297); the checks inside `mc_result` and `mc_mux`.
+  599-608); the checks inside `mc_result`.
 * **Release on `Finish` (`RELFIN`)**: no range violation occurs in the 500-read run, so the system
   simulation gives the same 49,614 cycles and 500/500 identical reads with and without it, with and
   without debug ports. The release itself is tested by the unit bench `sim/unit/tb_relfin.v`

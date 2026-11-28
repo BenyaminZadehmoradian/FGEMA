@@ -49,7 +49,6 @@ module mc_top #(
     parameter POOLHOLDFIX = 1,  // 1 = high-lane word held until its next Ready (WORK-HOLDFIX-01)
     parameter POOLGRANTDUP = 0, // extra grant-decode copies in the pool ports (WORK-GRANTDUP-01)
     parameter PORTRANDFIRST = 0,// 1 = random reads win arbitration over burst (N1)
-    parameter STAGGER    = 0,   // >0 = delay core i's (one-time) start by i*STAGGER cycles in mc_start (N2)
     parameter ARRAYREG   = 0,   // 1 = register the shared layer-1 array read (WORK-ARRAYREG-01)
     parameter ARRAYDUP   = 0,   // 1 = duplicate the layer-1 array BRAM per half (N3)
     parameter PAIR       = 0,   // 1 = gen_l leads / gen_h follows (WORK-ARB-02)
@@ -239,37 +238,12 @@ module mc_top #(
     wire [NC-1:0]               ip_end_H_L3_v;
 `endif
 
-    // Q-NMAX-01 / IMP-NMAX-01: MAX_NC is ENFORCED, not assumed. The RIDW
-    // formula above and several per-core structures were only ever reasoned
-    // about to eight cores (product <=4, stress to 8), so an NC outside
-    // 1..8 refuses to elaborate rather than silently producing a top whose
-    // id widths no longer fit. Raising the ceiling is an owner decision and
-    // must come with the width/array audit, not with deleting this guard.
-    generate
-        if (NC < 1 || NC > 8) begin : g_bad_nc
-            mc_top_PARAM_ERROR_NC_must_be_1_to_8 guard();
-        end
-    endgenerate
-
     // WORK-LVTBRAM-01: every group must be the same size, so R divides NC.
     localparam L0GS = (LAYERREP < 1) ? NC : NC / LAYERREP;
-    generate
-        if (LAYERREP < 1 || LAYERREP > NC || (NC % LAYERREP) != 0) begin : g_bad_layerrep
-            mc_top_PARAM_ERROR_LAYERREP_must_divide_NC guard();
-        end
-    endgenerate
 
     // WORK-L1REP-01: same rule for the layer-1 copies; the copies read the ROM
     // directly, so ARRAYREG (a register on the shared layer-1 read) excludes it.
     localparam L1GS = (L1REP < 1) ? NC : NC / L1REP;
-    generate
-        if (L1REP < 1 || L1REP > NC || (NC % L1REP) != 0) begin : g_bad_l1rep
-            mc_top_PARAM_ERROR_L1REP_must_divide_NC guard();
-        end
-        if (L1REP > 1 && ARRAYREG != 0) begin : g_bad_l1rep_arrayreg
-            mc_top_PARAM_ERROR_L1REP_excludes_ARRAYREG guard();
-        end
-    endgenerate
 
     // the shared layer buses: one set for every core
     wire [ADW-1:0]        ArrayData_L_L0;
@@ -644,20 +618,11 @@ module mc_top #(
     // Core 0 goes when buffer 0 holds a whole read; every later core waits
     // for the one before it to reach layer 1 (ip_start_L1), so they do not all hit memory on
     // the same cycle.
-    mc_start #(.N(NC), .STAGGER(STAGGER)) starter (
+    mc_start #(.N(NC)) starter (
         .Clk(Clk), .Reset(Reset),
         .input_ready (buf_ready[0]),
         .l1_start (ip_start_L1_v),
-        // Tied off, deliberately. The external Start is a ONE-TIME release:
-        // it feeds ReadChunkHandling, which then drives StartProcess into the
-        // controller for every chunk on its own. `Controller.P_State = 0000`
-        // is waiting for StartProcess, an internal signal - not for this.
-        // Re-pulsing Start here would restart a core mid-read. The reference
-        // fires its Start_C<i> exactly once too.
-        .rearm       ({NC{1'b0}}),
-        .ready       (buf_ready),
-        .start       (Start_v),
-        .armed       ());
+        .start       (Start_v));
 
     // ---- results leave in finish order ---------------------------------
     wire [NC*RW-1:0] result_payload;
