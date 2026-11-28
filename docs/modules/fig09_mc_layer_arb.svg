@@ -203,7 +203,7 @@
   <text x="472" y="724" font-size="9.5" font-weight="bold" fill="#404040">sel = an arbiter's own: one-hot or zero</text>
   <text x="472" y="739" font-size="9.5" font-weight="bold" fill="#404040">zero → dout = 0 (no access driven)</text>
   <text x="472" y="754" font-size="9.5" font-weight="bold" fill="#404040">AND-OR, no priority chain</text>
-  <text x="472" y="769" font-size="9.5" font-weight="bold" fill="#404040">simulation: &gt; 1 bit set → FATAL</text>
+  <text x="472" y="769" font-size="9.5" font-weight="bold" fill="#404040">one-hot or zero by construction</text>
   <rect x="845" y="505" width="340" height="285" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
   <text x="855" y="525" font-size="12.5" font-weight="bold">Instances in mc_top (NC = 4)</text>
   <text x="855" y="549" font-size="10.5" font-weight="bold">arb_L0, arb_L1, arb_L2</text>
