@@ -362,8 +362,7 @@ module mc_top #(
     // elaboration error, not a warning. ISim P.20131013 accepts the reversed
     // order and simulates it correctly, which is precisely why it has to be
     // caught by something else: the elaboration lint did, at NC=8 and NC=3
-    // alike, and the MAX_NC guard's own check was passing for the wrong
-    // reason while this stood.
+    // alike.
     wire [NC-1:0] result_queued;
     wire [NC-1:0] finish_q;   // WORK-PIPEFIN-01, driven by the result path below
     wire [NC-1:0] buf_wr_ready;

@@ -4,7 +4,7 @@
   <text x="240" y="62" font-size="15" font-weight="bold">mc_buffer (Read Buffer)</text>
   <text x="990" y="62" font-size="11" font-weight="bold" text-anchor="end" fill="#2e75b6">one per core (×NC, NC = 4) · DEPTH = 200 chunks · DW = 42 b · FEEDW = 1</text>
   <rect x="250" y="72" width="470" height="158" fill="#fff2cc" stroke="#bf9000" stroke-width="2"/>
-  <text x="262" y="90" font-size="13" font-weight="bold">Length Config &amp; Capacity Guard</text>
+  <text x="262" y="90" font-size="13" font-weight="bold">Length Config &amp; Capacity Check</text>
   <text x="712" y="90" font-size="9" font-weight="bold" text-anchor="end" fill="#404040">a length is accepted only when quiescent</text>
   <rect x="275" y="106" width="100" height="24" fill="#ffffff" stroke="#bf9000" stroke-width="1.5"/>
   <text x="325" y="122" font-size="10" font-weight="bold" text-anchor="middle">chunks == 0</text>
@@ -167,7 +167,7 @@
   <polyline points="970,314 1180,314" fill="none" stroke="#000" stroke-width="1.8"/>
   <polygon points="1180.0,314.0 1172.0,317.6 1172.0,310.4" fill="#000"/>
   <text x="1008" y="309" font-size="10" font-weight="bold">ready</text>
-  <text x="1008" y="326" font-size="9" font-weight="bold" fill="#404040">→ mc_start (input_ready / ready)</text>
+  <text x="1008" y="326" font-size="9" font-weight="bold" fill="#404040">→ mc_start input_ready (buffer 0 only)</text>
   <polyline points="970,348 1180,348" fill="none" stroke="#000" stroke-width="1.8"/>
   <polygon points="1180.0,348.0 1172.0,351.6 1172.0,344.4" fill="#000"/>
   <text x="1008" y="343" font-size="10" font-weight="bold">rd_valid</text>

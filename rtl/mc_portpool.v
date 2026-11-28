@@ -126,7 +126,7 @@ module mc_portpool #(
     // request outstanding: while pend[g] is set, the low lane's in-flight
     // request IS the merged one, so its Ready cannot belong to anything else.
     // With MAXOUT > 1 that no longer holds and the comparison is required,
-    // which is why the guard below keeps it whenever MAXOUT != 1.
+    // which is why the compare is kept whenever MAXOUT != 1.
     parameter ANSCHK  = 1,
     // N1 (WORK-RANDFIRST-01): passed straight down to both channel ports.
     parameter RANDFIRST = 0,

@@ -156,7 +156,7 @@ module mc_buffer #(
     reg          rs;                    // slot the core is given
     reg [AW-1:0] rp;                    // chunks of slot rs read so far (counts up from 0)
 
-    // ---- the capacity guard (IMP-BUF-01 / IMP-BUFERR-01) -----------------
+    // ---- the capacity check (IMP-BUF-01 / IMP-BUFERR-01) -----------------
     // Two lengths this buffer cannot hold, and both used to pass silently:
     //
     //   chunks == 0        `cnt == chunks` is true before anything arrives, so

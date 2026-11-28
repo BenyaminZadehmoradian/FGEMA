@@ -47,7 +47,7 @@ blocks between the read feed and the cores.
 | `buf_valid[bi]` | `rd_valid` | to the `PIPEFEED` register `fv_q` (`mc_top.v:406`) |
 | `buf_done[bi]` | `done` | **not used** in mc_top (the wire is driven and read by nothing) |
 | `release_v[bi]` (= `Finish_v[bi]`) | `release_read` | `mc_top.v:599` |
-| `buf_ready[bi]` | `ready` | to [mc_start](mc_start.md): `input_ready` (buffer 0 only) and `ready` (all) |
+| `buf_ready[bi]` | `ready` | to [mc_start](mc_start.md): `input_ready` (buffer 0 only); buffers 1-3: not used |
 
 ## Parameters
 
@@ -82,7 +82,7 @@ says so). The `FEEDW > 1` row/lane logic is built, but it is the identity in thi
 | `rd_valid` | out | 1 | `fv_q` → core `InputDataReady` | a complete read is held and not all of it was handed over |
 | `done` | out | 1 | unused | pulse: the last chunk of the read is being taken |
 | `release_read` | in | 1 | core `Finish` | the core is done with this read; free its slot |
-| `ready` | out | 1 | `mc_start` | a complete read is held for the core |
+| `ready` | out | 1 | `mc_start` (buffer 0 only) | a complete read is held for the core |
 | `cfg_valid` | in | 1 | `cfg_accept` | a length is being transferred (already gated by mc_top) |
 | `cfg_ready` | out | 1 | AND into `mc_top.cfg_ready` | both slots are empty |
 | `cfg_error` | out | 1 | OR into `config_error` (pin) | latched: the accepted length was 0 or > `DEPTH` |
@@ -157,7 +157,7 @@ why the storage is LUT RAM (see Resources).
     end
 ```
 
-(Fig. 3, "Length Config & Capacity Guard".) The length is judged **once**, when it is
+(Fig. 3, "Length Config & Capacity Check".) The length is judged **once**, when it is
 transferred (`cfg_valid && cfg_ready`), not on every cycle:
 
 * `cfg_ready` is high only while both slots are empty (both counts 0). A new length can
@@ -434,7 +434,8 @@ PASS as in the README):
 * **Active:** two-slot storage, write/read/release control, the read number, the one-time
   length check.
 * **Identity logic:** the `FEEDW > 1` row/lane logic (`FEEDW = 1`).
-* **Unused output:** `done` (`buf_done` is read by nothing in mc_top).
+* **Unused outputs:** `done` (`buf_done` is read by nothing in mc_top), and `ready` of buffers
+  1-3 (only `buf_ready[0]` is read, by mc_start).
 * **`cfg_error`** reaches the package pin `config_error`. **`cfg_error_code`** reaches
   mc_top's `config_error_code`, which mc_pins leaves unconnected (see [mc_pins.md](mc_pins.md)).
 * No simulation-only code.
@@ -484,7 +485,7 @@ Which three bits synthesis merged or removed was not checked.
 
 * [mc_top.md](mc_top.md): instantiation, configuration handshake, `PIPEFEED`, feed gate.
 * [mc_sched.md](mc_sched.md): chooses which buffer is written (`wr_ready`, `wr_last`).
-* [mc_start.md](mc_start.md): uses `ready` to start the cores.
+* [mc_start.md](mc_start.md): uses `ready` of buffer 0 to start core 0.
 * [mc_result.md](mc_result.md): carries `rd_id` with the result; its `queued` gates the feed.
 * [gema_core.md](gema_core.md): the core side of the handshake (`InputDataReady`,
   `InputDataReceived`, `Finish`).
