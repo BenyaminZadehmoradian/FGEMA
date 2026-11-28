@@ -87,9 +87,6 @@ module mc_top #(
     parameter MIW        = 24,
     parameter MW_L3      = 88,
     parameter BW_L3      = 74,
-    parameter AIW        = 9,
-    parameter MW_out     = 88,
-    parameter BW_out     = 61,
     // width of one core's result payload, and of a core id
     parameter RDIW = 16,        // width of a read identity
     parameter RW   = RDIW + NBNC + 2*MIW + 2,
@@ -119,27 +116,18 @@ module mc_top #(
     output  [NC-1:0]               True_v,
     output  [NC-1:0]               False_v,
     output  [NC-1:0]               Done_v,
-    output  [NC-1:0]               Pip1_v,
-    output  [NC-1:0]               Pip2_v,
-    output  [NC-1:0]               ip_start_L_L0_v,
+    output  [NC-1:0]               L1_SearchStart_v,
     output  [NC-1:0]               ip_end_L_L0_v,
-    output  [NC-1:0]               ip_start_H_L0_v,
     output  [NC-1:0]               ip_end_H_L0_v,
-    output  [NC-1:0]               ip_start_L_L1_v,
     output  [NC-1:0]               ip_end_L_L1_v,
-    output  [NC-1:0]               ip_start_H_L1_v,
     output  [NC-1:0]               ip_end_H_L1_v,
-    output  [NC-1:0]               ip_start_L_L2_v,
     output  [NC-1:0]               ip_end_L_L2_v,
-    output  [NC-1:0]               ip_start_H_L2_v,
     output  [NC-1:0]               ip_end_H_L2_v,
     output  [NC-1:0]               ip_start_L0_v,
     output  [NC-1:0]               ip_start_L1_v,
     output  [NC-1:0]               ip_start_L2_v,
-    output  [NC-1:0]               Req_v,
     output  [NC-1:0]               Switch_start_v,
     output  [NC-1:0]               Switch_end_v,
-    output  [NC-1:0]               Req_p_v,
     output  [NC-1:0]               ip_start_L3_v,
     output  [NC-1:0]               ip_end_L_L3_v,
     output  [NC-1:0]               ip_end_H_L3_v,
@@ -236,27 +224,18 @@ module mc_top #(
     wire [NC-1:0]               True_v;
     wire [NC-1:0]               False_v;
     wire [NC-1:0]               Done_v;
-    wire [NC-1:0]               Pip1_v;
-    wire [NC-1:0]               Pip2_v;
-    wire [NC-1:0]               ip_start_L_L0_v;
+    wire [NC-1:0]               L1_SearchStart_v;
     wire [NC-1:0]               ip_end_L_L0_v;
-    wire [NC-1:0]               ip_start_H_L0_v;
     wire [NC-1:0]               ip_end_H_L0_v;
-    wire [NC-1:0]               ip_start_L_L1_v;
     wire [NC-1:0]               ip_end_L_L1_v;
-    wire [NC-1:0]               ip_start_H_L1_v;
     wire [NC-1:0]               ip_end_H_L1_v;
-    wire [NC-1:0]               ip_start_L_L2_v;
     wire [NC-1:0]               ip_end_L_L2_v;
-    wire [NC-1:0]               ip_start_H_L2_v;
     wire [NC-1:0]               ip_end_H_L2_v;
     wire [NC-1:0]               ip_start_L0_v;
     wire [NC-1:0]               ip_start_L1_v;
     wire [NC-1:0]               ip_start_L2_v;
-    wire [NC-1:0]               Req_v;
     wire [NC-1:0]               Switch_start_v;
     wire [NC-1:0]               Switch_end_v;
-    wire [NC-1:0]               Req_p_v;
     wire [NC-1:0]               ip_start_L3_v;
     wire [NC-1:0]               ip_end_L_L3_v;
     wire [NC-1:0]               ip_end_H_L3_v;
@@ -665,12 +644,12 @@ module mc_top #(
 
     // ---- the staggered start -------------------------------------------
     // Core 0 goes when buffer 0 holds a whole read; every later core waits
-    // for the one before it to reach Pip1, so they do not all hit memory on
+    // for the one before it to reach L1_SearchStart, so they do not all hit memory on
     // the same cycle.
     mc_start #(.N(NC), .STAGGER(STAGGER)) starter (
         .Clk(Clk), .Reset(Reset),
         .input_ready (buf_ready[0]),
-        .pip1        (Pip1_v),
+        .l1_search_start (L1_SearchStart_v),
         // Tied off, deliberately. The external Start is a ONE-TIME release:
         // it feeds ReadChunkHandling, which then drives StartProcess into the
         // controller for every chunk on its own. `Controller.P_State = 0000`
@@ -1553,7 +1532,7 @@ module mc_top #(
     genvar gi;
     generate
         for (gi = 0; gi < NC; gi = gi + 1) begin : cores
-            LISA #(.Precision(Precision), .ADW(ADW), .DW(DW), .NBDW(NBDW), .NBNC(NBNC), .NBNR(NBNR), .AIW_L0(AIW_L0), .MW_L0(MW_L0), .BW_L0(BW_L0), .MW_out_L0(MW_out_L0), .BW_out_L0(BW_out_L0), .AIW_L1(AIW_L1), .MW_L1(MW_L1), .BW_L1(BW_L1), .MW_out_L1(MW_out_L1), .BW_out_L1(BW_out_L1), .AIW_L2(AIW_L2), .MW_L2(MW_L2), .BW_L2(BW_L2), .MW_out_L2(MW_out_L2), .BW_out_L2(BW_out_L2), .AIW_L3(AIW_L3), .MIW(MIW), .MW_L3(MW_L3), .BW_L3(BW_L3), .AIW(AIW), .MW_out(MW_out), .BW_out(BW_out)) core (
+            LISA #(.Precision(Precision), .ADW(ADW), .DW(DW), .NBDW(NBDW), .NBNC(NBNC), .NBNR(NBNR), .AIW_L0(AIW_L0), .MW_L0(MW_L0), .BW_L0(BW_L0), .MW_out_L0(MW_out_L0), .BW_out_L0(BW_out_L0), .AIW_L1(AIW_L1), .MW_L1(MW_L1), .BW_L1(BW_L1), .MW_out_L1(MW_out_L1), .BW_out_L1(BW_out_L1), .AIW_L2(AIW_L2), .MW_L2(MW_L2), .BW_L2(BW_L2), .MW_out_L2(MW_out_L2), .BW_out_L2(BW_out_L2), .AIW_L3(AIW_L3), .MIW(MIW), .MW_L3(MW_L3), .BW_L3(BW_L3)) core (
                 .Clk                  (Clk),
                 .Reset                (Reset),
                 .Interrupt_L0         (Interrupt_L0_v[gi]),
@@ -1655,27 +1634,18 @@ module mc_top #(
                 .True                 (True_v[gi]),
                 .False                (False_v[gi]),
                 .Done                 (Done_v[gi]),
-                .Pip1                 (Pip1_v[gi]),
-                .Pip2                 (Pip2_v[gi]),
-                .ip_start_L_L0        (ip_start_L_L0_v[gi]),
+                .L1_SearchStart       (L1_SearchStart_v[gi]),
                 .ip_end_L_L0          (ip_end_L_L0_v[gi]),
-                .ip_start_H_L0        (ip_start_H_L0_v[gi]),
                 .ip_end_H_L0          (ip_end_H_L0_v[gi]),
-                .ip_start_L_L1        (ip_start_L_L1_v[gi]),
                 .ip_end_L_L1          (ip_end_L_L1_v[gi]),
-                .ip_start_H_L1        (ip_start_H_L1_v[gi]),
                 .ip_end_H_L1          (ip_end_H_L1_v[gi]),
-                .ip_start_L_L2        (ip_start_L_L2_v[gi]),
                 .ip_end_L_L2          (ip_end_L_L2_v[gi]),
-                .ip_start_H_L2        (ip_start_H_L2_v[gi]),
                 .ip_end_H_L2          (ip_end_H_L2_v[gi]),
                 .ip_start_L0          (ip_start_L0_v[gi]),
                 .ip_start_L1          (ip_start_L1_v[gi]),
                 .ip_start_L2          (ip_start_L2_v[gi]),
-                .Req                  (Req_v[gi]),
                 .Switch_start         (Switch_start_v[gi]),
                 .Switch_end           (Switch_end_v[gi]),
-                .Req_p                (Req_p_v[gi]),
                 .ip_start_L3          (ip_start_L3_v[gi]),
                 .ip_end_L_L3          (ip_end_L_L3_v[gi]),
                 .ip_end_H_L3          (ip_end_H_L3_v[gi])

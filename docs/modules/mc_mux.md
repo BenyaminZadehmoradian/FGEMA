@@ -15,7 +15,7 @@ sit, and the source [rtl/mc_mux.v](../../rtl/mc_mux.v).
 ## Where it sits
 
 `mc_top` instantiates **24** `mc_mux`: 8 per shared layer group (L0, L1, L2), at
-`mc_top.v:1126-1173`. Each one takes the packed per-core bus `<signal>_v` from the cores (core *i*
+`mc_top.v:1105-1152`. Each one takes the packed per-core bus `<signal>_v` from the cores (core *i*
 in bits `[i*W +: W]`) and drives the single bus of the same name into the shared memory ports
 (Fig. 1, [../fgema_architecture.png](../fgema_architecture.png), shared layer memories):
 
@@ -47,11 +47,11 @@ in bits `[i*W +: W]`) and drives the single bus of the same name into the shared
 | `mx_ReadNextMB_H_L2` | 1160 | 1 | `own_L2` | `ReadNextMB_H_L2_v` | `L2_M_Mem.enb`, `L2_B_Mem.enb` (via `_q`) |
 
 All have `N = NC = 4`. The `_q` signals of the layer-2 coefficient memories are plain wires in this
-build (`LAYERREG = 0`, `g_noaddrreg`, `mc_top.v:1523-1528`). The memory instances are at
-`mc_top.v:1181-1269`. Only addresses and enables go through muxes: the read data of each port is
+build (`LAYERREG = 0`, `g_noaddrreg`, `mc_top.v:1502-1507`). The memory instances are at
+`mc_top.v:1160-1248`. Only addresses and enables go through muxes: the read data of each port is
 one bus wired to every core.
 
-Two typical instances (`mc_top.v:1125-1127` and `:1152-1153`):
+Two typical instances (`mc_top.v:1104-1106` and `:1152-1153`):
 
 ```verilog
     // the owning core's word reaches the memory; nobody owning drives zero
@@ -67,7 +67,7 @@ Two typical instances (`mc_top.v:1125-1127` and `:1152-1153`):
 **Other `mc_mux` instances.** The same module is used inside the memory ports
 ([mc_port](mc_port.md), `mc_port.v:205-209`, `:444-451`, `:477-478`, `:627-631`, `:670`), where the
 select is a port grant or the layer-3 `own`. The replicated layer-0/1 groups of `mc_top`
-(`mc_top.v:1310-1325`, `:1387-1402`) also contain `mc_mux` instances, but they are built only for
+(`mc_top.v:1289-1304`, `:1387-1402`) also contain `mc_mux` instances, but they are built only for
 `LAYERREP > 1` / `L1REP > 1` and do not exist in this build.
 
 ## Parameters

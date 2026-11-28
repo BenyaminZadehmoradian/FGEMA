@@ -1,11 +1,11 @@
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
 // MemRangeDetrmination.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
 // Every line outside the numbered change markers is GEMA's own MemRangeDetrmination.v
-// (hardware/ise-projects/gema-singlecore) byte for byte, line endings normalized CRLF -> LF.
+// (GEMA_Core/ in this repo, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
 // Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
 // lines an edit replaced or removed, so removing the new lines and un-commenting them gives
-// GEMA's file back exactly. Changes #2..#2 below.
-// The changes only reshape the interface (shared layer memories, stall and handshake ports).
+// GEMA's file back exactly. No other changes.
+// The code below this header is identical to GEMA.
 //===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
@@ -58,13 +58,6 @@ wire [MIW-1:0] HB;
 wire [MIW-1:0] L_Bound;
 wire [MIW-1:0] H_Bound;
 wire           RangeVio;
-//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (5 line(s)) — IMP-IMPLICIT-01: declares nets that were already used without a declaration (1-bit wires, as inferred); no netlist change =====
-// IMP-IMPLICIT-01. Same as CHANGE #2 of MemRangeDetermination_L3.v: `assign S3`/`assign B3` below drive
-// names that were never declared. Both right-hand sides are `? 1'b1 : 1'b0`,
-// so a 1-bit wire is exactly what was already being inferred.
-wire           S3;
-wire           B3;
-//===== MCGEMA CHANGE #2 END =====
 
 assign RangeViolation = ((L_Bound>N) | (H_Bound>N)) ? 1'b1 : 1'b0;
 

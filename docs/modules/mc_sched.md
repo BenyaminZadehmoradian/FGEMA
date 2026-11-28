@@ -13,28 +13,28 @@ are therefore dealt out round robin, one whole read per buffer. Its output `vali
 
 ## Where it sits
 
-There is one instance, `sched`, in mc_top (`mc_top.v:485-492`). In Fig. 1
+There is one instance, `sched`, in mc_top (`mc_top.v:464-471`). In Fig. 1
 ([../fgema_architecture.png](../fgema_architecture.png)) it is the "Write Scheduler" between
 the read feed and the four read buffers. It is purely a control block: no chunk data passes
 through it.
 
 | signal in mc_top | port | note |
 |---|---|---|
-| `buf_wr_ready` | `wr_ready` | `mc_top.v:487`; bit *i* = `wr_ready` of [mc_buffer](mc_buffer.md) *i* |
-| `buf_ended` (top-level input) | `ended` | `mc_top.v:488`; tied to 0 by the testbench (`tb_fgema.v:252`) and inside mc_pins |
-| `\|buf_wr_last` | `advance` | `mc_top.v:489`; OR of the four buffers' `wr_last` |
-| `buf_sel` (top-level output) | `sel` | `mc_top.v:490`; drives `wr_en = fill_valid & buf_sel[bi]` of each buffer (`mc_top.v:640`) |
-| `sched_valid` → `fill_ready` (top-level output) | `valid` | `mc_top.v:491`, `mc_top.v:494` |
-| (open) | `all_ended` | `mc_top.v:492`, not connected |
+| `buf_wr_ready` | `wr_ready` | `mc_top.v:466`; bit *i* = `wr_ready` of [mc_buffer](mc_buffer.md) *i* |
+| `buf_ended` (top-level input) | `ended` | `mc_top.v:467`; tied to 0 by the testbench (`tb_fgema.v:252`) and inside mc_pins |
+| `\|buf_wr_last` | `advance` | `mc_top.v:468`; OR of the four buffers' `wr_last` |
+| `buf_sel` (top-level output) | `sel` | `mc_top.v:469`; drives `wr_en = fill_valid & buf_sel[bi]` of each buffer (`mc_top.v:619`) |
+| `sched_valid` → `fill_ready` (top-level output) | `valid` | `mc_top.v:470`, `mc_top.v:473` |
+| (open) | `all_ended` | `mc_top.v:471`, not connected |
 
 Only the selected buffer can be written, so at most one `wr_last` is high in a cycle. Its OR
-is "the selected buffer just took a whole read" (comment at `mc_top.v:482-484`).
+is "the selected buffer just took a whole read" (comment at `mc_top.v:461-463`).
 
 ## Parameters
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 | number of buffers (= cores) | `mc_top.v:485` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
+| `N` | 4 | number of buffers (= cores) | `mc_top.v:464` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
 | `SW` | 3 | width of `cur`, `off`, `choice` | derived at `mc_sched.v:43`: `N < 8` → 3. (For N = 4, two bits would be enough; values above 3 never occur.) |
 
 ## Ports
@@ -211,7 +211,7 @@ So after the first eight reads the feed runs only as fast as the cores free slot
 * **`ended` is constant 0**: the testbench ties `buf_ended` to `{NC{1'b0}}` (`tb_fgema.v:252`),
   and `impl/mc_pins.v` does the same (its header, `mc_pins.v:26`). So no buffer is ever skipped
   for good, and `usable = wr_ready`.
-* **`all_ended`** is left open in mc_top (`mc_top.v:492`).
+* **`all_ended`** is left open in mc_top (`mc_top.v:471`).
 * **`buf_sel`** is an mc_top output. The testbench does not connect it, and mc_pins wires it to
   an internal wire that drives nothing (`mc_pins.v:30-32`, `mc_pins.v:94`). Fig. 4 draws
   `ended`/`buf_ended` and `sel`/`buf_sel` in red as "pins". In this build neither of them

@@ -5,7 +5,7 @@ cores were started on the same clock, their first memory accesses would arrive t
 `mc_start` releases them one after another instead:
 
 * core 0 as soon as its read buffer holds a complete read;
-* core *i* (*i* ≥ 1) when core *i*−1 reaches pipeline stage 1, i.e. its first `Pip1` pulse
+* core *i* (*i* ≥ 1) when core *i*−1 reaches pipeline stage 1, i.e. its first `L1_SearchStart` pulse
   (layer 1 of the model has started).
 
 Each core gets exactly **one** `Start` pulse in the whole run. After that the core takes its
@@ -18,26 +18,26 @@ in mc_top. See [Fig. 5](fig05_mc_start.png) and the source
 
 ## Where it sits
 
-There is one instance, `starter`, in mc_top (`mc_top.v:670-683`). In Fig. 1
+There is one instance, `starter`, in mc_top (`mc_top.v:649-662`). In Fig. 1
 ([../fgema_architecture.png](../fgema_architecture.png)) it is the "Staggered Start" block.
-It reads the `ready` outputs of the [read buffers](mc_buffer.md) and the `Pip1` outputs of
+It reads the `ready` outputs of the [read buffers](mc_buffer.md) and the `L1_SearchStart` outputs of
 the [GEMA cores](gema_core.md). It drives the cores' `Start` inputs. None of its ports
 reaches the package pins.
 
 | signal in mc_top | port | note |
 |---|---|---|
-| `buf_ready[0]` | `input_ready` | `mc_top.v:672`: buffer 0 holds a complete read |
-| `Pip1_v` | `pip1` | `mc_top.v:673`; from each core's `Pip1` output (`mc_top.v:1658`) |
-| `{NC{1'b0}}` | `rearm` | `mc_top.v:680`: **tied off** (reason in the comment at `mc_top.v:674-679`) |
-| `buf_ready` | `ready` | `mc_top.v:681`; only used by the repeat-start path, which is dead here |
-| `Start_v` | `start` | `mc_top.v:682`; to each core's `Start` (`mc_top.v:1564`) |
-| (open) | `armed` | `mc_top.v:683`, not connected |
+| `buf_ready[0]` | `input_ready` | `mc_top.v:651`: buffer 0 holds a complete read |
+| `L1_SearchStart_v` | `l1_search_start` | `mc_top.v:652`; from each core's `L1_SearchStart` output (`mc_top.v:1637`) |
+| `{NC{1'b0}}` | `rearm` | `mc_top.v:659`: **tied off** (reason in the comment at `mc_top.v:653-658`) |
+| `buf_ready` | `ready` | `mc_top.v:660`; only used by the repeat-start path, which is dead here |
+| `Start_v` | `start` | `mc_top.v:661`; to each core's `Start` (`mc_top.v:1543`) |
+| (open) | `armed` | `mc_top.v:662`, not connected |
 
 ## Parameters
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 | number of cores | `mc_top.v:670` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
+| `N` | 4 | number of cores | `mc_top.v:649` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
 | `STAGGER` | 0 | extra delay of core *i*'s release: *i* × `STAGGER` clocks after its trigger. **0 = no delay**: the `hold` countdown is loaded with 0 and never runs | `.STAGGER(STAGGER)`, `STAGGER = 0` at `mc_top.v:52` |
 
 The comment at `mc_top.v:52` describes the parameter as it works: it delays core *i*'s
@@ -51,7 +51,7 @@ was unreachable (comment at lines 45-50).
 |---|---|---|---|---|
 | `Clk`, `Reset` | in | 1 | `Clk`, `Reset` | clock; synchronous reset |
 | `input_ready` | in | 1 | `buf_ready[0]` | trigger of core 0: its buffer holds a complete read |
-| `pip1` | in | 4 | `Pip1_v` | core *i* pulses `Pip1` when its layer 1 starts a search |
+| `l1_search_start` | in | 4 | `L1_SearchStart_v` | core *i* pulses `L1_SearchStart` when its layer 1 starts a search |
 | `rearm` | in | 4 | 0 | (repeat path) core *i* ended a read; start it again |
 | `ready` | in | 4 | `buf_ready` | (repeat path) buffer *i* holds the next read |
 | `start` | out | 4 | `Start_v` → core `Start` | registered, one-clock pulse per core |
@@ -69,27 +69,27 @@ was unreachable (comment at lines 45-50).
     generate
         for (g = 0; g < N; g = g + 1) begin : trig
             if (g == 0) assign trigger[g] = input_ready;
-            else        assign trigger[g] = pip1[g-1];
+            else        assign trigger[g] = l1_search_start[g-1];
         end
     endgenerate
 ```
 
 (Fig. 5, "Trigger Chain": wiring only.) `trigger[0]` = buffer 0 ready, `trigger[1]` =
-`Pip1[0]`, `trigger[2]` = `Pip1[1]`, `trigger[3]` = `Pip1[2]`. `Pip1[3]` is not used.
+`L1_SearchStart[0]`, `trigger[2]` = `L1_SearchStart[1]`, `trigger[3]` = `L1_SearchStart[2]`. `L1_SearchStart[3]` is not used.
 
-`Pip1` comes from layer 1 of the core. It is one of the GEMA core changes (change #15 in
-`Layer1.v`):
+`L1_SearchStart` comes from layer 1 of the core. It is one of the GEMA core changes (change #17 in
+`Layer1.v`; until 2026-11-28 it was called `Pip1`):
 
-`rtl/Layer1.v:464-467`
+`rtl/Layer1.v:430-433`
 ```verilog
 	3'b011: begin
-//===== MCGEMA CHANGE #15 START : ADDED vs GEMA (1 line(s)) — Pip1 pulse when layer 1 starts: tells the staggered start (mc_start) that this core is past its first memory burst, so the next core may start =====
-		Pip1 <= 1'b1;
-//===== MCGEMA CHANGE #15 END =====
+//===== MCGEMA CHANGE #17 START : ADDED vs GEMA (1 line(s)) — L1_SearchStart: one-clock pulse when layer 1 starts its search; mc_start uses it for the staggered start of the next core =====
+		L1_SearchStart <= 1'b1;
+//===== MCGEMA CHANGE #17 END =====
 ```
 
-`Pip1` is cleared in the default assignment of the same combinational block
-(`Layer1.v:436`). So it is a **one-clock pulse for every layer-1 search**, not a level. Only
+`L1_SearchStart` is cleared in the default assignment of the same combinational block
+(`Layer1.v:401`). So it is a **one-clock pulse for every layer-1 search**, not a level. Only
 the first pulse matters here, because `pending` is cleared at the release.
 
 ### Release slice (one per core)
@@ -137,7 +137,7 @@ the first pulse matters here, because `pending` is cleared at the release.
 (Fig. 5, "Release Slice, core i", four copies.) The registers per core are:
 
 * `pending[i]`: 1 from reset until core *i* has been released ("PENDING" state in Fig. 5).
-* `hold_run[i]`: latches the trigger. `pip1` is a one-clock pulse, so a countdown that has to
+* `hold_run[i]`: latches the trigger. `l1_search_start` is a one-clock pulse, so a countdown that has to
   run for several clocks needs the trigger kept.
 * `hold[i]`: 16-bit countdown, loaded at reset with *i* × `STAGGER`. It goes down by 1 per
   clock once the trigger has been seen.
@@ -160,7 +160,7 @@ trigger. Its `Start` would then come *i* × `STAGGER` + 1 clocks after the trigg
 
 ### Why one pulse is enough
 
-`Start` enters the core's `ReadChunkHandling` (`LISA.v:636`). It is only looked at in the
+`Start` enters the core's `ReadChunkHandling` (`LISA.v:435`). It is only looked at in the
 idle state `4'b0000`:
 
 `rtl/ReadChunkHandling.v:390-397`
@@ -176,11 +176,11 @@ idle state `4'b0000`:
 ```
 
 When a read ends (`Finish`), the state machine goes to `4'b0001`, not to `4'b0000`
-(`ReadChunkHandling.v:434, 448, 507, 516`). In `4'b0001` it waits for `InputDataReady` from
+(`ReadChunkHandling.v:434, 448, 503, 512`). In `4'b0001` it waits for `InputDataReady` from
 its buffer and starts the next read alone. It returns to `4'b0000` only when its read counter
 reaches zero (`ZeroReads`, `ReadChunkHandling.v:399-401`). That is why mc_top ties `rearm` to 0:
 
-`rtl/mc_top.v:674-680`
+`rtl/mc_top.v:653-659`
 ```verilog
         // Tied off, deliberately. The external Start is a ONE-TIME release:
         // it feeds ReadChunkHandling, which then drives StartProcess into the
@@ -204,18 +204,18 @@ counter `ccc`). All values were read from a VCD of the run.
 
 | cycle | inputs | internal state | outputs |
 |---|---|---|---|
-| 2-54 | `input_ready` = 0, `pip1` = 0000 | `pending` = 1111, `hold_run` = 0000, `hold[*]` = 0 | `start` = 0000 |
+| 2-54 | `input_ready` = 0, `l1_search_start` = 0000 | `pending` = 1111, `hold_run` = 0000, `hold[*]` = 0 | `start` = 0000 |
 | 55 | `input_ready` = 1 (buffer 0 complete) | release condition for core 0 | `start` = 0000 |
 | 56 | – | `pending` = 1110, `hold_run` = 0001 | `start` = 0001: core 0 `Start` |
 | 57 | – | – | `start` = 0000 |
-| 94 | `pip1[0]` = 1 (core 0, first layer-1 search) | release condition for core 1 | – |
+| 94 | `l1_search_start[0]` = 1 (core 0, first layer-1 search) | release condition for core 1 | – |
 | 95 | – | `pending` = 1100, `hold_run` = 0011 | `start` = 0010: core 1 `Start` |
 | 104 | – (buffer 1 complete) | – | core 1 gets `InputDataReady` from 105 |
-| 145 | `pip1[1]` = 1 | release condition for core 2 | – |
+| 145 | `l1_search_start[1]` = 1 | release condition for core 2 | – |
 | 146 | – | `pending` = 1000 | `start` = 0100: core 2 `Start` (buffer 2 ready at 153) |
-| 191 | `pip1[2]` = 1 | release condition for core 3 | – |
+| 191 | `l1_search_start[2]` = 1 | release condition for core 3 | – |
 | 192 | – | `pending` = 0000, `hold_run` = 1111 | `start` = 1000: core 3 `Start` (buffer 3 ready at 202) |
-| 281, … | `pip1[0]` pulses again (next layer-1 searches) | `pending` = 0000: no effect | `start` = 0000 for the rest of the run |
+| 281, … | `l1_search_start[0]` pulses again (next layer-1 searches) | `pending` = 0000: no effect | `start` = 0000 for the rest of the run |
 
 The core starts are spread over 56 → 95 → 146 → 192: 39, 51 and 46 clocks apart. The gap is the
 time from a core's `Start` to its first layer-1 search: loading chunk 0 and running layer 0.
@@ -225,7 +225,7 @@ time from a core's `Start` to its first layer-1 search: loading chunk 0 and runn
 * *Trigger while `pending` = 0*: ignored. `hold_run` is only set and the release only fires
   while `pending` is 1.
 * *Two cores' triggers in the same cycle*: each slice is independent, so both are released
-  together. With this chain it would need core *i*−1's `Pip1` and core *j*−1's `Pip1` in the
+  together. With this chain it would need core *i*−1's `L1_SearchStart` and core *j*−1's `L1_SearchStart` in the
   same cycle while both are pending; it did not happen in the reported run.
 * *Repeat path* (`again`): dead, because `rearm` = 0. `again` stays 0 from reset, so the
   `else if (again[i] & ready[i])` branch never fires, and `ready` has no effect.
@@ -235,8 +235,8 @@ time from a core's `Start` to its first layer-1 search: loading chunk 0 and runn
 * **Active:** the trigger chain, `pending`, `hold_run`, `start`.
 * **Inactive because `STAGGER = 0`:** the `hold` countdown. It is loaded with 0 and the
   decrement condition `hold != 0` is never true.
-* **Dead because `rearm` = 0** (`mc_top.v:680`): `again`, and with it the `ready` input.
-* **Unused:** `pip1[3]` (no core after core 3), and the output `armed` (open at `mc_top.v:683`).
+* **Dead because `rearm` = 0** (`mc_top.v:659`): `again`, and with it the `ready` input.
+* **Unused:** `l1_search_start[3]` (no core after core 3), and the output `armed` (open at `mc_top.v:662`).
 * No simulation-only check in this module.
 * **Comments in `mc_start.v`** match the build (they were corrected; no code token changed):
   * The header (lines 8-16) says that one `Start` per core is enough, because
@@ -248,7 +248,7 @@ time from a core's `Start` to its first layer-1 search: loading chunk 0 and runn
     buffer 0.
   * The reference count of 45,784 cycles for `STAGGER = 0` (lines 48-56) is marked as coming from
     an older MCGEMA configuration; this package gives 49,614 cycles (lines 57-58).
-* The comment in mc_top above the starter (`mc_top.v:667`) also says core 0 goes "when buffer 0
+* The comment in mc_top above the starter (`mc_top.v:646`) also says core 0 goes "when buffer 0
   holds a whole read", matching `buf_ready[0]`.
 
 ## Resources
@@ -278,9 +278,9 @@ README line "Write scheduler, staggered start, mc_top glue" includes these numbe
 
 * [mc_buffer.md](mc_buffer.md): source of `ready` / `input_ready`; Fig. 25 shows core 0
   taking its first chunk after `Start`.
-* [gema_core.md](gema_core.md): the core's `Start`, `Pip1` and `ReadChunkHandling` states.
+* [gema_core.md](gema_core.md): the core's `Start`, `L1_SearchStart` and `ReadChunkHandling` states.
 * [mc_top.md](mc_top.md): instantiation and the `rearm` tie-off.
 * [mc_sched.md](mc_sched.md): fills the buffers in the order 0, 1, 2, 3, the same order as
   the start chain.
-* [../../README.md](../../README.md): "The GEMA core files" (group 3, "`Pip1` tells the
+* [../../README.md](../../README.md): "The GEMA core files" (group 3, "`L1_SearchStart` tells the
   staggered start that layer 1 has started"), "1. Simulation".

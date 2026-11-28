@@ -20,8 +20,8 @@
 //  A chain written one link at a time:
 //
 //      if (First_C1 && Tep_Input_ready_reg_c1) begin Start_C1 <= 1; First_C1 <= 0; end
-//      if (First_C2 && Pip1_c1)                begin Start_C2 <= 1; First_C2 <= 0; end
-//      if (First_C3 && Pip1_c2)                begin Start_C3 <= 1; First_C3 <= 0; end
+//      if (First_C2 && L1_SearchStart_c1)                begin Start_C2 <= 1; First_C2 <= 0; end
+//      if (First_C3 && L1_SearchStart_c2)                begin Start_C3 <= 1; First_C3 <= 0; end
 //
 //  Adding a core means adding a link, and the fourth link was never written.
 //  `Start_C4` was declared, wired, connected all the way through - and assigned
@@ -57,8 +57,8 @@ module mc_start #(
     // (45,784 is from an older MCGEMA configuration; this package's build gives
     // 49,614 cycles with STAGGER=0.)
     //
-    // The second version counted the wrong thing. `trigger` is pip1 of the core
-    // in front, and Layer1 drives Pip1 as a ONE-CYCLE PULSE per layer-1 search
+    // The second version counted the wrong thing. `trigger` is l1_search_start of the core
+    // in front, and Layer1 drives L1_SearchStart as a ONE-CYCLE PULSE per layer-1 search
     // (Layer1.v: it is cleared in the same default assignment as StartProcess).
     // Gating the decrement on `trigger` therefore spent one count per SEARCH,
     // not per cycle, so STAGGER=4 held a core for four of its predecessor's
@@ -69,7 +69,7 @@ module mc_start #(
     input                   Clk,
     input                   Reset,
     input                   input_ready,    // buf_ready[0]: a complete read is held in buffer 0
-    input       [N-1:0]     pip1,           // core i has reached pipeline stage 1
+    input       [N-1:0]     l1_search_start,           // core i has reached pipeline stage 1
     input       [N-1:0]     rearm,          // this core ended a read: start it again (tied to 0 in mc_top)
     input       [N-1:0]     ready,          // ...once its buffer holds the next one
     output reg  [N-1:0]     start,          // one pulse per core, ever
@@ -93,7 +93,7 @@ module mc_start #(
     generate
         for (g = 0; g < N; g = g + 1) begin : trig
             if (g == 0) assign trigger[g] = input_ready;
-            else        assign trigger[g] = pip1[g-1];
+            else        assign trigger[g] = l1_search_start[g-1];
         end
     endgenerate
 

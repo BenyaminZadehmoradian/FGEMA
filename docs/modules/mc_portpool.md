@@ -18,15 +18,15 @@ their timing are exactly GEMA's (README, "Memory interface"). It is built from t
 
 ## Where it sits
 
-One instance, `g_pool.pool`, in `rtl/mc_top.v:1045-1063` (inside `generate if (POOL)`,
-`rtl/mc_top.v:1044`). It is built because the build passes `POOL = 1` (testbench
+One instance, `g_pool.pool`, in `rtl/mc_top.v:1024-1042` (inside `generate if (POOL)`,
+`rtl/mc_top.v:1023`). It is built because the build passes `POOL = 1` (testbench
 `sim/tb_fgema.v:21,239`, implementation `impl/build.sh:46`; the mc_top default is 0). In
 [Fig. 1](../fgema_architecture.png) it is the channel pool between the GEMA cores and DRAM channels 1-2.
 
-Its requesters are the 4 GEMA cores (`cores[gi].core`, `rtl/mc_top.v:1556`), which drive
-`Address_L/H`, `Read_L/H`, `Burst_L/H`, `BurstEnd_L/H` (`rtl/mc_top.v:1635-1650`) and receive
-`Ready_L/H`, `MemData_L/H` (`rtl/mc_top.v:1566-1576`). With `PIPEANS = 0` the answer buses go
-straight to the cores (`rtl/mc_top.v:1491-1496`). On the other side it drives the mc_top memory
+Its requesters are the 4 GEMA cores (`cores[gi].core`, `rtl/mc_top.v:1535`), which drive
+`Address_L/H`, `Read_L/H`, `Burst_L/H`, `BurstEnd_L/H` (`rtl/mc_top.v:1614-1629`) and receive
+`Ready_L/H`, `MemData_L/H` (`rtl/mc_top.v:1545-1555`). With `PIPEANS = 0` the answer buses go
+straight to the cores (`rtl/mc_top.v:1470-1475`). On the other side it drives the mc_top memory
 pins of DRAM channels 1 and 2, which `impl/mc_pins.v` wires straight to package pins and the
 testbench connects to GEMA's unchanged memory model.
 
@@ -36,19 +36,19 @@ testbench connects to GEMA's unchanged memory model.
 | `Read_L_v` [4] | `l_read` | |
 | `Burst_L_v` [4] | `l_burst` | |
 | `BurstEnd_L_v` [4] | `l_bend` | |
-| `pool_l_ready` -> `Ready_L_v` (`mc_top.v:1075`) | `l_ready` | to the cores |
-| `pool_l_data` -> `MemData_L_v` (`mc_top.v:1076`) | `l_data` | |
+| `pool_l_ready` -> `Ready_L_v` (`mc_top.v:1054`) | `l_ready` | to the cores |
+| `pool_l_data` -> `MemData_L_v` (`mc_top.v:1055`) | `l_data` | |
 | `Address_H_v`, `Read_H_v`, `Burst_H_v`, `BurstEnd_H_v` | `h_addr`, `h_read`, `h_burst`, `h_bend` | from the cores |
-| `pool_h_ready` -> `Ready_H_v` (`mc_top.v:1119`) | `h_ready` | to the cores (`LANEMERGE = 0` branch) |
-| `pool_h_data` -> `MemData_H_v` (`mc_top.v:1120`) | `h_data` | |
-| `pool_a_addr/read/burst/bend/first` -> `gen_l_addr`, `gen_l_en`, `Burst_L`, `BurstEnd_L`, `FirstWord_L` (`mc_top.v:1078-1082`) | `a_addr`, `a_read`, `a_burst`, `a_bend`, `a_first` | DRAM channel 1 (L) pins |
+| `pool_h_ready` -> `Ready_H_v` (`mc_top.v:1098`) | `h_ready` | to the cores (`LANEMERGE = 0` branch) |
+| `pool_h_data` -> `MemData_H_v` (`mc_top.v:1099`) | `h_data` | |
+| `pool_a_addr/read/burst/bend/first` -> `gen_l_addr`, `gen_l_en`, `Burst_L`, `BurstEnd_L`, `FirstWord_L` (`mc_top.v:1057-1061`) | `a_addr`, `a_read`, `a_burst`, `a_bend`, `a_first` | DRAM channel 1 (L) pins |
 | `gen_l_ready`, `gen_l_data` | `a_ready`, `a_data` | from DRAM channel 1 |
-| `pool_b_*` -> `gen_h_addr`, `gen_h_en`, `Burst_H`, `BurstEnd_H`, `FirstWord_H` (`mc_top.v:1083-1087`) | `b_addr`, `b_read`, `b_burst`, `b_bend`, `b_first` | DRAM channel 2 (H) pins |
+| `pool_b_*` -> `gen_h_addr`, `gen_h_en`, `Burst_H`, `BurstEnd_H`, `FirstWord_H` (`mc_top.v:1062-1066`) | `b_addr`, `b_read`, `b_burst`, `b_bend`, `b_first` | DRAM channel 2 (H) pins |
 | `gen_h_ready`, `gen_h_data` | `b_ready`, `b_data` | from DRAM channel 2 |
 | `pool_hit` | `merged_o` | not read anywhere in mc_top |
 
-With `POOL = 1` the two genome ports `port_gen_l` / `port_gen_h` (`rtl/mc_top.v:907`, `943`) are still
-in the RTL, but their `c_read` and `m_ready` are tied to 0 (`rtl/mc_top.v:916,916,941,952`) and the
+With `POOL = 1` the two genome ports `port_gen_l` / `port_gen_h` (`rtl/mc_top.v:886`, `943`) are still
+in the RTL, but their `c_read` and `m_ready` are tied to 0 (`rtl/mc_top.v:895,916,941,952`) and the
 pin muxes above select the pool, so they have no effect; they do not appear in the MAP report.
 The IIT interfaces L and H ("IIT Interface L/H" in Fig. 1) do not go through the pool; they use
 their own [mc_port](mc_port.md) instances.
@@ -57,9 +57,9 @@ their own [mc_port](mc_port.md) instances.
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 | number of cores | `NC`, `mc_top.v:1045` |
-| `AW` | 25 | address width (`MIW+1`; the top bit selects the prediction tables in GEMA's memory model) | `mc_top.v:1045` |
-| `DW` | 66 | data width (`ADW`) | `mc_top.v:1045` |
+| `N` | 4 | number of cores | `NC`, `mc_top.v:1024` |
+| `AW` | 25 | address width (`MIW+1`; the top bit selects the prediction tables in GEMA's memory model) | `mc_top.v:1024` |
+| `DW` | 66 | data width (`ADW`) | `mc_top.v:1024` |
 | `QUIET` | 4 | passed to mc_port; only used by the untagged branch, **no effect** (ports are tagged) | `PORT_QUIET` |
 | `MAXOUT` | 1 | requests in flight per channel port | `PORT_MAXOUT`, `mc_top.v:41` |
 | `LOCK` | 0 | burst lock in the channel ports: **off** | `PORT_LOCK`, `mc_top.v:56` |
@@ -68,7 +68,7 @@ their own [mc_port](mc_port.md) instances.
 | `RANDFIRST` | 0 | passed to mc_port, **off** | `PORTRANDFIRST` |
 | `REQREG` | 0 | register stage on all request inputs: **not built** | `POOLREG` |
 | `BENDINJ` | 0 | BurstEnd injection in mc_port: **not built** (forbidden on the frozen DRAM interface, `mc_port.v:106-108`) | `BENDINJ` |
-| `XDISPATCH` | 0 | cross-channel dispatch (any channel serves any core): **not built**; static split is used | `(POOL >= 2) ? POOL - 1 : 0`, `mc_top.v:1048` |
+| `XDISPATCH` | 0 | cross-channel dispatch (any channel serves any core): **not built**; static split is used | `(POOL >= 2) ? POOL - 1 : 0`, `mc_top.v:1027` |
 | `LOOKAHEAD` | 1 | an un-merged H request is offered to the channel port from a register, one cycle after its strobe | `POOLLOOKAHEAD`, `mc_top.v:48` |
 | `BANKAWARE` | 0 | row-hit tie-break in mc_port: **not built** | `BANKAWARE` |
 | `BUBPROBE` | 0 | simulation-only event trace: **not built** | module default |
@@ -136,7 +136,7 @@ With `N = 4`, `SPLIT = 2`: cores 0 and 1 (requesters 0-3) strobe only `chan_a` =
 cores 2 and 3 (requesters 4-7) strobe only `chan_b` = DRAM channel 2 (H). Each channel therefore
 carries both lanes of two cores. The other four requester slots of each port never strobe.
 Address and sideband go to both ports (`mc_portpool.v:574-581`); only the strobe selects the port.
-The file header (`mc_portpool.v:69-74`) and the comment in mc_top (`mc_top.v:1036-1042`) say the
+The file header (`mc_portpool.v:69-74`) and the comment in mc_top (`mc_top.v:1015-1021`) say the
 same: two contiguous halves (`SPLIT = (N+1)/2`), not even/odd, as README says (cores 0-1 on
 channel 1, cores 2-3 on channel 2).
 

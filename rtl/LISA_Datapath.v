@@ -1,10 +1,10 @@
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
 // LISA_Datapath.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
 // Every line outside the numbered change markers is GEMA's own LISA_Datapath.v
-// (hardware/ise-projects/gema-singlecore) byte for byte, line endings normalized CRLF -> LF.
+// (GEMA_Core/ in this repo, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
 // Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
 // lines an edit replaced or removed, so removing the new lines and un-commenting them gives
-// GEMA's file back exactly. Changes #2..#11 below.
+// GEMA's file back exactly. Changes #2..#18 below.
 // The changes only reshape the interface (shared layer memories, stall and handshake ports).
 //===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
@@ -30,117 +30,61 @@
 
 module LISA_Datapath
 	#(parameter Precision = 6,
-//===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (136 new line(s), replaces 61) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; layer memory interface promoted from internal wire to module port so the data structure can be shared between cores; stage start/end handshake reported to the management layer (mc_top) =====
-//       - GEMA had: 	  parameter ADW       = 66,
-//       - GEMA had: 	  parameter DW        = 42,
-//       - GEMA had:       parameter AIW_L0    = 9,
-//       - GEMA had: 	  parameter MW_L0     = 88,
-//       - GEMA had: 	  parameter BW_L0     = 11,
-//       - GEMA had: 	  parameter AIW_L1    = 13,
-//       - GEMA had: 	  parameter MW_L1     = 88,
-//       - GEMA had: 	  parameter BW_L1     = 61,
-//       - GEMA had:       parameter AIW_L2    = 17,
-//       - GEMA had: 	  parameter MW_L2     = 88,
-//       - GEMA had: 	  parameter BW_L2     = 67,
-//       - GEMA had: 	  parameter AIW_L3    = 8,
-//       - GEMA had: 	  parameter MIW       = 24,
-//       - GEMA had: 	  parameter MW_L3     = 88,
-//       - GEMA had: 	  parameter BW_L3     = 74)
-//       - GEMA had: 	 (input                   Clk,
-//       - GEMA had: 	  input                   Reset,
-//       - GEMA had: 	  input                   Ready_L,
-//       - GEMA had: 	  input                   Ready_H,
-//       - GEMA had: 	  input                   HLDataSel,
-//       - GEMA had: 	  input                   ZeroInvalidNTs,
-//       - GEMA had: 	  input                   Init,
-//       - GEMA had: 	  input                   Start_L0,
-//       - GEMA had: 	  input                   Start_L1,
-//       - GEMA had: 	  input                   Start_L2,
-//       - GEMA had: 	  input                   Start_L3,
-//       - GEMA had: 	  input                   LoadMB_L0,
-//       - GEMA had: 	  input                   LoadMB_L1,
-//       - GEMA had: 	  input                   LoadMB_L2,
-//       - GEMA had: 	  input                   LoadMB_L3,
-//       - GEMA had:       input      [ADW-1:0]    InputData_L,
-//       - GEMA had: 	  input      [ADW-1:0]    InputData_H,
-//       - GEMA had: 	  input      [ADW-1:0]    MemData_L,
-//       - GEMA had: 	  input      [ADW-1:0]    MemData_H,
-//       - GEMA had: 	  output     [MIW-1:0]    Address_L,
-//       - GEMA had: 	  output     [MIW-1:0]    Address_H,
-//       - GEMA had: 	  output                  Read_L,
-//       - GEMA had: 	  output                  Read_H,
-//       - GEMA had: 	  output                  Burst_L,
-//       - GEMA had: 	  output                  Burst_H,
-//       - GEMA had: 	  output                  FirstWord_L,
-//       - GEMA had: 	  output                  FirstWord_H,
-//       - GEMA had: 	  output                  BurstEnd_L,
-//       - GEMA had: 	  output                  BurstEnd_H,
-//       - GEMA had: 	  output                  RangeViolation_L0,
-//       - GEMA had:       output                  RangeViolation_L1,
-//       - GEMA had:       output                  RangeViolation_L2,
-//       - GEMA had:       output                  RangeViolation_L3,
-//       - GEMA had: 	  output                  Corrected_L0,
-//       - GEMA had: 	  output                  Corrected_L1,
-//       - GEMA had: 	  output                  Corrected_L2,
-//       - GEMA had: 	  output                  Corrected_L3,
-//       - GEMA had: 	  output     [DW-1:0]     CorrectedArrayData,
-//       - GEMA had: 	  output     [MIW-1:0]    Next_Low,
-//       - GEMA had: 	  output     [MIW-1:0]    Next_High,
-//       - GEMA had: 	  output Search_L_L0,
-//       - GEMA had: output Search_H_L0,
-//       - GEMA had: output Search_L_L1,
-//       - GEMA had: output Search_H_L1,
-//       - GEMA had: output Search_L_L2,
-//       - GEMA had: output Search_H_L2
-	parameter ADW       = 66,
-	parameter DW        = 42,
-	parameter AIW_L0    = 9,
-	parameter MW_L0     = 88,
-	parameter BW_L0     = 11,
+	  parameter ADW       = 66,
+	  parameter DW        = 42,
+      parameter AIW_L0    = 9,
+	  parameter MW_L0     = 88,
+	  parameter BW_L0     = 11,
+//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (3 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
 	parameter MW_out_L0 = 88,
 	parameter BW_out_L0 = 61,
 	//
-	parameter AIW_L1    = 13,
-	parameter MW_L1     = 88,
-	parameter BW_L1     = 61,
+//===== MCGEMA CHANGE #2 END =====
+	  parameter AIW_L1    = 13,
+	  parameter MW_L1     = 88,
+	  parameter BW_L1     = 61,
+//===== MCGEMA CHANGE #3 START : ADDED vs GEMA (3 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
 	parameter MW_out_L1 = 88,
 	parameter BW_out_L1 = 67,
 	//
-	parameter AIW_L2    = 17,
-	parameter MW_L2     = 88,
-	parameter BW_L2     = 67,
+//===== MCGEMA CHANGE #3 END =====
+      parameter AIW_L2    = 17,
+	  parameter MW_L2     = 88,
+	  parameter BW_L2     = 67,
+//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (2 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
 	parameter MW_out_L2 = 88,
 	parameter BW_out_L2 = 74,
-	parameter AIW_L3    = 8,
-	parameter MIW       = 24,
-	parameter MW_L3     = 88,
-	parameter BW_L3     = 74,
-	parameter AIW       = 9,
-	parameter MW_out    = 88,
-	parameter BW_out    = 61)
-	(input                  Clk,
-	input                   Reset,
+//===== MCGEMA CHANGE #4 END =====
+	  parameter AIW_L3    = 8,
+	  parameter MIW       = 24,
+	  parameter MW_L3     = 88,
+	  parameter BW_L3     = 74)
+	 (input                   Clk,
+	  input                   Reset,
+//===== MCGEMA CHANGE #5 START : ADDED vs GEMA (4 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 	input					Interrupt_L0,
 	input					Interrupt_L1,
 	input					Interrupt_L2,
 	input					Interrupt_L3,
-	input                   Ready_L,
-	input                   Ready_H,
-	input                   HLDataSel,
-	input                   ZeroInvalidNTs,
-	input                   Init,
-	input                   Start_L0,
-	input                   Start_L1,
-	input                   Start_L2,
-	input                   Start_L3,
-	input                   LoadMB_L0,
-	input                   LoadMB_L1,
-	input                   LoadMB_L2,
-	input                   LoadMB_L3,
-	input  [ADW-1:0]        InputData_L,
-	input  [ADW-1:0]        InputData_H,
-	input  [ADW-1:0]        MemData_L,
-	input  [ADW-1:0]        MemData_H,
+//===== MCGEMA CHANGE #5 END =====
+	  input                   Ready_L,
+	  input                   Ready_H,
+	  input                   HLDataSel,
+	  input                   ZeroInvalidNTs,
+	  input                   Init,
+	  input                   Start_L0,
+	  input                   Start_L1,
+	  input                   Start_L2,
+	  input                   Start_L3,
+	  input                   LoadMB_L0,
+	  input                   LoadMB_L1,
+	  input                   LoadMB_L2,
+	  input                   LoadMB_L3,
+      input      [ADW-1:0]    InputData_L,
+	  input      [ADW-1:0]    InputData_H,
+	  input      [ADW-1:0]    MemData_L,
+	  input      [ADW-1:0]    MemData_H,
+//===== MCGEMA CHANGE #6 START : ADDED vs GEMA (46 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
 	//
 	input  [ADW-1:0]        ArrayData_L_L0,
 	output [AIW_L0-1:0]     ArrayAddress_L_L0,
@@ -187,40 +131,36 @@ module LISA_Datapath
 	output                  ReadNextMB_L_L2,
 	output                  ReadNextMB_H_L2,
 	//
-	output [MIW-1:0]    	Address_L,
-	output [MIW-1:0]    	Address_H,
-	output                  Read_L,
-	output                  Read_H,
-	output                  Burst_L,
-	output                  Burst_H,
-	output                  FirstWord_L,
-	output                  FirstWord_H,
-	output                  BurstEnd_L,
-	output                  BurstEnd_H,
-	output                  RangeViolation_L0,
-	output                  RangeViolation_L1,
-	output                  RangeViolation_L2,
-	output                  RangeViolation_L3,
-	output                  Corrected_L0,
-	output                  Corrected_L1,
-	output                  Corrected_L2,
-	output                  Corrected_L3,
-	output [DW-1:0]     	CorrectedArrayData,
-	output [MIW-1:0]    	Next_Low,
+//===== MCGEMA CHANGE #6 END =====
+	  output     [MIW-1:0]    Address_L,
+	  output     [MIW-1:0]    Address_H,
+	  output                  Read_L,
+	  output                  Read_H,
+	  output                  Burst_L,
+	  output                  Burst_H,
+	  output                  FirstWord_L,
+	  output                  FirstWord_H,
+	  output                  BurstEnd_L,
+	  output                  BurstEnd_H,
+	  output                  RangeViolation_L0,
+      output                  RangeViolation_L1,
+      output                  RangeViolation_L2,
+      output                  RangeViolation_L3,
+	  output                  Corrected_L0,
+	  output                  Corrected_L1,
+	  output                  Corrected_L2,
+	  output                  Corrected_L3,
+	  output     [DW-1:0]     CorrectedArrayData,
+	  output     [MIW-1:0]    Next_Low,
+//===== MCGEMA CHANGE #7 START : MODIFIED vs GEMA (14 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters; L1_SearchStart: one-clock pulse when layer 1 starts its search; mc_start uses it for the staggered start of the next core =====
+//       - GEMA had: 	  output     [MIW-1:0]    Next_High
 	output [MIW-1:0]    	Next_High,
-	output 				    Pip1,
-	output 				    Pip2,
-	output ip_start_L_L0,
+	output 				    L1_SearchStart,
 	output ip_end_L_L0,
-	output ip_start_H_L0,
 	output ip_end_H_L0,
-	output ip_start_L_L1,
 	output ip_end_L_L1,
-	output ip_start_H_L1,
 	output ip_end_H_L1,
-	output ip_start_L_L2,
 	output ip_end_L_L2,
-	output ip_start_H_L2,
 	output ip_end_H_L2,
 	output ip_start_L0,
 	output ip_start_L1,
@@ -228,7 +168,7 @@ module LISA_Datapath
 	output ip_start_L3,
 	output ip_end_L_L3,
 	output ip_end_H_L3
-//===== MCGEMA CHANGE #2 END =====
+//===== MCGEMA CHANGE #7 END =====
     );	 
 
 
@@ -300,69 +240,35 @@ assign Next_High = Prediction_L3_H;
 	 
 Layer0 
    #(.ADW       (ADW),
-//===== MCGEMA CHANGE #3 START : MODIFIED vs GEMA (7 new line(s), replaces 7) — whitespace only: same code as GEMA, different spacing or blank lines =====
-//       - GEMA had:      .MIW       (MIW),
-//       - GEMA had:      .AIW       (AIW_L0),
-//       - GEMA had: 	 .MW        (MW_L0),
-//       - GEMA had: 	 .BW        (BW_L0),
-//       - GEMA had: 	 .Precision (Precision),
-//       - GEMA had: 	 .MW_out    (MW_L1),
-//       - GEMA had: 	 .BW_out    (BW_L1))
-	.MIW       (MIW),
-	.AIW       (AIW_L0),
-	.MW        (MW_L0),
-	.BW        (BW_L0),
-	.Precision (Precision),
-	.MW_out    (MW_L1),
-	.BW_out    (BW_L1))
-//===== MCGEMA CHANGE #3 END =====
+     .MIW       (MIW),
+     .AIW       (AIW_L0),
+	 .MW        (MW_L0),
+	 .BW        (BW_L0),
+	 .Precision (Precision),
+	 .MW_out    (MW_L1),
+	 .BW_out    (BW_L1))
 	L0
-//===== MCGEMA CHANGE #4 START : MODIFIED vs GEMA (47 new line(s), replaces 28) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; layer memory interface promoted from internal wire to module port so the data structure can be shared between cores; stage start/end handshake reported to the management layer (mc_top); Search port replaced by the ip_start/ip_end handshake =====
-//       - GEMA had: 	(.Clk                   (Clk),
-//       - GEMA had: 	 .Reset                 (Reset),
+	(.Clk                   (Clk),
+	 .Reset                 (Reset),
+//===== MCGEMA CHANGE #8 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 //       - GEMA had: 	 //.Init                  (Init),
-//       - GEMA had: 	 .HLDataSel             (HLDataSel),
-//       - GEMA had: 	 .ZeroInvalidNTs        (ZeroInvalidNTs),
-//       - GEMA had: 	 .Start                 (Start_L0),
-//       - GEMA had: 	 .LoadMB                (LoadMB_L0),
-//       - GEMA had: 	 .Range3                (Range3_L0),
-//       - GEMA had: 	 .NRange3Sub            (NRange3Sub_L0),
-//       - GEMA had: 	 .N                     (N_L0),
-//       - GEMA had: 	 .N_L3                  (N_L3),
-//       - GEMA had: 	 .M_In_L                (M_L0),
-//       - GEMA had: 	 .B_In_L                (B_L0),
-//       - GEMA had: 	 .M_In_H                (M_L0),
-//       - GEMA had: 	 .B_In_H                (B_L0),
-//       - GEMA had: 	 .InputData_L           (InputData_L),
-//       - GEMA had: 	 .InputData_H           (InputData_H),
-//       - GEMA had: 	 .CorrectedPrediction_L (Prediction_L0_L),
-//       - GEMA had: 	 .CorrectedPrediction_H (Prediction_L0_H),
-//       - GEMA had: 	 .M_Out_L               (M_L1_L),
-//       - GEMA had: 	 .B_Out_L               (B_L1_L),
-//       - GEMA had: 	 .M_Out_H               (M_L1_H),
-//       - GEMA had: 	 .B_Out_H               (B_L1_H),
-//       - GEMA had: 	 .RangeViolation        (RangeViolation_L0),
-//       - GEMA had: 	 .Corrected             (Corrected_L0),
-//       - GEMA had: 	.Search_L   (Search_L_L0),
-//       - GEMA had: 	.Search_H   (Search_H_L0)
-//       - GEMA had:     );
-	(.Clk                  (Clk),
-	.Reset                 (Reset),
 	.Interrupt_L0          (Interrupt_L0),
-	.HLDataSel             (HLDataSel),
-	.ZeroInvalidNTs        (ZeroInvalidNTs),
-	.Start                 (Start_L0),
-	.LoadMB                (LoadMB_L0),
-	.Range3                (Range3_L0),
-	.NRange3Sub            (NRange3Sub_L0),
-	.N                     (N_L0),
-	.N_L3                  (N_L3),
-	.M_In_L                (M_L0),
-	.B_In_L                (B_L0),
-	.M_In_H                (M_L0),
-	.B_In_H                (B_L0),
-	.InputData_L           (InputData_L),
-	.InputData_H           (InputData_H),
+//===== MCGEMA CHANGE #8 END =====
+	 .HLDataSel             (HLDataSel),
+	 .ZeroInvalidNTs        (ZeroInvalidNTs),
+	 .Start                 (Start_L0),
+	 .LoadMB                (LoadMB_L0),
+	 .Range3                (Range3_L0),
+	 .NRange3Sub            (NRange3Sub_L0),
+	 .N                     (N_L0),
+	 .N_L3                  (N_L3),
+	 .M_In_L                (M_L0),
+	 .B_In_L                (B_L0),
+	 .M_In_H                (M_L0),
+	 .B_In_H                (B_L0),
+	 .InputData_L           (InputData_L),
+	 .InputData_H           (InputData_H),
+//===== MCGEMA CHANGE #9 START : ADDED vs GEMA (16 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
 	//
 	.ArrayData_L_L0 (ArrayData_L_L0),
 	.ArrayAddress_L_L0 (ArrayAddress_L_L0),
@@ -379,85 +285,54 @@ Layer0
 	.ReadNextMB_L_L0 (ReadNextMB_L_L0),
 	.ReadNextMB_H_L0 (ReadNextMB_H_L0),
 	//
-	.CorrectedPrediction_L (Prediction_L0_L),
-	.CorrectedPrediction_H (Prediction_L0_H),
-	.M_Out_L               (M_L1_L),
-	.B_Out_L               (B_L1_L),
-	.M_Out_H               (M_L1_H),
-	.B_Out_H               (B_L1_H),
-	.RangeViolation        (RangeViolation_L0),
+//===== MCGEMA CHANGE #9 END =====
+	 .CorrectedPrediction_L (Prediction_L0_L),
+	 .CorrectedPrediction_H (Prediction_L0_H),
+	 .M_Out_L               (M_L1_L),
+	 .B_Out_L               (B_L1_L),
+	 .M_Out_H               (M_L1_H),
+	 .B_Out_H               (B_L1_H),
+	 .RangeViolation        (RangeViolation_L0),
+//===== MCGEMA CHANGE #10 START : MODIFIED vs GEMA (4 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
+//       - GEMA had: 	 .Corrected             (Corrected_L0)
 	.Corrected             (Corrected_L0),
-	.ip_start_L_L0 (ip_start_L_L0),
 	.ip_end_L_L0 (ip_end_L_L0),
-	.ip_start_H_L0 (ip_start_H_L0),
 	.ip_end_H_L0 (ip_end_H_L0),
 	.ip_start_L0(ip_start_L0)
-	);
-//===== MCGEMA CHANGE #4 END =====
+//===== MCGEMA CHANGE #10 END =====
+    );
 	 
 Layer1 
    #(.ADW       (ADW),
-//===== MCGEMA CHANGE #5 START : MODIFIED vs GEMA (7 new line(s), replaces 7) — whitespace only: same code as GEMA, different spacing or blank lines =====
-//       - GEMA had: 	 .MIW       (MIW),
-//       - GEMA had:      .AIW       (AIW_L1),
-//       - GEMA had: 	 .MW        (MW_L1),
-//       - GEMA had: 	 .BW        (BW_L1),
-//       - GEMA had: 	 .Precision (Precision),
-//       - GEMA had: 	 .MW_out    (MW_L2),
-//       - GEMA had: 	 .BW_out    (BW_L2))
-	.MIW       (MIW),
-	.AIW       (AIW_L1),
-	.MW        (MW_L1),
-	.BW        (BW_L1),
-	.Precision (Precision),
-	.MW_out    (MW_L2),
-	.BW_out    (BW_L2))
-//===== MCGEMA CHANGE #5 END =====
+	 .MIW       (MIW),
+     .AIW       (AIW_L1),
+	 .MW        (MW_L1),
+	 .BW        (BW_L1),
+	 .Precision (Precision),
+	 .MW_out    (MW_L2),
+	 .BW_out    (BW_L2))
 	L1
 	(.Clk                   (Clk),
-//===== MCGEMA CHANGE #6 START : MODIFIED vs GEMA (46 new line(s), replaces 26) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; layer memory interface promoted from internal wire to module port so the data structure can be shared between cores; stage start/end handshake reported to the management layer (mc_top); Search port replaced by the ip_start/ip_end handshake =====
-//       - GEMA had: 	 .Reset                 (Reset),
+	 .Reset                 (Reset),
+//===== MCGEMA CHANGE #11 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 //       - GEMA had: 	 //.Init                  (Init),
-//       - GEMA had: 	 .HLDataSel             (HLDataSel),
-//       - GEMA had: 	 .ZeroInvalidNTs        (ZeroInvalidNTs),
-//       - GEMA had: 	 .Start                 (Start_L1),
-//       - GEMA had: 	 .LoadMB                (LoadMB_L1),
-//       - GEMA had: 	 .Range3                (Range3_L1),
-//       - GEMA had: 	 .NRange3Sub            (NRange3Sub_L1),
-//       - GEMA had: 	 .N                     (N_L1),
-//       - GEMA had: 	 .N_L3                  (N_L3),
-//       - GEMA had: 	 .M_In_L                (M_L1_L),
-//       - GEMA had: 	 .B_In_L                (B_L1_L),
-//       - GEMA had: 	 .M_In_H                (M_L1_H),
-//       - GEMA had: 	 .B_In_H                (B_L1_H),
-//       - GEMA had: 	 .InputData_L           (InputData_L),
-//       - GEMA had: 	 .InputData_H           (InputData_H),
-//       - GEMA had: 	 .CorrectedPrediction_L (Prediction_L1_L),
-//       - GEMA had: 	 .CorrectedPrediction_H (Prediction_L1_H),
-//       - GEMA had: 	 .M_Out_L               (M_L2_L),
-//       - GEMA had: 	 .B_Out_L               (B_L2_L),
-//       - GEMA had: 	 .M_Out_H               (M_L2_H),
-//       - GEMA had: 	 .B_Out_H               (B_L2_H),
-//       - GEMA had: 	 .RangeViolation        (RangeViolation_L1),
-//       - GEMA had: 	 .Corrected             (Corrected_L1),
-//       - GEMA had: 	 	.Search_L   (Search_L_L1),
-//       - GEMA had: 	.Search_H   (Search_H_L1)
-	.Reset                 (Reset),
 	.Interrupt_L1          (Interrupt_L1),
-	.HLDataSel             (HLDataSel),
-	.ZeroInvalidNTs        (ZeroInvalidNTs),
-	.Start                 (Start_L1),
-	.LoadMB                (LoadMB_L1),
-	.Range3                (Range3_L1),
-	.NRange3Sub            (NRange3Sub_L1),
-	.N                     (N_L1),
-	.N_L3                  (N_L3),
-	.M_In_L                (M_L1_L),
-	.B_In_L                (B_L1_L),
-	.M_In_H                (M_L1_H),
-	.B_In_H                (B_L1_H),
-	.InputData_L           (InputData_L),
-	.InputData_H           (InputData_H),
+//===== MCGEMA CHANGE #11 END =====
+	 .HLDataSel             (HLDataSel),
+	 .ZeroInvalidNTs        (ZeroInvalidNTs),
+	 .Start                 (Start_L1),
+	 .LoadMB                (LoadMB_L1),
+	 .Range3                (Range3_L1),
+	 .NRange3Sub            (NRange3Sub_L1),
+	 .N                     (N_L1),
+	 .N_L3                  (N_L3),
+	 .M_In_L                (M_L1_L),
+	 .B_In_L                (B_L1_L),
+	 .M_In_H                (M_L1_H),
+	 .B_In_H                (B_L1_H),
+	 .InputData_L           (InputData_L),
+	 .InputData_H           (InputData_H),
+//===== MCGEMA CHANGE #12 START : ADDED vs GEMA (16 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
 	//
 	.ArrayData_L_L1 (ArrayData_L_L1),
 	.ArrayAddress_L_L1 (ArrayAddress_L_L1),
@@ -474,88 +349,55 @@ Layer1
 	.ReadNextMB_L_L1 (ReadNextMB_L_L1),
 	.ReadNextMB_H_L1 (ReadNextMB_H_L1),
 	//
-	.CorrectedPrediction_L (Prediction_L1_L),
-	.CorrectedPrediction_H (Prediction_L1_H),
-	.M_Out_L               (M_L2_L),
-	.B_Out_L               (B_L2_L),
-	.M_Out_H               (M_L2_H),
-	.B_Out_H               (B_L2_H),
-	.RangeViolation        (RangeViolation_L1),
+//===== MCGEMA CHANGE #12 END =====
+	 .CorrectedPrediction_L (Prediction_L1_L),
+	 .CorrectedPrediction_H (Prediction_L1_H),
+	 .M_Out_L               (M_L2_L),
+	 .B_Out_L               (B_L2_L),
+	 .M_Out_H               (M_L2_H),
+	 .B_Out_H               (B_L2_H),
+	 .RangeViolation        (RangeViolation_L1),
+//===== MCGEMA CHANGE #13 START : MODIFIED vs GEMA (5 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters; L1_SearchStart: one-clock pulse when layer 1 starts its search; mc_start uses it for the staggered start of the next core =====
+//       - GEMA had: 	 .Corrected             (Corrected_L1)
 	.Corrected             (Corrected_L1),
-	.Pip1					(Pip1),
-	.ip_start_L_L1 (ip_start_L_L1),
+	.L1_SearchStart					(L1_SearchStart),
 	.ip_end_L_L1 (ip_end_L_L1),
-	.ip_start_H_L1 (ip_start_H_L1),
 	.ip_end_H_L1 (ip_end_H_L1),
 	.ip_start_L1(ip_start_L1)
-//===== MCGEMA CHANGE #6 END =====
+//===== MCGEMA CHANGE #13 END =====
     );
 	
 Layer2 
-//===== MCGEMA CHANGE #7 START : MODIFIED vs GEMA (8 new line(s), replaces 8) — whitespace only: same code as GEMA, different spacing or blank lines =====
-//       - GEMA had:     #(.ADW       (ADW),
-//       - GEMA had:       .MIW       (MIW),
-//       - GEMA had: 	  .AIW       (AIW_L2),
-//       - GEMA had: 	  .MW        (MW_L2),
-//       - GEMA had: 	  .BW        (BW_L2),
-//       - GEMA had: 	  .Precision (Precision),
-//       - GEMA had: 	  .MW_out    (MW_L3),
-//       - GEMA had: 	  .BW_out    (BW_L3))
-    #(.ADW     (ADW),
-	.MIW       (MIW),
-	.AIW       (AIW_L2),
-	.MW        (MW_L2),
-	.BW        (BW_L2),
-	.Precision (Precision),
-	.MW_out    (MW_L3),
-	.BW_out    (BW_L3))
-//===== MCGEMA CHANGE #7 END =====
+    #(.ADW       (ADW),
+      .MIW       (MIW),
+	  .AIW       (AIW_L2),
+	  .MW        (MW_L2),
+	  .BW        (BW_L2),
+	  .Precision (Precision),
+	  .MW_out    (MW_L3),
+	  .BW_out    (BW_L3))
 	L2
-//===== MCGEMA CHANGE #8 START : MODIFIED vs GEMA (46 new line(s), replaces 27) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; layer memory interface promoted from internal wire to module port so the data structure can be shared between cores; stage start/end handshake reported to the management layer (mc_top); Search port replaced by the ip_start/ip_end handshake =====
-//       - GEMA had: 	(.Clk                   (Clk),
-//       - GEMA had: 	 .Reset                 (Reset),
+	(.Clk                   (Clk),
+	 .Reset                 (Reset),
+//===== MCGEMA CHANGE #14 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 //       - GEMA had: 	 //.Init                  (Init),
-//       - GEMA had: 	 .HLDataSel             (HLDataSel),
-//       - GEMA had: 	 .ZeroInvalidNTs        (ZeroInvalidNTs),
-//       - GEMA had: 	 .Start                 (Start_L2),
-//       - GEMA had: 	 .LoadMB                (LoadMB_L2),
-//       - GEMA had: 	 .Range3                (Range3_L2),
-//       - GEMA had: 	 .NRange3Sub            (NRange3Sub_L2),
-//       - GEMA had: 	 .N                     (N_L2),
-//       - GEMA had: 	 .N_L3                  (N_L3),
-//       - GEMA had: 	 .M_In_L                (M_L2_L),
-//       - GEMA had: 	 .B_In_L                (B_L2_L),
-//       - GEMA had: 	 .M_In_H                (M_L2_H),
-//       - GEMA had: 	 .B_In_H                (B_L2_H),
-//       - GEMA had: 	 .InputData_L           (InputData_L),
-//       - GEMA had: 	 .InputData_H           (InputData_H),
-//       - GEMA had: 	 .CorrectedPrediction_L (Prediction_L2_L),
-//       - GEMA had: 	 .CorrectedPrediction_H (Prediction_L2_H),
-//       - GEMA had: 	 .M_Out_L               (M_L3_L),
-//       - GEMA had: 	 .B_Out_L               (B_L3_L),
-//       - GEMA had: 	 .M_Out_H               (M_L3_H),
-//       - GEMA had: 	 .B_Out_H               (B_L3_H),
-//       - GEMA had: 	 .RangeViolation        (RangeViolation_L2),
-//       - GEMA had: 	 .Corrected             (Corrected_L2),
-//       - GEMA had: 	 	.Search_L   (Search_L_L2),
-//       - GEMA had: 	.Search_H   (Search_H_L2)
-	(.Clk                  (Clk),
-	.Reset                 (Reset),
 	.Interrupt_L2          (Interrupt_L2),
-	.HLDataSel             (HLDataSel),
-	.ZeroInvalidNTs        (ZeroInvalidNTs),
-	.Start                 (Start_L2),
-	.LoadMB                (LoadMB_L2),
-	.Range3                (Range3_L2),
-	.NRange3Sub            (NRange3Sub_L2),
-	.N                     (N_L2),
-	.N_L3                  (N_L3),
-	.M_In_L                (M_L2_L),
-	.B_In_L                (B_L2_L),
-	.M_In_H                (M_L2_H),
-	.B_In_H                (B_L2_H),
-	.InputData_L           (InputData_L),
-	.InputData_H           (InputData_H),
+//===== MCGEMA CHANGE #14 END =====
+	 .HLDataSel             (HLDataSel),
+	 .ZeroInvalidNTs        (ZeroInvalidNTs),
+	 .Start                 (Start_L2),
+	 .LoadMB                (LoadMB_L2),
+	 .Range3                (Range3_L2),
+	 .NRange3Sub            (NRange3Sub_L2),
+	 .N                     (N_L2),
+	 .N_L3                  (N_L3),
+	 .M_In_L                (M_L2_L),
+	 .B_In_L                (B_L2_L),
+	 .M_In_H                (M_L2_H),
+	 .B_In_H                (B_L2_H),
+	 .InputData_L           (InputData_L),
+	 .InputData_H           (InputData_H),
+//===== MCGEMA CHANGE #15 START : ADDED vs GEMA (16 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
 	//
 	.ArrayData_L_L2 (ArrayData_L_L2),
 	.ArrayAddress_L_L2 (ArrayAddress_L_L2),
@@ -572,20 +414,21 @@ Layer2
 	.ReadNextMB_L_L2 (ReadNextMB_L_L2),
 	.ReadNextMB_H_L2 (ReadNextMB_H_L2),
 	//
-	.CorrectedPrediction_L (Prediction_L2_L),
-	.CorrectedPrediction_H (Prediction_L2_H),
-	.M_Out_L               (M_L3_L),
-	.B_Out_L               (B_L3_L),
-	.M_Out_H               (M_L3_H),
-	.B_Out_H               (B_L3_H),
-	.RangeViolation        (RangeViolation_L2),
+//===== MCGEMA CHANGE #15 END =====
+	 .CorrectedPrediction_L (Prediction_L2_L),
+	 .CorrectedPrediction_H (Prediction_L2_H),
+	 .M_Out_L               (M_L3_L),
+	 .B_Out_L               (B_L3_L),
+	 .M_Out_H               (M_L3_H),
+	 .B_Out_H               (B_L3_H),
+	 .RangeViolation        (RangeViolation_L2),
+//===== MCGEMA CHANGE #16 START : MODIFIED vs GEMA (4 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
+//       - GEMA had: 	 .Corrected             (Corrected_L2)
 	.Corrected             (Corrected_L2),
-	.ip_start_L_L2 (ip_start_L_L2),
 	.ip_end_L_L2 (ip_end_L_L2),
-	.ip_start_H_L2 (ip_start_H_L2),
 	.ip_end_H_L2 (ip_end_H_L2),
 	.ip_start_L2(ip_start_L2)
-//===== MCGEMA CHANGE #8 END =====
+//===== MCGEMA CHANGE #16 END =====
     );	
 
 Layer3 
@@ -599,10 +442,10 @@ Layer3
     L3
 	(.Clk                    (Clk),
 	 .Reset                  (Reset),
-//===== MCGEMA CHANGE #9 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted =====
+//===== MCGEMA CHANGE #17 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 //       - GEMA had: 	 //.Init                   (Init),
 	.Interrupt_L3          (Interrupt_L3),
-//===== MCGEMA CHANGE #9 END =====
+//===== MCGEMA CHANGE #17 END =====
 	 .HLDataSel              (HLDataSel),
 	 .Start                  (Start_L3),
 	 .LoadMB                 (LoadMB_L3),
@@ -643,14 +486,13 @@ Layer3
 	 .CorrectedPrediction_H  (Prediction_L3_H),
 	 .CorrectedArrayData     (CorrectedArrayData),
 	 .RangeViolation         (RangeViolation_L3),
-//===== MCGEMA CHANGE #10 START : MODIFIED vs GEMA (5 new line(s), replaces 1) — stage start/end handshake reported to the management layer (mc_top) =====
+//===== MCGEMA CHANGE #18 START : MODIFIED vs GEMA (4 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
 //       - GEMA had: 	 .Corrected              (Corrected_L3)
 	 .Corrected              (Corrected_L3),
-	 .Pip2					 (Pip2),
 	 .ip_start_L3			 (ip_start_L3),
 	 .ip_end_L_L3			 (ip_end_L_L3),
 	 .ip_end_H_L3			 (ip_end_H_L3)
-//===== MCGEMA CHANGE #10 END =====
+//===== MCGEMA CHANGE #18 END =====
     );
 
 
@@ -676,12 +518,8 @@ MemoryController
 	 .Read_H                 (Read_H),
 	 .Burst_L                (Burst_L),
 	 .Burst_H                (Burst_H),
-//===== MCGEMA CHANGE #11 START : MODIFIED vs GEMA (2 new line(s), replaces 2) — whitespace only: same code as GEMA, different spacing or blank lines =====
-//       - GEMA had: 	 //.FirstWord_L            (FirstWord_L),
-//       - GEMA had: 	 //.FirstWord_H            (FirstWord_H),
-	 // .FirstWord_L            (FirstWord_L),
-	 // .FirstWord_H            (FirstWord_H),
-//===== MCGEMA CHANGE #11 END =====
+	 //.FirstWord_L            (FirstWord_L),
+	 //.FirstWord_H            (FirstWord_H),
 	 .BurstEnd_L             (BurstEnd_L),
 	 .BurstEnd_H             (BurstEnd_H),
 	 .Writing_L              (Writing_L),

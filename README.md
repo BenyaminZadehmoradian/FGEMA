@@ -390,8 +390,11 @@ are not affected.
 
 ## The GEMA core files
 
-Each of the 16 GEMA core files in `rtl/` is marked against GEMA's original source
-(`hardware/ise-projects/gema-singlecore`) in the testbench style:
+Each of the 16 GEMA core files in `rtl/` is marked against GEMA's original source,
+[`GEMA_Core/`](GEMA_Core/) in this repository (2022-2023; the same files as the MCGEMMA
+repository's `hardware/rtl/`). The copy in
+`hardware/ise-projects/gema-singlecore` is not the reference, because it was changed in
+2025 for a layer-timing profiler. The marker style is the testbench style:
 
 ```
 //===== MCGEMA CHANGE #n START : MODIFIED vs GEMA (k new line(s), replaces m) — reason =====
@@ -402,27 +405,27 @@ Each of the 16 GEMA core files in `rtl/` is marked against GEMA's original sourc
 
 * Change #1 is the file header.
 * Every other change carries its reason, and every GEMA line it replaced or removed is
-  quoted in full. Whitespace-only differences are marked too, as "whitespace only".
+  quoted in full.
+* Whitespace is not a change: lines that differ from GEMA only in spacing or blank lines
+  carry GEMA's exact text, so they have no marker.
 * If you delete the new lines and un-comment the `- GEMA had:` lines, you get GEMA's
   file back byte for byte (line endings normalized CRLF -> LF). This was checked for all
   16 files.
 
-| File | Changes | of which whitespace only |
-|---|---|---|
-| LISA.v | 12 | 4 |
-| LISA_Datapath.v | 10 | 4 |
-| Layer0.v | 13 | 2 |
-| Layer1.v | 16 | 1 |
-| Layer2.v | 12 | 1 |
-| Layer3.v | 9 | 0 |
-| Prediction.v | 21 | 0 |
-| PredictionCorrection.v | 6 | 1 |
-| PredictionCorrection_L3.v | 3 | 0 |
-| ReadChunkHandling.v | 8 | 1 |
-| MemRangeDetrmination.v | 1 | 0 |
-| MemRangeDetermination_L3.v | 2 | 1 |
-| LISA_Controller.v, PredictionBlock.v, MemoryController.v, RightMost.v | 0 | - |
-| **total** | **113** | **15** |
+| File | Changes |
+|---|---|
+| LISA.v | 12 |
+| LISA_Datapath.v | 17 |
+| Layer0.v | 16 |
+| Layer1.v | 16 |
+| Layer2.v | 16 |
+| Layer3.v | 8 |
+| Prediction.v | 3 |
+| PredictionCorrection.v | 3 |
+| PredictionCorrection_L3.v | 3 |
+| ReadChunkHandling.v | 7 |
+| LISA_Controller.v, PredictionBlock.v, MemoryController.v, RightMost.v, MemRangeDetrmination.v, MemRangeDetermination_L3.v | 0 |
+| **total** | **101** |
 
 What the changes do, in groups:
 
@@ -435,23 +438,29 @@ What the changes do, in groups:
    state until the shared memory is granted. `Interrupt_per` does the same before
    prefetching. In this configuration the memory ports are tagged and
    `Interrupt_L3`/`Interrupt_per` are tied low.
-3. **Handshakes to the management layer.**
-   * `ip_start/ip_end` per layer and lane replace GEMA's `Search` ports and per-layer
-     `End` strobes.
+3. **Reports to the management layer.** GEMA has no such outputs; all are added.
+   * `ip_start_Lk` (layer k starts, once per chunk) and `ip_end` (per lane, when the
+     lane is corrected) drive the layer arbiters.
    * `Switch_start/Switch_end` mark the change from E-RMI to prefetching.
-   * `Req` raises a resource request.
-   * `Pip1` tells the staggered start that layer 1 has started.
+   * `L1_SearchStart` (one clock when layer 1 starts its search) tells the staggered
+     start that the next core may start.
 4. **One extra state.** `ReadChunkHandling` waits in a new state `4'b1001` before it
    starts prefetching (it leaves when `Interrupt_per` is low), instead of going straight
    to `4'b0111`. This costs one clock per switch to prefetching.
-5. **Declarations only** (IMP-IMPLICIT-01). Nets that GEMA used without declaring them
-   are declared, as the 1-bit wires Verilog already inferred.
-6. `begin/end` added around branches, and commented-out GEMA lines removed. No effect.
+
+On 2026-11-28 everything without a user was removed: the parameters `AIW`, `MW_out`,
+`BW_out`; `PredictionCorrection`'s `ip_start` (always 0) with its chain up to mc_top;
+`Pip2`, `Req`, `Req_p` (debug outputs only) and the `begin/end` added for them; the
+`ArrayReady_L/H` and `FirstWord_L/H` connections GEMA leaves open; the implicit-net
+declarations; whitespace differences. `Pip1` was renamed `L1_SearchStart`. The simulation
+is unchanged: 49,614 clocks, 500 of 500 reads equal to GEMA. Details:
+[docs/modules/gema_core.md](docs/modules/gema_core.md).
 
 The management layer files (`mc_*.v`) and `impl/mc_pins.v` are new; GEMA has no
 counterpart of them.
 
-The CoreGen IP cores are the following:
+The CoreGen IP cores are the following (GEMA's original source tree has no IP cores, so
+they are compared with GEMA's ISE project `gema-singlecore/ipcore_dir`):
 * **Wrappers (`sim/ip/*.v`) and ROM contents (`*.mif`):** byte-identical to GEMA's.
 * **Netlists (`impl/ip/*.ngc`):** regenerated from GEMA's CoreGen settings (`.xco`). The one exception is in `Layer3_Array_L`: three
   power-estimation fields (`port_b_clock`, `port_b_enable_rate`, `port_b_write_rate`),
@@ -461,7 +470,10 @@ The CoreGen IP cores are the following:
 
 `sim/tb_fgema.v` starts from GEMA's own single-core testbench (`LISA_TB.v`, 903
 lines). Every line outside the change markers is that file byte for byte (line
-endings normalized from CRLF to LF). Every edit is inside a marker:
+endings normalized from CRLF to LF). The reference is the `LISA_TB.v` of GEMA's ISE
+project `hardware/ise-projects/gema-singlecore` (2025-08-11): no testbench from the time of
+GEMA's original source (2022-2023) exists, and the other copies (`GEMA_Core/LISA_TB.v`,
+`hardware/rtl/legacy/` of MCGEMMA) are 2024-2025 variants too. Every edit is inside a marker:
 
 ```
 //===== MCGEMA CHANGE #n START : MODIFIED vs GEMA (k new line(s), replaces m) — reason =====

@@ -1,11 +1,11 @@
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
 // ReadChunkHandling.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
 // Every line outside the numbered change markers is GEMA's own ReadChunkHandling.v
-// (hardware/ise-projects/gema-singlecore) byte for byte, line endings normalized CRLF -> LF.
+// (GEMA_Core/ in this repo, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
 // Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
 // lines an edit replaced or removed, so removing the new lines and un-commenting them gives
-// GEMA's file back exactly. Changes #2..#9 below.
-// The changes only reshape the interface (shared layer memories, stall and handshake ports).
+// GEMA's file back exactly. Changes #2..#8 below.
+// The changes add the stage-switch report and one wait state (4'b1001) before prefetching.
 //===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
 
@@ -21,7 +21,7 @@ module ReadChunkHandling
 	  (input                 Clk,
 	   input                 Reset,
 	   input                 Start,
-//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (1 line(s)) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted =====
+//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 	   input                 Interrupt_per,
 //===== MCGEMA CHANGE #2 END =====
 	   input                 InputDataReady,
@@ -54,7 +54,7 @@ module ReadChunkHandling
 	   output reg            False,
 	   output reg            Done,
 	   output                ZeroInvalidNTs,
-//===== MCGEMA CHANGE #3 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — stage-switch handshake (E-RMI <-> prefetching) =====
+//===== MCGEMA CHANGE #3 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
 //       - GEMA had: 	   output                HLDataSel
 	   output                HLDataSel,
 	   output reg Switch_start
@@ -376,12 +376,12 @@ else
 
 end
 
-//===== MCGEMA CHANGE #4 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted =====
+//===== MCGEMA CHANGE #4 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 //       - GEMA had: always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroReads, EqualRange, OneDifference, PredictionDone, InputDataReady) begin
 always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroReads, EqualRange, OneDifference, PredictionDone, InputDataReady, Interrupt_per) begin
 //===== MCGEMA CHANGE #4 END =====
 
-//===== MCGEMA CHANGE #5 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stage-switch handshake (E-RMI <-> prefetching) =====
+//===== MCGEMA CHANGE #5 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
 //       - GEMA had: 	{StartProcess,Init,InputDataReceived,Finish,True,False,StartDataFetching,PredictionState,Done,Load,LoadLHAD,LoadD,LoadInfo,DecC,Inc,DecR,NumSel,LoadOut} <= {18{1'b0}};
 	{StartProcess,Init,InputDataReceived,Finish,True,False,StartDataFetching,PredictionState,Done,Load,LoadLHAD,LoadD,LoadInfo,DecC,Inc,DecR,NumSel,LoadOut,Switch_start} <= {19{1'b0}};
 //===== MCGEMA CHANGE #5 END =====
@@ -448,9 +448,8 @@ always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroR
 				N_State <= 4'b0001;
 			end
 			else if((OneDifference|EqualRange)&(~LastChunk)) begin
-//===== MCGEMA CHANGE #6 START : MODIFIED vs GEMA (3 new line(s), replaces 1) — stage-switch handshake (E-RMI <-> prefetching); resource request raised toward the management layer (mc_top) =====
+//===== MCGEMA CHANGE #6 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
 //       - GEMA had: 				StartDataFetching <= 1'b1;
-				//Req_p <= 1'b1;
 				Switch_start      <= 1'b1;
 				//StartDataFetching <= 1'b1;
 //===== MCGEMA CHANGE #6 END =====
@@ -485,7 +484,7 @@ always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroR
 			DecC              <= 1'b1;
 			N_State           <= 4'b0011;
 		end
-//===== MCGEMA CHANGE #8 START : ADDED vs GEMA (10 line(s)) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted =====
+//===== MCGEMA CHANGE #8 START : ADDED vs GEMA (10 line(s)) — new wait state 4'b1001 before prefetching: it holds while Interrupt_per = 1 (stall from mc_top), then starts data fetching and goes to 4'b0111 as GEMA does =====
 		///////////////////////////////////////
 		4'b1001: begin
 			if (Interrupt_per) begin
@@ -498,9 +497,6 @@ always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroR
 		///////////////////////////////////////
 //===== MCGEMA CHANGE #8 END =====
 		4'b0111: begin
-//===== MCGEMA CHANGE #9 START : ADDED vs GEMA (1 line(s)) — whitespace only: same code as GEMA, different spacing or blank lines =====
-			
-//===== MCGEMA CHANGE #9 END =====
 			PredictionState <= 1'b1;
 			if (PredictionDone) begin
 				DecR    <= 1'b1;
