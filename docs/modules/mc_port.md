@@ -18,38 +18,38 @@ Six instances exist in the RTL; **four are active** in this build:
 
 | instance | mc_top line | N | AW / DW | HAS_BURST | serves | drives |
 |---|---|---|---|---|---|---|
-| `port_ti_l` | `mc_top.v:953-981` | 4 (= NC) | 24 / 24 | 0 | L lane of every core, transformed index (IIT) reads | IIT interface L (pins `ti_l_*`, "IIT Interface L" in Fig. 1) |
-| `port_ti_h` | `mc_top.v:984-1012` | 4 | 24 / 24 | 0 | H lane of every core, IIT reads | IIT interface H (pins `ti_h_*`, "IIT Interface H" in Fig. 1) |
+| `port_ti_l` | `mc_top.v:951-979` | 4 (= NC) | 24 / 24 | 0 | L lane of every core, transformed index (IIT) reads | IIT interface L (pins `ti_l_*`, "IIT Interface L" in Fig. 1) |
+| `port_ti_h` | `mc_top.v:982-1010` | 4 | 24 / 24 | 0 | H lane of every core, IIT reads | IIT interface H (pins `ti_h_*`, "IIT Interface H" in Fig. 1) |
 | `g_pool.pool/chan_a` | `mc_portpool.v:653-667` | 8 (= 2·NC) | 25 / 66 | 1 | both lanes of cores 0-1 | DRAM channel 1 (L) (pins `gen_l_*`, `Burst_L`, `BurstEnd_L`, `FirstWord_L`) |
 | `g_pool.pool/chan_b` | `mc_portpool.v:669-684` | 8 | 25 / 66 | 1 | both lanes of cores 2-3 | DRAM channel 2 (H) (pins `gen_h_*`, `Burst_H`, `BurstEnd_H`, `FirstWord_H`) |
-| `port_gen_l`, `port_gen_h` | `mc_top.v:886-914`, `943-971` | 4 | 25 / 66 | 1 | - | nothing: with `POOL = 1` their `c_read` and `m_ready` are tied 0 (`mc_top.v:895, 906, 931, 942`) and the pin muxes select the pool (`mc_top.v:1054-1066`); they are absent from the MAP report |
+| `port_gen_l`, `port_gen_h` | `mc_top.v:884-912`, `943-971` | 4 | 25 / 66 | 1 | - | nothing: with `POOL = 1` their `c_read` and `m_ready` are tied 0 (`mc_top.v:893, 904, 929, 940`) and the pin muxes select the pool (`mc_top.v:1052-1064`); they are absent from the MAP report |
 
 The pool instances are described from the pool's side in [mc_portpool.md](mc_portpool.md). Below,
 `port_ti_l` is the example; `port_ti_h` is the same with `_H` / `ti_h_*`. In
 [Fig. 1](../fgema_architecture.png) the IIT ports are the two ports to "IIT Interface L" and "IIT Interface H".
 
-`port_ti_l` connections (`rtl/mc_top.v:959-981`):
+`port_ti_l` connections (`rtl/mc_top.v:957-979`):
 
 | signal in mc_top | port | note |
 |---|---|---|
 | `own_L3` | `own` | layer-3 token from mc_layer_arb; **ignored** in the tagged branch |
-| `TIAddressReg_L_v` [4×24] | `c_addr` | from the cores (`mc_top.v:1616`) |
-| `ReadTI_L_v` [4] | `c_read` | from the cores (`mc_top.v:1630`) |
+| `TIAddressReg_L_v` [4×24] | `c_addr` | from the cores (`mc_top.v:1614`) |
+| `ReadTI_L_v` [4] | `c_read` | from the cores (`mc_top.v:1628`) |
 | `{NC{1'b0}}`, `{NC{1'b1}}`, `{NC{1'b0}}` | `c_burst`, `c_bend`, `c_first` | constants (IIT reads have no burst) |
-| `TIReady_L_v` -> `TIReady_L_c` (`mc_top.v:1472`) | `c_ready` | to the cores' `TIReady_L` (`mc_top.v:1547`) |
-| `TransformedIndex_L_v` -> `TransformedIndex_L_c` (`mc_top.v:1476`) | `c_data` | to the cores (`mc_top.v:1556`) |
+| `TIReady_L_v` -> `TIReady_L_c` (`mc_top.v:1470`) | `c_ready` | to the cores' `TIReady_L` (`mc_top.v:1545`) |
+| `TransformedIndex_L_v` -> `TransformedIndex_L_c` (`mc_top.v:1474`) | `c_data` | to the cores (`mc_top.v:1554`) |
 | pin `ti_l_addr`, `ti_l_en` | `m_addr`, `m_read` | to IIT interface L |
 | `ti_l_burst_unused`, `ti_l_bend_unused`, `ti_l_first_unused` | `m_burst`, `m_bend`, `m_first` | left open |
 | pin `ti_l_ready`, `ti_l_data` | `m_ready`, `m_data` | from IIT interface L |
 | `ti_l_no_token`, `ti_l_cand`, `ti_l_grant`, `ti_l_ansaddr` | `no_token`, `cand_o`, `grant_o`, `ans_addr` | not read anywhere |
-| `ti_l_idle` | `idle` | constant 0; goes into `mem_port_idle` (`mc_top.v:720`) |
+| `ti_l_idle` | `idle` | constant 0; goes into `mem_port_idle` (`mc_top.v:718`) |
 | `{NC{1'b1}}`, `{NC{1'b0}}` | `peer_cand`, `peer_grant` | pairing unused |
 
 ## Parameters
 
 | parameter | value in this build (IIT / pool) | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 / 8 | number of requesters | `NC` (`mc_top.v:953`) / `R = 2*NC` (`mc_portpool.v:653`) |
+| `N` | 4 / 8 | number of requesters | `NC` (`mc_top.v:951`) / `R = 2*NC` (`mc_portpool.v:653`) |
 | `AW` | 24 / 25 | address width | `MIW` / `MIW+1` |
 | `DW` | 24 / 66 | data width | `MIW` / `ADW` |
 | `PREEMPT` | 1 / 1 | selects the untagged branch `g_preempt` vs `g_plain`; **no effect** when `TAGGED = 1` | mc_top `PREEMPT` / pool constant |
@@ -371,7 +371,7 @@ See [Fig. 41](fig41_mc_port_timing.png).
 * Not built: `g_plain`, `g_preempt`, `g_ba`, `g_gdup`, `g_ahi`, `g_bendinj`, the `LOCK >= 2`
   bookkeeping. `follow` (PAIR = 2) and `xcl` (PAIR = 3) are constant 0.
 * No effect: `own` input, `PREEMPT`, `QUIET`, `blk_v`/`blk_id` (lock off), `no_token`, `cand_o`,
-  `grant_o`, `idle` (constant 0). `idle` of the IIT ports feeds `mem_port_idle` (`mc_top.v:720`),
+  `grant_o`, `idle` (constant 0). `idle` of the IIT ports feeds `mem_port_idle` (`mc_top.v:718`),
   so that signal is constant 0 in this build.
 * IIT ports: `c_burst = 0`, `c_bend = 1`, `c_first = 0` (constants), `m_burst`, `m_bend`, `m_first`
   open; `ans_addr` unused. Pool ports: `c_first = 0`, so `FirstWord_L/H` = 0.

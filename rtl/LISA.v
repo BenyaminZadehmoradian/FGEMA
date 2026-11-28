@@ -1,7 +1,7 @@
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
 // LISA.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
 // Every line outside the numbered change markers is GEMA's own LISA.v
-// (GEMA_Core/ in this repo, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
+// (MCGEMMA repo, hardware/rtl, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
 // Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
 // lines an edit replaced or removed, so removing the new lines and un-commenting them gives
 // GEMA's file back exactly. Changes #2..#13 below.
@@ -157,10 +157,7 @@ module LISA
 	  output                  Finish,
 	  output                  True,
 	  output                  False,
-//===== MCGEMA CHANGE #7 START : MODIFIED vs GEMA (16 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters; stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter; L1_SearchStart: one-clock pulse when layer 1 starts its search; mc_start uses it for the staggered start of the next core =====
-//       - GEMA had: 	  output                  Done
-	output                  Done, 
-	output				    L1_SearchStart,   
+//===== MCGEMA CHANGE #7 START : ADDED vs GEMA (14 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it; stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
 	output ip_end_L_L0,
 	output ip_end_H_L0,
 	output ip_end_L_L1,
@@ -174,8 +171,9 @@ module LISA
 	output Switch_end,
 	output ip_start_L3,
 	output ip_end_L_L3,
-	output ip_end_H_L3
+	output ip_end_H_L3,
 //===== MCGEMA CHANGE #7 END =====
+	  output                  Done
     );
 
 wire Init;
@@ -402,10 +400,7 @@ LISA_Datapath
 	  .Corrected_L3       (Corrected_L3),
 	  .CorrectedArrayData (CorrectedArrayData),
 	  .Next_Low           (Low),
-//===== MCGEMA CHANGE #10 START : MODIFIED vs GEMA (14 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters; L1_SearchStart: one-clock pulse when layer 1 starts its search; mc_start uses it for the staggered start of the next core =====
-//       - GEMA had: 	  .Next_High          (High)
-	.Next_High          (High),
-	.L1_SearchStart				(L1_SearchStart),
+//===== MCGEMA CHANGE #10 START : ADDED vs GEMA (12 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
 	.ip_end_L_L0 (ip_end_L_L0),
 	.ip_end_H_L0 (ip_end_H_L0),
 	.ip_end_L_L1 (ip_end_L_L1),
@@ -417,8 +412,9 @@ LISA_Datapath
 	.ip_start_L2 (ip_start_L2),
 	.ip_start_L3			 (ip_start_L3),
 	.ip_end_L_L3			 (ip_end_L_L3),
-	.ip_end_H_L3			 (ip_end_H_L3)
+	.ip_end_H_L3			 (ip_end_H_L3),
 //===== MCGEMA CHANGE #10 END =====
+	  .Next_High          (High)
     );
 
 ReadChunkHandling
@@ -466,11 +462,10 @@ ReadChunkHandling
 	   .False                 (False_R),
 	   .Done                  (Done),
 	   .ZeroInvalidNTs        (ZeroInvalidNTs),
-//===== MCGEMA CHANGE #12 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
-//       - GEMA had: 	   .HLDataSel             (HLDataSel)
-	.HLDataSel             (HLDataSel),
-	.Switch_start          (Switch_start)
+//===== MCGEMA CHANGE #12 START : ADDED vs GEMA (1 line(s)) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
+	.Switch_start          (Switch_start),
 //===== MCGEMA CHANGE #12 END =====
+	   .HLDataSel             (HLDataSel)
 	   );
 
 Prediction
@@ -519,11 +514,10 @@ Prediction
 	  .PredictionDone        (PredictionDone),
 	  .True                  (True_P),
 	  .False                 (False_P),
-//===== MCGEMA CHANGE #13 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
-//       - GEMA had: 	  .Finish                (Finish_P)
-	.Finish                (Finish_P),
-	.Switch_end            (Switch_end)
+//===== MCGEMA CHANGE #13 START : ADDED vs GEMA (1 line(s)) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
+	.Switch_end            (Switch_end),
 //===== MCGEMA CHANGE #13 END =====
+	  .Finish                (Finish_P)
 	 );
 
 	 

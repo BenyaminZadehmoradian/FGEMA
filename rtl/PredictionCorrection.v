@@ -1,7 +1,7 @@
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
 // PredictionCorrection.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
 // Every line outside the numbered change markers is GEMA's own PredictionCorrection.v
-// (GEMA_Core/ in this repo, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
+// (MCGEMMA repo, hardware/rtl, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
 // Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
 // lines an edit replaced or removed, so removing the new lines and un-commenting them gives
 // GEMA's file back exactly. Changes #2..#4 below.
@@ -52,11 +52,10 @@ module PredictionCorrection #(parameter ADW = 66, parameter AIW = 17, parameter 
 	 output reg [AIW-1:0] CorrectedPrediction,
 	 output reg [ADW-1:0] CorrectedArrayData_Out,
 	 output reg           RangeViolation,
-//===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
-//       - GEMA had: 	 output reg           Corrected
-	 output reg           Corrected,
-	 output reg ip_end
+//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (1 line(s)) — ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+	 output reg ip_end,
 //===== MCGEMA CHANGE #2 END =====
+	 output reg           Corrected
     );
 
 
@@ -291,9 +290,9 @@ end
 
 always @ (P_State, Start, StopSearch, CorrectPrediction, RangeVio, P_RangeVio, HighReady, RangeReady) begin
 
-//===== MCGEMA CHANGE #3 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
-//       - GEMA had: 	{ReadPrediction,ReadData,LoadPD,Search,LoadRange,RangeSel,ArrayDataSel,AddressSel,LoadOut,ReadNext_MB,Corrected,RangeViolation,SelNextArrayData,LoadCD,DetermineRange,LoadArrayData,LoadSP} <= {17{1'b0}};
-	{ReadPrediction,ReadData,LoadPD,Search,LoadRange,RangeSel,ArrayDataSel,AddressSel,LoadOut,ReadNext_MB,Corrected,RangeViolation,SelNextArrayData,LoadCD,DetermineRange,LoadArrayData,LoadSP,ip_end} <= {18{1'b0}};
+	{ReadPrediction,ReadData,LoadPD,Search,LoadRange,RangeSel,ArrayDataSel,AddressSel,LoadOut,ReadNext_MB,Corrected,RangeViolation,SelNextArrayData,LoadCD,DetermineRange,LoadArrayData,LoadSP} <= {17{1'b0}};
+//===== MCGEMA CHANGE #3 START : ADDED vs GEMA (1 line(s)) — ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+	ip_end <= 1'b0;
 //===== MCGEMA CHANGE #3 END =====
 	
 	case(P_State)
@@ -399,7 +398,7 @@ always @ (P_State, Start, StopSearch, CorrectPrediction, RangeVio, P_RangeVio, H
 		N_State     <= 4'b1010;
 	end
 	4'b1010: begin
-//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (1 line(s)) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
+//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (1 line(s)) — ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
 		ip_end <= 1'b1;
 //===== MCGEMA CHANGE #4 END =====
 		Corrected <= 1'b1;

@@ -119,7 +119,7 @@ configuration.
 | `POOLHOLDFIX` | 1 | merged H-lane word held until its next Ready | default (set in this copy) | active |
 | `POOLGRANTDUP` | 0 | extra grant-decode copies | default | 0 |
 | `PORTRANDFIRST` | 0 | random reads win over bursts | default | 0 |
-| `STAGGER` | 0 | extra hold of core i's first start, i × STAGGER cycles | default | 0: core i starts on L1_SearchStart of core i-1 only |
+| `STAGGER` | 0 | extra hold of core i's first start, i × STAGGER cycles | default | 0: core i starts on ip_start_L1 of core i-1 only |
 | `ARRAYREG` | 0 | register on the shared layer-1 array | default | not built |
 | `ARRAYDUP` | 0 | second copy of the layer-1 array | default | not built |
 | `PAIR` | 0 | gen_l leads / gen_h follows | default | only `port_gen_l/h` (disabled) |
@@ -193,7 +193,7 @@ The host presents `N`, `NumOfReads`, `NumOfChunks`, `NInvalidBits` and holds `cf
 transfer happens on a clock edge where `cfg_valid && cfg_ready`. `cfg_ready` is high only while every
 buffer is empty (`buf_cfg_ready`), no error record stands and no result is waiting:
 
-`rtl/mc_top.v:516-531`
+`rtl/mc_top.v:514-529`
 
 ```verilog
     assign cfg_ready  = (&buf_cfg_ready) && !err_valid_r && !result_valid;
@@ -219,7 +219,7 @@ length on the same edge or none does. The cores read only the latched `cfg_*_q` 
 (lines 1571-1574). A length of 0 or more than `BUFDEPTH` is judged twice: by each buffer (its
 `cfg_error`) and in `mc_top` for the error record:
 
-`rtl/mc_top.v:538-539`
+`rtl/mc_top.v:536-537`
 
 ```verilog
     wire cfg_bad_len = (NumOfChunks == {NBNC{1'b0}}) ||
@@ -239,7 +239,7 @@ package's simulation the length is always 49, so the error path is never exercis
 (`buf_sel`, one-hot) and moves on to the next buffer, round robin, when the selected buffer reports
 that a whole read is in (`advance` = OR of the `wr_last` pulses):
 
-`rtl/mc_top.v:464-473`
+`rtl/mc_top.v:462-471`
 
 ```verilog
     mc_sched #(.N(NC)) sched (
@@ -257,7 +257,7 @@ that a whole read is in (`advance` = OR of the `wr_last` pulses):
 Each buffer is written only when it is selected (`wr_en = fill_valid & buf_sel[bi]`) and records the
 read number `read_seq` with the read. `read_seq` counts whole reads in the order they are admitted:
 
-`rtl/mc_top.v:412-416`
+`rtl/mc_top.v:410-414`
 
 ```verilog
     reg [RDIW-1:0] read_seq;
@@ -269,7 +269,7 @@ read number `read_seq` with the read. `read_seq` counts whole reads in the order
 
 The buffer side of the instance (the read port faces the core):
 
-`rtl/mc_top.v:619-641`
+`rtl/mc_top.v:617-639`
 
 ```verilog
                 .wr_en      (fill_valid & buf_sel[bi]),
@@ -309,7 +309,7 @@ With `PIPEFEED` = 1 the chunk and its valid reach the core one clock later. The 
 cleared in the cycle after the core's acknowledge, so the core never sees the chunk it has just taken
 as still valid:
 
-`rtl/mc_top.v:426-442`
+`rtl/mc_top.v:424-440`
 
 ```verilog
     wire [NC*DW-1:0] buf_data_c;
@@ -335,7 +335,7 @@ The valid that the core finally sees, `InputDataReady_v`, is also withheld while
 result is still waiting in `mc_result` (`result_queued`); `finish_q` covers the extra clock of the
 PIPEFIN register and is 0 here (line 718). `release_v` is the raw `Finish_v` because `PIPEFIN` < 2:
 
-`rtl/mc_top.v:457-459`
+`rtl/mc_top.v:455-457`
 
 ```verilog
     assign InputDataReady_v = buf_valid_c & ~(result_queued | finish_q);
@@ -350,17 +350,17 @@ read prevents that. In Fig. 21(b) the gate is visible in cycle 2456.
 ### 4. Start
 
 `mc_start` releases each core exactly once. Core 0 starts when its buffer is ready; core i starts
-when core i-1 raises `L1_SearchStart` (it has reached layer 1). `rearm` is tied to 0 on purpose: GEMA's
+when core i-1 raises `ip_start_L1` (it has reached layer 1). `rearm` is tied to 0 on purpose: GEMA's
 `Start` is a one-time release, after which the core's `ReadChunkHandling` asks for every chunk by
 itself (comment at lines 674-679).
 
-`rtl/mc_top.v:649-662`
+`rtl/mc_top.v:647-660`
 
 ```verilog
     mc_start #(.N(NC), .STAGGER(STAGGER)) starter (
         .Clk(Clk), .Reset(Reset),
         .input_ready (buf_ready[0]),
-        .l1_search_start (L1_SearchStart_v),
+        .l1_start (ip_start_L1_v),
         // Tied off, deliberately. The external Start is a ONE-TIME release:
         // it feeds ReadChunkHandling, which then drives StartProcess into the
         // controller for every chunk on its own. `Controller.P_State = 0000`
@@ -382,10 +382,10 @@ and `InputData`; the memory answers (`Ready_L/H`, `TIReady_L/H`, `MemData_L/H`,
 the broadcast answers of the shared memories (`ArrayData_*`, `NextLayer_*`); and on the output side
 the core's memory addresses and strobes, its shared-memory addresses and read enables, its result
 (`OutLow`, `OutHigh`, `True`, `False`, `ChunkCounter`, `Finish`) and its handshakes (`ip_start_*`,
-`ip_end_*`, `Switch_start/end`, `L1_SearchStart`). Every per-core output is a slice `[gi*W +: W]` of a packed
+`ip_end_*`, `Switch_start/end`). Every per-core output is a slice `[gi*W +: W]` of a packed
 `_v` vector.
 
-`rtl/mc_top.v:1534-1553`
+`rtl/mc_top.v:1532-1551`
 
 ```verilog
         for (gi = 0; gi < NC; gi = gi + 1) begin : cores
@@ -419,7 +419,7 @@ For every core the payload is packed as {read id, ChunkCounter, OutLow, OutHigh,
 (74 bits). The read id comes from the core's buffer (`buf_rd_id`), so a result names the read it
 answers:
 
-`rtl/mc_top.v:665-675`
+`rtl/mc_top.v:663-673`
 
 ```verilog
     wire [NC*RW-1:0] result_payload;
@@ -438,7 +438,7 @@ answers:
 With `PIPEFIN` = 0 the `g_nopipefin` branch passes `Finish_v` and the payload straight to
 `mc_result` and ties `finish_q` to 0:
 
-`rtl/mc_top.v:694-698`
+`rtl/mc_top.v:692-696`
 
 ```verilog
         end else begin : g_nopipefin
@@ -448,7 +448,7 @@ With `PIPEFIN` = 0 the `g_nopipefin` branch passes `Finish_v` and the payload st
         end
 ```
 
-`rtl/mc_top.v:701-713`
+`rtl/mc_top.v:699-711`
 
 ```verilog
     wire [RW-1:0]    result_word;
@@ -479,7 +479,7 @@ arbiter and eight address muxes. The core asks for layer k with `ip_start_L<k>`;
 requesters with `Interrupt_L<k>`; the join releases the layer only after both lanes have ended
 (`ip_end_L_L<k>` and `ip_end_H_L<k>` arrive on different clocks):
 
-`rtl/mc_top.v:728-752`
+`rtl/mc_top.v:726-750`
 
 ```verilog
     wire [NC-1:0] own_L0;
@@ -523,7 +523,7 @@ is tested by `sim/unit/tb_relfin.v` ([mc_layer_arb.md](mc_layer_arb.md), "Verifi
 The owner's address, read enable and next-model index go through `mc_mux` (an AND-OR mux that gives
 zero when nobody owns the layer):
 
-`rtl/mc_top.v:1104-1108`
+`rtl/mc_top.v:1102-1106`
 
 ```verilog
     // the owning core's word reaches the memory; nobody owning drives zero
@@ -537,7 +537,7 @@ Port A of each dual-port ROM carries the low lane and port B the high lane, beca
 both lanes at once (comment at lines 1176-1179). The answer (`ArrayData_*`, `NextLayer_*`) goes to all
 cores; only the owner uses it:
 
-`rtl/mc_top.v:1160-1164`
+`rtl/mc_top.v:1158-1162`
 
 ```verilog
     Layer0_DataStructure L0_DS (
@@ -563,7 +563,7 @@ Layer 3's data (`Layer3_DS_L/H`) stays inside each core (2 RAMB36 per core); onl
 
 `join_L3` and `arb_L3` are still instantiated, but with `TAGGED` = 1 their stall is not used:
 
-`rtl/mc_top.v:823-838`
+`rtl/mc_top.v:821-836`
 
 ```verilog
     wire [NC-1:0] arb_L3_stall;
@@ -596,7 +596,7 @@ output, XST reports `arb_L3`'s outputs as loadless and the instance is removed; 
 All four `mc_port` instances are elaborated. With `POOL` = 1 the two genome ports get `c_read` = 0
 and `m_ready` = 0, so they never issue and never answer:
 
-`rtl/mc_top.v:892-907`
+`rtl/mc_top.v:890-905`
 
 ```verilog
         .Clk(Clk), .Reset(Reset),
@@ -623,7 +623,7 @@ DRAM channel 1 (L) (`gen_l_*`, `Burst_L` ...), and cores 2-3 use channel B, DRAM
 (`gen_h_*`): `mc_portpool.v:355` sets `ONA = (g < SPLIT)` with `SPLIT = (N+1)/2`. When both lanes of
 a core want the same word in the same cycle, the word is fetched once (README, "Configuration"):
 
-`rtl/mc_top.v:1023-1042`
+`rtl/mc_top.v:1021-1040`
 
 ```verilog
         if (POOL) begin : g_pool
@@ -650,7 +650,7 @@ a core want the same word in the same cycle, the word is fetched once (README, "
 
 The pins take the pool side, and the cores take the pool's answers:
 
-`rtl/mc_top.v:1054-1066`
+`rtl/mc_top.v:1052-1064`
 
 ```verilog
     assign Ready_L_v    = POOL ? pool_l_ready : Ready_L_port;
@@ -668,7 +668,7 @@ The pins take the pool side, and the cores take the pool's answers:
     assign FirstWord_H  = POOL ? pool_b_first : FirstWord_H_pt;
 ```
 
-`rtl/mc_top.v:1096-1101`
+`rtl/mc_top.v:1094-1099`
 
 ```verilog
         end else begin : g_nolanemerge
@@ -700,7 +700,7 @@ file is unchanged:
     output  [NC*(MIW)-1:0]         OutHigh_v,
 ```
 
-`rtl/mc_top.v:210-215`
+`rtl/mc_top.v:209-214`
 
 ```verilog
 `ifdef MCGEMA_NO_DEBUG_PORTS
@@ -714,13 +714,13 @@ file is unchanged:
 `build.sh` sets the macro (`-define {MCGEMA_NO_DEBUG_PORTS}`); `sim/run_sim.sh nodebug` simulates
 the same RTL and gives the same 49,614 cycles (README, section 1). The testbench does not use the
 debug vectors in either variant. Some of them are used inside `mc_top` (for example `Finish_v`,
-`InputDataReceived_v`, `L1_SearchStart_v`, `ip_start_*`), so they are real nets in both variants; only their
+`InputDataReceived_v`, `ip_start_*`), so they are real nets in both variants; only their
 connection to a port goes away. 466 functional pins + 368 debug bits would be 834 IOBs, more than the
 500 of the package.
 
 ### 11. Simulation-only checks and elaboration guards
 
-`rtl/mc_top.v:578-587`
+`rtl/mc_top.v:576-585`
 
 ```verilog
     // synthesis translate_off
@@ -735,7 +735,7 @@ connection to a port goes away. 466 functional pins + 368 debug bits would be 83
     // synthesis translate_on
 ```
 
-`rtl/mc_top.v:250-254`
+`rtl/mc_top.v:248-252`
 
 ```verilog
     generate
@@ -753,7 +753,11 @@ stops with its name as the message (lines 271-297).
 Fig. 20 shows the life of read 0 from the configuration to its result; Fig. 21 shows the same read
 at cycle level when it enters and when it leaves. All numbers come from an ISim run of this
 package's testbench (same RTL and data as `sim/run_sim.sh`) with a probe module that only prints
-`mc_top` signals; the run ended with the same `ALL PASS (500 results, 49614 clocks)`. Cycle N is the
+`mc_top` signals; the run ended with the same `ALL PASS (500 results, 49614 clocks)`. This run
+predates 2026-11-28, when the staggered start was moved from `Pip1` to `ip_start_L1`: since then
+cores 1-3 start two clocks earlier (cycles 93, 144, 190, measured), while core 0 starts at the
+same cycle 56 and the run ends at the same 49,614 clocks; the later core-0 cycles below were not
+measured again. Cycle N is the
 clock period that starts at rising edge N of the testbench counter `ccc` (README, "How the cycle count
 is measured"). A register written on edge N shows its new value in cycle N.
 
@@ -778,7 +782,7 @@ is measured"). A register written on edge N shows its new value in cycle N.
 | 62 | | core 0 `ip_start_L0` | |
 | 65-92 | | `own_L0_sh` = 0001: core 0 owns layer 0 (the arbiter grants one cycle after the request) | |
 | 92 / 93-120 | | `ip_start_L1` / owns layer 1 | |
-| 94 | | core 0 `L1_SearchStart`; core 1 is started in cycle 95 | |
+| 92 | | core 0 `ip_start_L1`; core 1 is started in cycle 93 | |
 | 122 / 123-147 | | `ip_start_L2` / owns layer 2 | |
 | 151-243 | | layer 3: genome reads of both lanes on DRAM channel 1 (cycles 151-217), `CorrectedChunk` in cycle 240 | `gen_l_en` pulses |
 | 242 ... 2147 | | chunks 2-14 go through E-RMI the same way; chunk handshakes are 137-184 cycles apart (58, 242, 409, ..., 2147) | |

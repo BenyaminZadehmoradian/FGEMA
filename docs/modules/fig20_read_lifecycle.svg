@@ -116,12 +116,12 @@
 <line x1="327.9" y1="294" x2="327.9" y2="316" stroke="#bf9000" stroke-width="2"/>
 <text x="330.9" y="304.0" font-size="9" text-anchor="start" fill="#bf9000" font-weight="bold">start[0] 56</text>
 <line x1="399.5" y1="294" x2="399.5" y2="316" stroke="#bf9000" stroke-width="2"/>
-<text x="402.5" y="304.0" font-size="9" text-anchor="start" fill="#bf9000" font-weight="bold">[1] 95</text>
+<text x="402.5" y="304.0" font-size="9" text-anchor="start" fill="#bf9000" font-weight="bold">[1] 93</text>
 <line x1="493.2" y1="294" x2="493.2" y2="316" stroke="#bf9000" stroke-width="2"/>
-<text x="496.2" y="304.0" font-size="9" text-anchor="start" fill="#bf9000" font-weight="bold">[2] 146</text>
+<text x="496.2" y="304.0" font-size="9" text-anchor="start" fill="#bf9000" font-weight="bold">[2] 144</text>
 <line x1="577.8" y1="294" x2="577.8" y2="316" stroke="#bf9000" stroke-width="2"/>
-<text x="580.8" y="304.0" font-size="9" text-anchor="start" fill="#bf9000" font-weight="bold">[3] 192</text>
-<text x="335.2" y="330.0" font-size="9" text-anchor="start" fill="#404040" font-weight="bold">core i starts on L1_SearchStart of core i-1 (94, 145, 191)</text>
+<text x="580.8" y="304.0" font-size="9" text-anchor="start" fill="#bf9000" font-weight="bold">[3] 190</text>
+<text x="335.2" y="330.0" font-size="9" text-anchor="start" fill="#404040" font-weight="bold">core i starts on ip_start_L1 of core i-1 (92, 143, 189)</text>
 <rect x="338.9" y="350" width="55.1" height="18" fill="#eadcf6" stroke="#7030a0" stroke-width="1.5"/>
 <text x="366.5" y="363.0" font-size="10" text-anchor="middle" fill="#000" font-weight="bold">L0</text>
 <rect x="394.0" y="350" width="55.1" height="18" fill="#eadcf6" stroke="#7030a0" stroke-width="1.5"/>

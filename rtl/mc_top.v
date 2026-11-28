@@ -116,7 +116,6 @@ module mc_top #(
     output  [NC-1:0]               True_v,
     output  [NC-1:0]               False_v,
     output  [NC-1:0]               Done_v,
-    output  [NC-1:0]               L1_SearchStart_v,
     output  [NC-1:0]               ip_end_L_L0_v,
     output  [NC-1:0]               ip_end_H_L0_v,
     output  [NC-1:0]               ip_end_L_L1_v,
@@ -224,7 +223,6 @@ module mc_top #(
     wire [NC-1:0]               True_v;
     wire [NC-1:0]               False_v;
     wire [NC-1:0]               Done_v;
-    wire [NC-1:0]               L1_SearchStart_v;
     wire [NC-1:0]               ip_end_L_L0_v;
     wire [NC-1:0]               ip_end_H_L0_v;
     wire [NC-1:0]               ip_end_L_L1_v;
@@ -644,12 +642,12 @@ module mc_top #(
 
     // ---- the staggered start -------------------------------------------
     // Core 0 goes when buffer 0 holds a whole read; every later core waits
-    // for the one before it to reach L1_SearchStart, so they do not all hit memory on
+    // for the one before it to reach layer 1 (ip_start_L1), so they do not all hit memory on
     // the same cycle.
     mc_start #(.N(NC), .STAGGER(STAGGER)) starter (
         .Clk(Clk), .Reset(Reset),
         .input_ready (buf_ready[0]),
-        .l1_search_start (L1_SearchStart_v),
+        .l1_start (ip_start_L1_v),
         // Tied off, deliberately. The external Start is a ONE-TIME release:
         // it feeds ReadChunkHandling, which then drives StartProcess into the
         // controller for every chunk on its own. `Controller.P_State = 0000`
@@ -1634,7 +1632,6 @@ module mc_top #(
                 .True                 (True_v[gi]),
                 .False                (False_v[gi]),
                 .Done                 (Done_v[gi]),
-                .L1_SearchStart       (L1_SearchStart_v[gi]),
                 .ip_end_L_L0          (ip_end_L_L0_v[gi]),
                 .ip_end_H_L0          (ip_end_H_L0_v[gi]),
                 .ip_end_L_L1          (ip_end_L_L1_v[gi]),

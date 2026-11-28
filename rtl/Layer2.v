@@ -1,10 +1,10 @@
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
 // Layer2.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
 // Every line outside the numbered change markers is GEMA's own Layer2.v
-// (GEMA_Core/ in this repo, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
+// (MCGEMMA repo, hardware/rtl, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
 // Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
 // lines an edit replaced or removed, so removing the new lines and un-commenting them gives
-// GEMA's file back exactly. Changes #2..#17 below.
+// GEMA's file back exactly. Changes #2..#19 below.
 // The changes only reshape the interface (shared layer memories, stall and handshake ports).
 //===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
@@ -39,8 +39,8 @@ module Layer2
 	  parameter BW_out    = 74)
 	 (input                   Clk,
 	  input                   Reset,
-//===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
-//       - GEMA had: 	  input                   Init,
+	  input                   Init,
+//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 	input					Interrupt_L2,
 //===== MCGEMA CHANGE #2 END =====
 	  input                   HLDataSel,
@@ -82,13 +82,12 @@ module Layer2
 	  output     [MW_out-1:0] M_Out_H,
 	  output     [BW_out-1:0] B_Out_H,
 	  output reg              RangeViolation,
-//===== MCGEMA CHANGE #4 START : MODIFIED vs GEMA (4 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
-//       - GEMA had: 	  output reg              Corrected
-	output reg              Corrected,
+//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
 	output ip_end_L_L2,
 	output ip_end_H_L2,
-	output reg ip_start_L2
+	output reg ip_start_L2,
 //===== MCGEMA CHANGE #4 END =====
+	  output reg              Corrected
      );
 
 
@@ -191,11 +190,10 @@ PredictionCorrection
 	  .CorrectedPrediction   (CorrectedOutput_L),
 	  .CorrectedArrayData_Out(CorrectedArrayData_L),
 	  .RangeViolation        (RangeViolation_L),
-//===== MCGEMA CHANGE #9 START : MODIFIED vs GEMA (2 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
-//       - GEMA had: 	  .Corrected             (CorrectedSig_L));
-	.Corrected             (CorrectedSig_L),
-	.ip_end (ip_end_L_L2));
+//===== MCGEMA CHANGE #9 START : ADDED vs GEMA (1 line(s)) — ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+	.ip_end (ip_end_L_L2),
 //===== MCGEMA CHANGE #9 END =====
+	  .Corrected             (CorrectedSig_L));
 	  
 PredictionCorrection 
 	#(.ADW(ADW),
@@ -233,8 +231,11 @@ PredictionCorrection
 	  .CorrectedPrediction   (CorrectedOutput_H),
 	  .CorrectedArrayData_Out(CorrectedArrayData_H),
 	  .RangeViolation        (RangeViolation_H),
-//===== MCGEMA CHANGE #11 START : MODIFIED vs GEMA (2 new line(s), replaces 36) — layer memory instance removed: the memory now lives in mc_top and is shared by the cores; stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
-//       - GEMA had: 	  .Corrected             (CorrectedSig_H));
+//===== MCGEMA CHANGE #11 START : ADDED vs GEMA (1 line(s)) — ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+	.ip_end (ip_end_H_L2),
+//===== MCGEMA CHANGE #11 END =====
+	  .Corrected             (CorrectedSig_H));
+//===== MCGEMA CHANGE #12 : REMOVED vs GEMA (35 line(s)) — layer memory instance removed: the memory now lives in mc_top and is shared by the cores =====
 //       - GEMA had: 	
 //       - GEMA had: Layer2_DataStructure Layer2_DS(
 //       - GEMA had:   .clka  (Clk),
@@ -270,9 +271,7 @@ PredictionCorrection
 //       - GEMA had: );
 //       - GEMA had: 
 //       - GEMA had: 
-	.Corrected             (CorrectedSig_H),
-	.ip_end (ip_end_H_L2));
-//===== MCGEMA CHANGE #11 END =====
+//===== MCGEMA CHANGE #12 END =====
 
 assign LowBlock     = {1'b1};
 assign HighBlock    = {1'b0};
@@ -293,23 +292,23 @@ assign CorrectedPrediction_H = CorrectedOutput_H;
 assign AdderIn1_L            = {{1'b0},MultResultReg_L[MW+BW-Precision-2:MW-Precision]};
 assign AdderIn2_L            = B_L;
 assign Prediction_L          = AdderResultReg_L[AIW+Precision-1:Precision];
-//===== MCGEMA CHANGE #12 START : MODIFIED vs GEMA (2 new line(s), replaces 2) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
+//===== MCGEMA CHANGE #13 START : MODIFIED vs GEMA (2 new line(s), replaces 2) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
 //       - GEMA had: assign M_Out_L               = NextLayer_M_L;
 //       - GEMA had: assign B_Out_L               = NextLayer_B_L;
 assign M_Out_L               = NextLayer_M_L_L2;
 assign B_Out_L               = NextLayer_B_L_L2;
-//===== MCGEMA CHANGE #12 END =====
+//===== MCGEMA CHANGE #13 END =====
 //assign MultIn_L              = {1'b0,M_L};
 
 assign AdderIn1_H            = {{1'b0},MultResultReg_H[MW+BW-Precision-2:MW-Precision]};
 assign AdderIn2_H            = B_H;
 assign Prediction_H          = AdderResultReg_H[AIW+Precision-1:Precision];
-//===== MCGEMA CHANGE #13 START : MODIFIED vs GEMA (2 new line(s), replaces 2) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
+//===== MCGEMA CHANGE #14 START : MODIFIED vs GEMA (2 new line(s), replaces 2) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
 //       - GEMA had: assign M_Out_H               = NextLayer_M_H;
 //       - GEMA had: assign B_Out_H               = NextLayer_B_H;
 assign M_Out_H               = NextLayer_M_H_L2;
 assign B_Out_H               = NextLayer_B_H_L2;
-//===== MCGEMA CHANGE #13 END =====
+//===== MCGEMA CHANGE #14 END =====
 //assign MultIn_H              = {1'b0,M_H};
 
 
@@ -393,12 +392,14 @@ else
 	P_State <= N_State;
 end
 
-//===== MCGEMA CHANGE #14 START : MODIFIED vs GEMA (2 new line(s), replaces 2) — stall input from mc_top: the core waits here while another core holds the shared layer; stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
+//===== MCGEMA CHANGE #15 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 //       - GEMA had: always @ (P_State, CorrectedSig_L, CorrectedSig_H, RangeViolation_L, RangeViolation_H, Start) begin
-//       - GEMA had: 	{Corrected,RangeViolation,StartProcess,LoadMR,LoadAR} <= {5{1'b0}};
 always @ (P_State, CorrectedSig_L, CorrectedSig_H, RangeViolation_L, RangeViolation_H, Start, Interrupt_L2) begin
-	{Corrected,RangeViolation,StartProcess,LoadMR,LoadAR,ip_start_L2} <= {6{1'b0}};
-//===== MCGEMA CHANGE #14 END =====
+//===== MCGEMA CHANGE #15 END =====
+	{Corrected,RangeViolation,StartProcess,LoadMR,LoadAR} <= {5{1'b0}};
+//===== MCGEMA CHANGE #16 START : ADDED vs GEMA (1 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top =====
+	ip_start_L2 <= 1'b0;
+//===== MCGEMA CHANGE #16 END =====
 	
 	case(P_State)
 	3'b000: begin
@@ -409,22 +410,22 @@ always @ (P_State, CorrectedSig_L, CorrectedSig_H, RangeViolation_L, RangeViolat
 	end
 	3'b001: begin
 		LoadMR  <= 1'b1;
-//===== MCGEMA CHANGE #15 START : ADDED vs GEMA (1 line(s)) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
+//===== MCGEMA CHANGE #17 START : ADDED vs GEMA (1 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top =====
 		ip_start_L2  <= 1'b1;
-//===== MCGEMA CHANGE #15 END =====
+//===== MCGEMA CHANGE #17 END =====
 		N_State <= 3'b010;
 	end
 	3'b010: begin
 		LoadAR  <= 1'b1;
-//===== MCGEMA CHANGE #16 START : ADDED vs GEMA (3 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
+//===== MCGEMA CHANGE #18 START : ADDED vs GEMA (3 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 		if(Interrupt_L2) begin
 			N_State <= 3'b010;
 		end else begin
-//===== MCGEMA CHANGE #16 END =====
+//===== MCGEMA CHANGE #18 END =====
 		N_State <= 3'b011;
-//===== MCGEMA CHANGE #17 START : ADDED vs GEMA (1 line(s)) — closes the stall if/else of the change just above =====
+//===== MCGEMA CHANGE #19 START : ADDED vs GEMA (1 line(s)) — closes the stall if/else of the change just above =====
 		end
-//===== MCGEMA CHANGE #17 END =====
+//===== MCGEMA CHANGE #19 END =====
 	end
 	3'b011: begin
 		StartProcess <= 1'b1;

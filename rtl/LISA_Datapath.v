@@ -1,7 +1,7 @@
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
 // LISA_Datapath.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
 // Every line outside the numbered change markers is GEMA's own LISA_Datapath.v
-// (GEMA_Core/ in this repo, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
+// (MCGEMMA repo, hardware/rtl, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
 // Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
 // lines an edit replaced or removed, so removing the new lines and un-commenting them gives
 // GEMA's file back exactly. Changes #2..#18 below.
@@ -152,10 +152,7 @@ module LISA_Datapath
 	  output                  Corrected_L3,
 	  output     [DW-1:0]     CorrectedArrayData,
 	  output     [MIW-1:0]    Next_Low,
-//===== MCGEMA CHANGE #7 START : MODIFIED vs GEMA (14 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters; L1_SearchStart: one-clock pulse when layer 1 starts its search; mc_start uses it for the staggered start of the next core =====
-//       - GEMA had: 	  output     [MIW-1:0]    Next_High
-	output [MIW-1:0]    	Next_High,
-	output 				    L1_SearchStart,
+//===== MCGEMA CHANGE #7 START : ADDED vs GEMA (12 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
 	output ip_end_L_L0,
 	output ip_end_H_L0,
 	output ip_end_L_L1,
@@ -167,8 +164,9 @@ module LISA_Datapath
 	output ip_start_L2,
 	output ip_start_L3,
 	output ip_end_L_L3,
-	output ip_end_H_L3
+	output ip_end_H_L3,
 //===== MCGEMA CHANGE #7 END =====
+	  output     [MIW-1:0]    Next_High
     );	 
 
 
@@ -250,8 +248,8 @@ Layer0
 	L0
 	(.Clk                   (Clk),
 	 .Reset                 (Reset),
-//===== MCGEMA CHANGE #8 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
-//       - GEMA had: 	 //.Init                  (Init),
+	 //.Init                  (Init),
+//===== MCGEMA CHANGE #8 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 	.Interrupt_L0          (Interrupt_L0),
 //===== MCGEMA CHANGE #8 END =====
 	 .HLDataSel             (HLDataSel),
@@ -293,13 +291,12 @@ Layer0
 	 .M_Out_H               (M_L1_H),
 	 .B_Out_H               (B_L1_H),
 	 .RangeViolation        (RangeViolation_L0),
-//===== MCGEMA CHANGE #10 START : MODIFIED vs GEMA (4 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
-//       - GEMA had: 	 .Corrected             (Corrected_L0)
-	.Corrected             (Corrected_L0),
+//===== MCGEMA CHANGE #10 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
 	.ip_end_L_L0 (ip_end_L_L0),
 	.ip_end_H_L0 (ip_end_H_L0),
-	.ip_start_L0(ip_start_L0)
+	.ip_start_L0(ip_start_L0),
 //===== MCGEMA CHANGE #10 END =====
+	 .Corrected             (Corrected_L0)
     );
 	 
 Layer1 
@@ -314,8 +311,8 @@ Layer1
 	L1
 	(.Clk                   (Clk),
 	 .Reset                 (Reset),
-//===== MCGEMA CHANGE #11 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
-//       - GEMA had: 	 //.Init                  (Init),
+	 //.Init                  (Init),
+//===== MCGEMA CHANGE #11 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 	.Interrupt_L1          (Interrupt_L1),
 //===== MCGEMA CHANGE #11 END =====
 	 .HLDataSel             (HLDataSel),
@@ -357,14 +354,12 @@ Layer1
 	 .M_Out_H               (M_L2_H),
 	 .B_Out_H               (B_L2_H),
 	 .RangeViolation        (RangeViolation_L1),
-//===== MCGEMA CHANGE #13 START : MODIFIED vs GEMA (5 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters; L1_SearchStart: one-clock pulse when layer 1 starts its search; mc_start uses it for the staggered start of the next core =====
-//       - GEMA had: 	 .Corrected             (Corrected_L1)
-	.Corrected             (Corrected_L1),
-	.L1_SearchStart					(L1_SearchStart),
+//===== MCGEMA CHANGE #13 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
 	.ip_end_L_L1 (ip_end_L_L1),
 	.ip_end_H_L1 (ip_end_H_L1),
-	.ip_start_L1(ip_start_L1)
+	.ip_start_L1(ip_start_L1),
 //===== MCGEMA CHANGE #13 END =====
+	 .Corrected             (Corrected_L1)
     );
 	
 Layer2 
@@ -379,8 +374,8 @@ Layer2
 	L2
 	(.Clk                   (Clk),
 	 .Reset                 (Reset),
-//===== MCGEMA CHANGE #14 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
-//       - GEMA had: 	 //.Init                  (Init),
+	 //.Init                  (Init),
+//===== MCGEMA CHANGE #14 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 	.Interrupt_L2          (Interrupt_L2),
 //===== MCGEMA CHANGE #14 END =====
 	 .HLDataSel             (HLDataSel),
@@ -422,13 +417,12 @@ Layer2
 	 .M_Out_H               (M_L3_H),
 	 .B_Out_H               (B_L3_H),
 	 .RangeViolation        (RangeViolation_L2),
-//===== MCGEMA CHANGE #16 START : MODIFIED vs GEMA (4 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
-//       - GEMA had: 	 .Corrected             (Corrected_L2)
-	.Corrected             (Corrected_L2),
+//===== MCGEMA CHANGE #16 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
 	.ip_end_L_L2 (ip_end_L_L2),
 	.ip_end_H_L2 (ip_end_H_L2),
-	.ip_start_L2(ip_start_L2)
+	.ip_start_L2(ip_start_L2),
 //===== MCGEMA CHANGE #16 END =====
+	 .Corrected             (Corrected_L2)
     );	
 
 Layer3 
@@ -442,8 +436,8 @@ Layer3
     L3
 	(.Clk                    (Clk),
 	 .Reset                  (Reset),
-//===== MCGEMA CHANGE #17 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
-//       - GEMA had: 	 //.Init                   (Init),
+	 //.Init                   (Init),
+//===== MCGEMA CHANGE #17 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 	.Interrupt_L3          (Interrupt_L3),
 //===== MCGEMA CHANGE #17 END =====
 	 .HLDataSel              (HLDataSel),
@@ -486,13 +480,12 @@ Layer3
 	 .CorrectedPrediction_H  (Prediction_L3_H),
 	 .CorrectedArrayData     (CorrectedArrayData),
 	 .RangeViolation         (RangeViolation_L3),
-//===== MCGEMA CHANGE #18 START : MODIFIED vs GEMA (4 new line(s), replaces 1) — stage start/end report to mc_top (ip_start / ip_end), used by the layer arbiters =====
-//       - GEMA had: 	 .Corrected              (Corrected_L3)
-	 .Corrected              (Corrected_L3),
+//===== MCGEMA CHANGE #18 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
 	 .ip_start_L3			 (ip_start_L3),
 	 .ip_end_L_L3			 (ip_end_L_L3),
-	 .ip_end_H_L3			 (ip_end_H_L3)
+	 .ip_end_H_L3			 (ip_end_H_L3),
 //===== MCGEMA CHANGE #18 END =====
+	 .Corrected              (Corrected_L3)
     );
 
 

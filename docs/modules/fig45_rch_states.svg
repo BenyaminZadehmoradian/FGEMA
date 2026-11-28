@@ -95,8 +95,8 @@
 <line x1="60" y1="754" x2="100" y2="754" stroke="#000" stroke-width="1.6"/>
 <text x="108" y="758" font-size="12" text-anchor="start" fill="#000" font-weight="bold">GEMA's transitions (unchanged)</text>
 <line x1="330" y1="754" x2="370" y2="754" stroke="#ed7d31" stroke-width="2"/>
-<text x="378" y="758" font-size="12" text-anchor="start" fill="#ed7d31" font-weight="bold">added in FGEMA: the wait state 4'b1001 (rtl/ReadChunkHandling.v:489-496)</text>
-<text x="60" y="778" font-size="11" text-anchor="start" fill="#404040" font-weight="bold">In this build Interrupt_per = 0 (mc_top.v:838 and 850, TAGGED = 1), so 4'b1001 is always left after one clock. A state with no true exit condition stays where it is (not drawn).</text>
+<text x="378" y="758" font-size="12" text-anchor="start" fill="#ed7d31" font-weight="bold">added in FGEMA: the wait state 4'b1001 (rtl/ReadChunkHandling.v:486-493)</text>
+<text x="60" y="778" font-size="11" text-anchor="start" fill="#404040" font-weight="bold">In this build Interrupt_per = 0 (mc_top.v:836 and 850, TAGGED = 1), so 4'b1001 is always left after one clock. A state with no true exit condition stays where it is (not drawn).</text>
 <text x="590" y="830" font-size="14" text-anchor="middle" fill="#000" font-style="italic">Fig. 45.  ReadChunkHandling state machine: GEMA's states and the added wait state 4'b1001 (orange).</text>
-<text x="590" y="852" font-size="11" text-anchor="middle" fill="#404040" font-style="italic">Arrow labels: condition / outputs set to 1 in that state (rtl/ReadChunkHandling.v:381-519). PredictionState is also 1 in 4'b0111.</text>
+<text x="590" y="852" font-size="11" text-anchor="middle" fill="#404040" font-style="italic">Arrow labels: condition / outputs set to 1 in that state (rtl/ReadChunkHandling.v:380-516). PredictionState is also 1 in 4'b0111.</text>
 </svg>

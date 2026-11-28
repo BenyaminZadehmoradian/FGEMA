@@ -440,10 +440,9 @@ What the changes do, in groups:
    `Interrupt_L3`/`Interrupt_per` are tied low.
 3. **Reports to the management layer.** GEMA has no such outputs; all are added.
    * `ip_start_Lk` (layer k starts, once per chunk) and `ip_end` (per lane, when the
-     lane is corrected) drive the layer arbiters.
+     lane is corrected) drive the layer arbiters. The staggered start uses `ip_start_L1`
+     to release the next core.
    * `Switch_start/Switch_end` mark the change from E-RMI to prefetching.
-   * `L1_SearchStart` (one clock when layer 1 starts its search) tells the staggered
-     start that the next core may start.
 4. **One extra state.** `ReadChunkHandling` waits in a new state `4'b1001` before it
    starts prefetching (it leaves when `Interrupt_per` is low), instead of going straight
    to `4'b0111`. This costs one clock per switch to prefetching.
@@ -452,7 +451,7 @@ On 2026-11-28 everything without a user was removed: the parameters `AIW`, `MW_o
 `BW_out`; `PredictionCorrection`'s `ip_start` (always 0) with its chain up to mc_top;
 `Pip2`, `Req`, `Req_p` (debug outputs only) and the `begin/end` added for them; the
 `ArrayReady_L/H` and `FirstWord_L/H` connections GEMA leaves open; the implicit-net
-declarations; whitespace differences. `Pip1` was renamed `L1_SearchStart`. The simulation
+declarations; whitespace differences; `Pip1`, because `mc_start` can use `ip_start_L1`. The simulation
 is unchanged: 49,614 clocks, 500 of 500 reads equal to GEMA. Details:
 [docs/modules/gema_core.md](docs/modules/gema_core.md).
 
