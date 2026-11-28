@@ -3,10 +3,8 @@
 //
 //  MCGEMA uses it for two kinds of order: who owns a shared layer (one queue
 //  inside each mc_layer_arb) and the order results leave in (mc_result). The
-//  memory port is NOT ordered by it in this build: with TAGGED=1, mc_port
-//  arbitrates strobes itself, the layer-3 arbiter's outputs are unused and
-//  synthesis removes it, so four instances remain in the netlist (mc_result,
-//  arb_L0, arb_L1, arb_L2). The old design kept these orders as loose `turn_*` registers
+//  memory port is NOT ordered by it: mc_port arbitrates strobes itself.
+//  Four instances are built (mc_result, arb_L0, arb_L1, arb_L2). The old design kept these orders as loose `turn_*` registers
 //  written from four different places, and they drifted:
 //
 //      queue=1,1,0,1     three cores holding position 1
@@ -78,9 +76,8 @@ module mc_queue #(
 
     // a deq only counts if the core is in the queue at all
     wire [N-1:0] leaving = deq & queued_now;
-    // a core joins if it is not queued, or is leaving its place this cycle --
-    // which is what a rotated core does: out of the front and onto the back
-    // in one clock
+    // a core joins if it is not queued, or is leaving its place this cycle
+    // (out of the front and onto the back in one clock)
     wire [N-1:0] joining = enq & (~queued_now | deq);
 
     always @(posedge Clk) begin

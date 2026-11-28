@@ -2,9 +2,8 @@
 //  mc_result.v  --  results leave in the order the cores finished.
 //
 //  Cores finish out of order and their results must be emitted in finish order.
-//  This is the SAME problem as a layer's ownership order (mc_layer_arb; the
-//  memory service order also used it before tagged ports -- in this build,
-//  TAGGED=1, mc_port orders memory itself), so it is the same
+//  This is the SAME problem as a layer's ownership order (mc_layer_arb;
+//  mc_port orders the memory itself), so it is the same
 //  module: mc_result is a thin shell around mc_queue that latches each core's
 //  payload when it finishes and hands the payloads out from the head.
 //

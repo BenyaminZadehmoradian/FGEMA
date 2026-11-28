@@ -1,11 +1,11 @@
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
 // ReadChunkHandling.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
 // Every line outside the numbered change markers is GEMA's own ReadChunkHandling.v
-// (MCGEMMA repo, hardware/rtl, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
+// (GEMA_Core/ in this repo, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
 // Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
 // lines an edit replaced or removed, so removing the new lines and un-commenting them gives
-// GEMA's file back exactly. Changes #2..#8 below.
-// The changes add the stage-switch report and one wait state (4'b1001) before prefetching.
+// GEMA's file back exactly. No other changes.
+// The code below this header is identical to GEMA.
 //===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
 
@@ -21,9 +21,6 @@ module ReadChunkHandling
 	  (input                 Clk,
 	   input                 Reset,
 	   input                 Start,
-//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
-	   input                 Interrupt_per,
-//===== MCGEMA CHANGE #2 END =====
 	   input                 InputDataReady,
 	   input                 Corrected,
 	   input                 MemoryRangeViolation,
@@ -54,9 +51,6 @@ module ReadChunkHandling
 	   output reg            False,
 	   output reg            Done,
 	   output                ZeroInvalidNTs,
-//===== MCGEMA CHANGE #3 START : ADDED vs GEMA (1 line(s)) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
-	   output reg Switch_start,
-//===== MCGEMA CHANGE #3 END =====
 	   output                HLDataSel
 	   );
 
@@ -375,15 +369,9 @@ else
 
 end
 
-//===== MCGEMA CHANGE #4 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stall input from mc_top: the core waits here while another core holds the shared layer =====
-//       - GEMA had: always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroReads, EqualRange, OneDifference, PredictionDone, InputDataReady) begin
-always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroReads, EqualRange, OneDifference, PredictionDone, InputDataReady, Interrupt_per) begin
-//===== MCGEMA CHANGE #4 END =====
+always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroReads, EqualRange, OneDifference, PredictionDone, InputDataReady) begin
 
 	{StartProcess,Init,InputDataReceived,Finish,True,False,StartDataFetching,PredictionState,Done,Load,LoadLHAD,LoadD,LoadInfo,DecC,Inc,DecR,NumSel,LoadOut} <= {18{1'b0}};
-//===== MCGEMA CHANGE #5 START : ADDED vs GEMA (1 line(s)) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
-	Switch_start <= 1'b0;
-//===== MCGEMA CHANGE #5 END =====
 
 	case(P_State)
 		4'b0000: begin
@@ -447,17 +435,11 @@ always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroR
 				N_State <= 4'b0001;
 			end
 			else if((OneDifference|EqualRange)&(~LastChunk)) begin
-//===== MCGEMA CHANGE #6 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
-//       - GEMA had: 				StartDataFetching <= 1'b1;
-				Switch_start      <= 1'b1;
-//===== MCGEMA CHANGE #6 END =====
+				StartDataFetching <= 1'b1;
 				PredictionState   <= 1'b1;
 				Inc               <= 1'b1;
 				DecC              <= 1'b1;
-//===== MCGEMA CHANGE #7 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — goes to the new wait state 4'b1001 (next change) instead of straight to the prefetching state 4'b0111 =====
-//       - GEMA had: 				N_State           <= 4'b0111;
-				N_State           <= 4'b1001;
-//===== MCGEMA CHANGE #7 END =====
+				N_State           <= 4'b0111;
 			end
 			else if(LastChunk) begin
 				LoadOut <= 1'b1;
@@ -481,18 +463,6 @@ always @ (P_State, Start, Corrected, MemoryRangeViolation, NotFound, Zero, ZeroR
 			DecC              <= 1'b1;
 			N_State           <= 4'b0011;
 		end
-//===== MCGEMA CHANGE #8 START : ADDED vs GEMA (10 line(s)) — new wait state 4'b1001 before prefetching: it holds while Interrupt_per = 1 (stall from mc_top), then starts data fetching and goes to 4'b0111 as GEMA does =====
-		///////////////////////////////////////
-		4'b1001: begin
-			if (Interrupt_per) begin
-				N_State           <= 4'b1001;
-			end else begin
-				StartDataFetching <= 1'b1;
-				N_State           <= 4'b0111;
-			end
-		end
-		///////////////////////////////////////
-//===== MCGEMA CHANGE #8 END =====
 		4'b0111: begin
 			PredictionState <= 1'b1;
 			if (PredictionDone) begin

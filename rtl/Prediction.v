@@ -1,11 +1,11 @@
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
 // Prediction.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
 // Every line outside the numbered change markers is GEMA's own Prediction.v
-// (MCGEMMA repo, hardware/rtl, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
+// (GEMA_Core/ in this repo, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
 // Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
 // lines an edit replaced or removed, so removing the new lines and un-commenting them gives
-// GEMA's file back exactly. Changes #2..#4 below.
-// The changes only reshape the interface (shared layer memories, stall and handshake ports).
+// GEMA's file back exactly. No other changes.
+// The code below this header is identical to GEMA.
 //===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
 
@@ -56,9 +56,6 @@ module Prediction
 	  output reg            PredictionDone,
 	  output reg            True,
 	  output reg            False,
-//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (1 line(s)) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
-	  output reg            Switch_end,
-//===== MCGEMA CHANGE #2 END =====
 	  output reg            Finish
 	 );
 
@@ -248,9 +245,6 @@ end
 always @ (P_State,StartDataFetching,InputDataReady,InputDataReceived_L,InputDataReceived_H,PredictionDone_L,PredictionDone_H,ReadyToFetch_L,ReadyToFetch_H,EB,FalseReg_H,FalseReg_L,TrueReg_H,TrueReg_L) begin
 
 	{InputDataReceived, PredictionDone, LoadOut, True, False, Finish, LoadL, LoadH, InputDataReady_L, InputDataReady_H, LoadTF_L, LoadTF_H} <= {12{1'b0}};
-//===== MCGEMA CHANGE #3 START : ADDED vs GEMA (1 line(s)) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
-	Switch_end <= 1'b0;
-//===== MCGEMA CHANGE #3 END =====
 	
 	case(P_State)
 		4'b0000: begin
@@ -410,10 +404,6 @@ always @ (P_State,StartDataFetching,InputDataReady,InputDataReceived_L,InputData
 			else begin
 				True <= 1'b1;
 			end
-//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (2 line(s)) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
-	
-			Switch_end        <= 1'b1;
-//===== MCGEMA CHANGE #4 END =====
 			InputDataReceived <= 1'b1;
 			Finish            <= 1'b1;
 			PredictionDone    <= 1'b1;

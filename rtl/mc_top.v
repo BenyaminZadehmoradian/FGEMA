@@ -33,12 +33,6 @@ module mc_top #(
     parameter NC = 4,           // number of cores (Q-NC-01: the knee in TIME)
     parameter BUFDEPTH = 200,   // chunks a read buffer can hold (4200 nt)
     parameter FEEDW    = 1,     // chunks per fill transfer (WORK-WIDEFEED-01)
-    parameter PREEMPT  = 1,     // 1 = rotate an idle owner off the port
-    parameter IDLE_K   = 0,     // extra idle cycles before a rotation
-    parameter ARB_GRACE  = 4,   // new owner's rotation-free window
-    parameter PORT_QUIET = 4,   // cycles of TOTAL port silence = safe
-    parameter TAGGED     = 1,   // 1 = tagged ports, no L3 token (Q-ARB-DEFAULT-01)
-    parameter PORT_MAXOUT = 1,  // requests in flight per port when TAGGED
     parameter LAYERREG   = 0,   // 1 = register the answer out, 2 = register the address in
     parameter LANEMERGE  = 0,   // 1 = one transaction when both lanes want the same word (WORK-LANESHARE-01)
     parameter POOL       = 0,   // 1 = both lanes of a core share one channel (WORK-POOL-01), 2 = any channel serves any core, home first (WORK-XDISPATCH-01), 3 = same, open dispatch
@@ -47,14 +41,11 @@ module mc_top #(
     parameter POOLREG    = 0,   // 1 = register the pool request inputs (WORK-POOLREG-01)
     parameter POOLLOOKAHEAD = 1,// 1 = grant from valid bits only, H lane from a register (WORK-LOOKAHEAD-01)
     parameter POOLHOLDFIX = 1,  // 1 = high-lane word held until its next Ready (WORK-HOLDFIX-01)
-    parameter POOLGRANTDUP = 0, // extra grant-decode copies in the pool ports (WORK-GRANTDUP-01)
     parameter PORTRANDFIRST = 0,// 1 = random reads win arbitration over burst (N1)
     parameter ARRAYREG   = 0,   // 1 = register the shared layer-1 array read (WORK-ARRAYREG-01)
     parameter ARRAYDUP   = 0,   // 1 = duplicate the layer-1 array BRAM per half (N3)
     parameter PAIR       = 0,   // 1 = gen_l leads / gen_h follows (WORK-ARB-02)
-    parameter PORT_LOCK  = 0,   // 0 = no burst lock on tagged ports (Q-LOCK-01)
     parameter BENDINJ    = 0,   // BurstEnd injection on genome ports (WORK-BENDINJ-01)
-    parameter BANKAWARE  = 0,   // row-hit arbitration tie-break in the pool ports (WORK-BANKAWARE-01)
     parameter LAYERREP   = 1,   // R copies of the layer-0 ROMs, one per core group of NC/R (WORK-LVTBRAM-01)
     parameter L1REP      = 1,   // R copies of the layer-1 ROMs, one per core group of NC/R (WORK-L1REP-01)
     parameter PIPEANS    = 0,   // 1 = register the memory answers into the cores (WORK-FLOORPIPE-01)
@@ -124,11 +115,6 @@ module mc_top #(
     output  [NC-1:0]               ip_start_L0_v,
     output  [NC-1:0]               ip_start_L1_v,
     output  [NC-1:0]               ip_start_L2_v,
-    output  [NC-1:0]               Switch_start_v,
-    output  [NC-1:0]               Switch_end_v,
-    output  [NC-1:0]               ip_start_L3_v,
-    output  [NC-1:0]               ip_end_L_L3_v,
-    output  [NC-1:0]               ip_end_H_L3_v,
 `endif
 
     // ---- the read feed: chunks in, one buffer at a time ----,
@@ -231,11 +217,6 @@ module mc_top #(
     wire [NC-1:0]               ip_start_L0_v;
     wire [NC-1:0]               ip_start_L1_v;
     wire [NC-1:0]               ip_start_L2_v;
-    wire [NC-1:0]               Switch_start_v;
-    wire [NC-1:0]               Switch_end_v;
-    wire [NC-1:0]               ip_start_L3_v;
-    wire [NC-1:0]               ip_end_L_L3_v;
-    wire [NC-1:0]               ip_end_H_L3_v;
 `endif
 
     // WORK-LVTBRAM-01: every group must be the same size, so R divides NC.
@@ -348,8 +329,6 @@ module mc_top #(
     wire [NC-1:0] Interrupt_L0_v;
     wire [NC-1:0] Interrupt_L1_v;
     wire [NC-1:0] Interrupt_L2_v;
-    wire [NC-1:0] Interrupt_L3_v;
-    wire [NC-1:0] Interrupt_per_v;
 
     // ---- one buffer per core -------------------------------------------
     // Each holds whole reads (two slots, WORK-FEED-01) and hands one over a
@@ -661,13 +640,6 @@ module mc_top #(
     assign {result_id, result_chunks, result_low, result_high,
             result_true, result_false} = result_word;
 
-    // per-stream 'nothing in flight' from mc_port (RSP-008)
-    wire gen_l_idle;
-    wire gen_h_idle;
-    wire ti_l_idle;
-    wire ti_h_idle;
-    wire mem_port_idle = gen_l_idle & gen_h_idle & ti_l_idle & ti_h_idle;
-
     // WORK-RELFIN-01: with RELFIN=1 a core's Finish also releases any layer it
     // still holds (a lane that ends a layer through a range violation sends no
     // ip_end). mc_queue ignores a release from a core that holds nothing.
@@ -692,11 +664,9 @@ module mc_top #(
         .Clk(Clk), .Reset(Reset),
         .req   (ip_start_L0_v),
         .rel   (rel_L0 | relfin_v),
-        .port_idle (1'b0),
         .own   (own_L0_sh),
         .stall (stall_L0_sh),
-        .busy  (),
-        .rotated ());
+        .busy  ());
     assign own_L0          = (LAYERREP > 1) ? own_L0_rep   : own_L0_sh;
     assign Interrupt_L0_v  = (LAYERREP > 1) ? stall_L0_rep : stall_L0_sh;
 
@@ -719,11 +689,9 @@ module mc_top #(
         .Clk(Clk), .Reset(Reset),
         .req   (ip_start_L1_v),
         .rel   (rel_L1 | relfin_v),
-        .port_idle (1'b0),
         .own   (own_L1_sh),
         .stall (stall_L1_sh),
-        .busy  (),
-        .rotated ());
+        .busy  ());
     assign own_L1          = (L1REP > 1) ? own_L1_rep   : own_L1_sh;
     assign Interrupt_L1_v  = (L1REP > 1) ? stall_L1_rep : stall_L1_sh;
 
@@ -744,56 +712,16 @@ module mc_top #(
         .Clk(Clk), .Reset(Reset),
         .req   (ip_start_L2_v),
         .rel   (rel_L2 | relfin_v),
-        .port_idle (1'b0),
         .own   (own_L2),
         .stall (Interrupt_L2_v),
-        .busy  (),
-        .rotated ());
+        .busy  ());
 
-    // ---- layer 3 ----------------------------------------------------------
-    wire [NC-1:0] own_L3;
-    wire [NC-1:0] rel_L3;
+    // Layer 3 is not shared: each core has its own layer-3 memories, and its
+    // external memory accesses go through the tagged ports below.
 
-    // both lanes must finish before the layer is free; they end on different
-    // clocks, so the pair is joined before the arbiter sees a release
-    mc_lane_join #(.N(NC)) join_L3 (
-        .Clk(Clk), .Reset(Reset),
-        .clear (ip_start_L3_v),
-        .end_l (ip_end_L_L3_v),
-        .end_h (ip_end_H_L3_v),
-        .both  (rel_L3));
-
-    // IMP-MEM-02: with TAGGED ports there is no layer-3 token, so the arbiter's
-    // stall must not freeze anyone -- the ports themselves queue a strobe the
-    // memory cannot take this cycle and replay it. The arbiter is still
-    // instantiated (its own/rel bookkeeping is harmless) but its stall is
-    // masked; with TAGGED=0 this is the wire it always was. (With TAGGED=1
-    // nothing reads its outputs, so synthesis removes it and join_L3.)
-    wire [NC-1:0] arb_L3_stall;
-    mc_layer_arb #(.N(NC), .PREEMPT(PREEMPT), .IDLE_K(IDLE_K),
-                   .GRACE(ARB_GRACE)) arb_L3 (
-        .Clk(Clk), .Reset(Reset),
-        .req   (ip_start_L3_v | Switch_start_v),
-        .rel   (rel_L3 | Switch_end_v | Finish_v),
-        .port_idle (mem_port_idle),
-        .own   (own_L3),
-        .stall (arb_L3_stall),
-        .busy  (),
-        .rotated ());
-    assign Interrupt_L3_v = (TAGGED != 0) ? {NC{1'b0}} : arb_L3_stall;
-
-    // The prefetch stage waits on the same token, at ReadChunkHandling state
-    // 4'b1001. With TAGGED=1 there is no token and both stalls are 0.
-    assign Interrupt_per_v = Interrupt_L3_v;
-
-    // ---- the external memory, switched to the core that holds the token ----
-    // (TAGGED=0 only. With TAGGED=1 - the default - every mc_port below takes
-    // each core's strobes per request, tagged, and the token is not used.)
-    // NOT arbitrated per read. GEMA's memory interface is a one-clock strobe
-    // carrying its address and burst control in the same cycle, answered later
-    // by an untagged Ready - so a switch is the only shape that fits, and it
-    // must be transparent in both directions. See mc_port.v for what happened
-    // when it was an arbiter.
+    // ---- the external memory ports ------------------------------------------
+    // Every mc_port below takes each core's strobes per request and routes the
+    // answers back by issue order (see mc_port.v).
     wire [NC*(MIW+1)-1:0] Address_L_v;
     wire [NC-1:0]      Read_L_v;
     wire [NC*(ADW)-1:0] MemData_L_v;
@@ -833,13 +761,9 @@ module mc_top #(
     wire [NC*(ADW)-1:0] pool_l_data, pool_h_data;
 
     mc_port #(.N(NC), .AW(MIW+1), .DW(ADW),
-              .PREEMPT(PREEMPT), .HAS_BURST(1),
-              .QUIET(PORT_QUIET),
-              .TAGGED(TAGGED), .MAXOUT(PORT_MAXOUT),
-              .PAIR(((PAIR != 0) ? 1 : 0)), .RANDFIRST(PORTRANDFIRST), .LOCK(PORT_LOCK),
+              .PAIR(((PAIR != 0) ? 1 : 0)), .RANDFIRST(PORTRANDFIRST),
               .BENDINJ(BENDINJ)) port_gen_l (
         .Clk(Clk), .Reset(Reset),
-        .own      (own_L3),
         .c_addr   (Address_L_v),
         .c_read   ((POOL ? {NC{1'b0}} : Read_L_v)),
         .c_burst  (Burst_L_v),
@@ -855,7 +779,6 @@ module mc_top #(
         .m_ready  ((POOL ? 1'b0 : gen_l_ready)),
         .m_data   (gen_l_data),
         .no_token (gen_l_no_token),
-        .idle     (gen_l_idle),
         .peer_cand (gen_h_cand),
         .peer_grant({NC{1'b0}}),
         .cand_o   (gen_l_cand),
@@ -869,13 +792,9 @@ module mc_top #(
     wire gen_h_en_pt, Burst_H_pt, BurstEnd_H_pt, FirstWord_H_pt;
 
     mc_port #(.N(NC), .AW(MIW+1), .DW(ADW),
-              .PREEMPT(PREEMPT), .HAS_BURST(1),
-              .QUIET(PORT_QUIET),
-              .TAGGED(TAGGED), .MAXOUT(PORT_MAXOUT),
-              .PAIR(((PAIR != 0) ? 2 : 0)), .RANDFIRST(PORTRANDFIRST), .LOCK(PORT_LOCK),
+              .PAIR(((PAIR != 0) ? 2 : 0)), .RANDFIRST(PORTRANDFIRST),
               .BENDINJ(BENDINJ)) port_gen_h (
         .Clk(Clk), .Reset(Reset),
-        .own      (own_L3),
         .c_addr   (Address_H_v),
         .c_read   ((POOL ? {NC{1'b0}} : Read_H_merged)),
         .c_burst  (Burst_H_v),
@@ -891,7 +810,6 @@ module mc_top #(
         .m_ready  ((POOL ? 1'b0 : gen_h_ready)),
         .m_data   (gen_h_data),
         .no_token (gen_h_no_token),
-        .idle     (gen_h_idle),
         .peer_cand (gen_l_cand),
         .peer_grant(gen_l_grant),
         .cand_o   (gen_h_cand),
@@ -900,13 +818,9 @@ module mc_top #(
     wire ti_l_burst_unused, ti_l_bend_unused, ti_l_first_unused;
 
     mc_port #(.N(NC), .AW(MIW), .DW(MIW),
-              .PREEMPT(PREEMPT), .HAS_BURST(0),
-              .QUIET(PORT_QUIET),
-              .TAGGED(TAGGED), .MAXOUT(PORT_MAXOUT),
-              .PAIR(0), .RANDFIRST(PORTRANDFIRST), .LOCK(PORT_LOCK),
+              .PAIR(0), .RANDFIRST(PORTRANDFIRST),
               .BENDINJ(0)) port_ti_l (
         .Clk(Clk), .Reset(Reset),
-        .own      (own_L3),
         .c_addr   (TIAddressReg_L_v),
         .c_read   (ReadTI_L_v),
         .c_burst  ({NC{1'b0}}),
@@ -922,7 +836,6 @@ module mc_top #(
         .m_ready  (ti_l_ready),
         .m_data   (ti_l_data),
         .no_token (ti_l_no_token),
-        .idle     (ti_l_idle),
         .peer_cand ({NC{1'b1}}),
         .peer_grant({NC{1'b0}}),
         .cand_o   (ti_l_cand),
@@ -931,13 +844,9 @@ module mc_top #(
     wire ti_h_burst_unused, ti_h_bend_unused, ti_h_first_unused;
 
     mc_port #(.N(NC), .AW(MIW), .DW(MIW),
-              .PREEMPT(PREEMPT), .HAS_BURST(0),
-              .QUIET(PORT_QUIET),
-              .TAGGED(TAGGED), .MAXOUT(PORT_MAXOUT),
-              .PAIR(0), .RANDFIRST(PORTRANDFIRST), .LOCK(PORT_LOCK),
+              .PAIR(0), .RANDFIRST(PORTRANDFIRST),
               .BENDINJ(0)) port_ti_h (
         .Clk(Clk), .Reset(Reset),
-        .own      (own_L3),
         .c_addr   (TIAddressReg_H_v),
         .c_read   (ReadTI_H_v),
         .c_burst  ({NC{1'b0}}),
@@ -953,7 +862,6 @@ module mc_top #(
         .m_ready  (ti_h_ready),
         .m_data   (ti_h_data),
         .no_token (ti_h_no_token),
-        .idle     (ti_h_idle),
         .peer_cand ({NC{1'b1}}),
         .peer_grant({NC{1'b0}}),
         .cand_o   (ti_h_cand),
@@ -970,11 +878,11 @@ module mc_top #(
     // The memory does not change: two channels, same block behind each.
     generate
         if (POOL) begin : g_pool
-            mc_portpool #(.N(NC), .AW(MIW+1), .DW(ADW), .QUIET(PORT_QUIET),
-                          .MAXOUT(PORT_MAXOUT), .RANDFIRST(PORTRANDFIRST), .LOCK(PORT_LOCK), .MERGE(POOLMERGE),
+            mc_portpool #(.N(NC), .AW(MIW+1), .DW(ADW),
+                          .RANDFIRST(PORTRANDFIRST), .MERGE(POOLMERGE),
                           .ANSCHK(POOLANSCHK), .REQREG(POOLREG), .BENDINJ(BENDINJ),
                           .XDISPATCH((POOL >= 2) ? POOL - 1 : 0), .LOOKAHEAD(POOLLOOKAHEAD),
-                          .BANKAWARE(BANKAWARE), .HOLDFIX(POOLHOLDFIX), .GRANTDUP(POOLGRANTDUP)) pool (
+                          .HOLDFIX(POOLHOLDFIX)) pool (
                 .Clk(Clk), .Reset(Reset),
                 .l_addr(Address_L_v), .l_read(Read_L_v),
                 .l_burst(Burst_L_v),  .l_bend(BurstEnd_L_v),
@@ -1214,11 +1122,9 @@ module mc_top #(
                     .Clk(Clk), .Reset(Reset),
                     .req   (ip_start_L0_v[rg*L0GS +: L0GS]),
                     .rel   (rel_L0[rg*L0GS +: L0GS] | relfin_v[rg*L0GS +: L0GS]),
-                    .port_idle (1'b0),
-                    .own   (own),
+                                .own   (own),
                     .stall (stall),
-                    .busy  (),
-                    .rotated ());
+                    .busy  ());
                 assign own_L0_rep[rg*L0GS +: L0GS]   = own;
                 assign stall_L0_rep[rg*L0GS +: L0GS] = stall;
                 wire [AIW_L0-1:0] r_ArrayAddress_L_L0;
@@ -1303,11 +1209,9 @@ module mc_top #(
                     .Clk(Clk), .Reset(Reset),
                     .req   (ip_start_L1_v[rg*L1GS +: L1GS]),
                     .rel   (rel_L1[rg*L1GS +: L1GS] | relfin_v[rg*L1GS +: L1GS]),
-                    .port_idle (1'b0),
-                    .own   (own),
+                                .own   (own),
                     .stall (stall),
-                    .busy  (),
-                    .rotated ());
+                    .busy  ());
                 assign own_L1_rep[rg*L1GS +: L1GS]   = own;
                 assign stall_L1_rep[rg*L1GS +: L1GS] = stall;
                 wire [AIW_L1-1:0] r_ArrayAddress_L_L1;
@@ -1487,8 +1391,6 @@ module mc_top #(
                 .Interrupt_L0         (Interrupt_L0_v[gi]),
                 .Interrupt_L1         (Interrupt_L1_v[gi]),
                 .Interrupt_L2         (Interrupt_L2_v[gi]),
-                .Interrupt_L3         (Interrupt_L3_v[gi]),
-                .Interrupt_per        (Interrupt_per_v[gi]),
                 .Start                (Start_v[gi]),
                 .InputDataReady       (InputDataReady_v[gi]),
                 .Ready_L              (Ready_L_c[gi]),
@@ -1591,12 +1493,7 @@ module mc_top #(
                 .ip_end_H_L2          (ip_end_H_L2_v[gi]),
                 .ip_start_L0          (ip_start_L0_v[gi]),
                 .ip_start_L1          (ip_start_L1_v[gi]),
-                .ip_start_L2          (ip_start_L2_v[gi]),
-                .Switch_start         (Switch_start_v[gi]),
-                .Switch_end           (Switch_end_v[gi]),
-                .ip_start_L3          (ip_start_L3_v[gi]),
-                .ip_end_L_L3          (ip_end_L_L3_v[gi]),
-                .ip_end_H_L3          (ip_end_H_L3_v[gi])
+                .ip_start_L2          (ip_start_L2_v[gi])
             );
         end
     endgenerate

@@ -95,9 +95,8 @@
 //  ---------------
 //  Not a new arbiter. Two ordinary mc_port instances, each with 2N requesters
 //  (requester r = core*2 + lane), each with the in-order record and the
-//  single-request-in-flight rule (MAXOUT=1) that nine unit tests already cover
-//  (MCGEMA project benches, not in this package). mc_port also has a burst
-//  lock, but it is disabled in this build (LOCK = PORT_LOCK = 0).
+//  single-request-in-flight rule that nine unit tests already cover
+//  (MCGEMA project benches, not in this package).
 //  This module only decides which requesters each channel sees, and folds the
 //  duplicate pair into one.
 //==============================================================================
@@ -107,26 +106,22 @@ module mc_portpool #(
     parameter N       = 4,
     parameter AW      = 25,
     parameter DW      = 66,
-    parameter QUIET   = 4,
-    parameter MAXOUT  = 1,
-    parameter LOCK    = 0,
     parameter MERGE   = 1,       // 0 = keep both lanes' requests separate
     // WORK-POOLPATH-01 / A6: how the merged answer is recognised.
     //
     //   1 = compare the delivered address against the one held (the original)
     //   0 = trust the port's own per-requester Ready
     //
-    // Both are correct while MAXOUT is 1, and 1 is what was measured; 0 exists
+    // Both are correct with one request in flight per requester (mc_port);
+    // 1 is what was measured; 0 exists
     // because the comparison is the pool's longest path. `ans_addr` is an
     // R-way, AW-wide multiplexer inside mc_port (R = 2*NC, so sixteen entries
     // at eight cores) whose output is compared per core and then feeds BOTH a
     // GEMA input (h_ready) and a port input (q_read via accept) in the same
     // cycle. Dropping it removes a wide mux and a wide comparator from that
-    // path. It is sound only because a MAXOUT=1 requester has exactly one
-    // request outstanding: while pend[g] is set, the low lane's in-flight
+    // path. It is sound because a requester has exactly one request
+    // outstanding: while pend[g] is set, the low lane's in-flight
     // request IS the merged one, so its Ready cannot belong to anything else.
-    // With MAXOUT > 1 that no longer holds and the comparison is required,
-    // which is why the compare is kept whenever MAXOUT != 1.
     parameter ANSCHK  = 1,
     // N1 (WORK-RANDFIRST-01): passed straight down to both channel ports.
     parameter RANDFIRST = 0,
@@ -214,10 +209,6 @@ module mc_portpool #(
     // high-lane request that is NOT merged. Merged pairs cost nothing: the low
     // lane goes out on its strobe edge as before. 0 = the pool as it was.
     parameter LOOKAHEAD = 0,
-    // WORK-BANKAWARE-01: passed straight down to both channel ports -- a
-    // one-deep FR-FCFS row-hit tie-break with an age cap (see mc_port).
-    // Arbitration order only; 0 = off.
-    parameter BANKAWARE = 0,
     // WORK-HOLDFIX-01 (FORMAL-FND-01). With 0, while a merge is pending the
     // high lane is shown the LOW lane's held word; on the edge an un-merged
     // high-lane answer pops and a new merge is accepted, the high lane's word
@@ -226,9 +217,7 @@ module mc_portpool #(
     // and otherwise its own last word -- the held merged word (mhold) if its
     // last answer was a merge, the port's held word if it was its own -- until
     // its next Ready. Data path only; no request or Ready changes.
-    parameter HOLDFIX = 0,
-    // WORK-GRANTDUP-01: passed straight down to both channel ports (see mc_port).
-    parameter GRANTDUP = 0
+    parameter HOLDFIX = 0
 )(
     input                   Clk,
     input                   Reset,
@@ -291,7 +280,6 @@ module mc_portpool #(
     wire [R-1:0]    a_cready, b_cready;
     wire [R*DW-1:0] a_cdata,  b_cdata;
     wire [R-1:0]    a_nt, b_nt, a_cand, b_cand, a_grant, b_grant;
-    wire            a_idle, b_idle;
     wire [AW-1:0]   a_ansaddr, b_ansaddr;
     // WORK-XDISPATCH-01: which requester has a request in flight on which
     // channel (all zero when XDISPATCH=0)
@@ -436,7 +424,7 @@ module mc_portpool #(
             wire [AW-1:0] ansaddr  = (XDISPATCH != 0) ? (b_cready[RL] ? b_ansaddr : a_ansaddr)
                            : (ONA ? a_ansaddr : b_ansaddr);
 
-            localparam integer CHK = (ANSCHK != 0 || MAXOUT != 1) ? 1 : 0;
+            localparam integer CHK = (ANSCHK != 0) ? 1 : 0;
             wire mine = pend[g] && l_ready_g && (!CHK || (ansaddr == hold[g]));
 
             // BACK-TO-BACK MERGES. A trace of the real core (WORK-BURSTTRACE-01)
@@ -617,33 +605,29 @@ module mc_portpool #(
         end
     endgenerate
 
-    mc_port #(.N(R), .AW(AW), .DW(DW), .PREEMPT(1), .HAS_BURST(1), .QUIET(QUIET),
-              .TAGGED(1), .MAXOUT(MAXOUT), .LOCK(LOCK), .RANDFIRST(RANDFIRST),
-              .BENDINJ(BENDINJ), .PAIR((XDISPATCH != 0) ? 3 : 0), .BANKAWARE(BANKAWARE),
-              .GRANTDUP(GRANTDUP)) chan_a (
-        .Clk(Clk), .Reset(Reset), .own({R{1'b0}}),
+    mc_port #(.N(R), .AW(AW), .DW(DW), .RANDFIRST(RANDFIRST),
+              .BENDINJ(BENDINJ), .PAIR((XDISPATCH != 0) ? 3 : 0)) chan_a (
+        .Clk(Clk), .Reset(Reset),
         .c_addr(q_addr_a), .c_read(q_read_a), .c_burst(q_burst_a), .c_bend(q_bend_a),
         .c_first({R{1'b0}}),
         .c_ready(a_cready), .c_data(a_cdata),
         .m_addr(a_addr), .m_read(a_read), .m_burst(a_burst), .m_bend(a_bend), .m_first(a_first),
         .m_ready(a_ready), .m_data(a_data),
-        .no_token(a_nt), .idle(a_idle),
+        .no_token(a_nt),
         // WORK-XDISPATCH-01: chan_a leads and only avoids what chan_b owns
         .peer_cand({R{1'b1}}), .peer_grant((XDISPATCH != 0) ? own_b : {R{1'b0}}),
         .cand_o(a_cand), .grant_o(a_grant),
         .ans_addr(a_ansaddr));
 
-    mc_port #(.N(R), .AW(AW), .DW(DW), .PREEMPT(1), .HAS_BURST(1), .QUIET(QUIET),
-              .TAGGED(1), .MAXOUT(MAXOUT), .LOCK(LOCK), .RANDFIRST(RANDFIRST),
-              .BENDINJ(BENDINJ), .PAIR((XDISPATCH != 0) ? 3 : 0), .BANKAWARE(BANKAWARE),
-              .GRANTDUP(GRANTDUP)) chan_b (
-        .Clk(Clk), .Reset(Reset), .own({R{1'b0}}),
+    mc_port #(.N(R), .AW(AW), .DW(DW), .RANDFIRST(RANDFIRST),
+              .BENDINJ(BENDINJ), .PAIR((XDISPATCH != 0) ? 3 : 0)) chan_b (
+        .Clk(Clk), .Reset(Reset),
         .c_addr(q_addr_b), .c_read(q_read_b), .c_burst(q_burst_b), .c_bend(q_bend_b),
         .c_first({R{1'b0}}),
         .c_ready(b_cready), .c_data(b_cdata),
         .m_addr(b_addr), .m_read(b_read), .m_burst(b_burst), .m_bend(b_bend), .m_first(b_first),
         .m_ready(b_ready), .m_data(b_data),
-        .no_token(b_nt), .idle(b_idle),
+        .no_token(b_nt),
         // WORK-XDISPATCH-01: chan_b avoids chan_a's grant this edge and
         // whatever chan_a owns
         .peer_cand({R{1'b1}}), .peer_grant((XDISPATCH != 0) ? (a_grant | own_a) : {R{1'b0}}),

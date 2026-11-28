@@ -10,7 +10,7 @@ module tb_relfin;
   wire [3:0] relfin_v = (RELFIN != 0) ? fin : 4'b0;
   wire [3:0] own, stall;
   mc_layer_arb #(.N(4)) arb (.Clk(Clk), .Reset(Reset), .req(req), .rel(rel_l | relfin_v),
-      .port_idle(1'b0), .own(own), .stall(stall), .busy(), .rotated());
+      .own(own), .stall(stall), .busy());
   integer err = 0;
   initial begin
     repeat (3) @(posedge Clk); #1 Reset = 0;

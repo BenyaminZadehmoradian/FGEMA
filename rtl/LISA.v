@@ -4,7 +4,7 @@
 // (MCGEMMA repo, hardware/rtl, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
 // Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
 // lines an edit replaced or removed, so removing the new lines and un-commenting them gives
-// GEMA's file back exactly. Changes #2..#13 below.
+// GEMA's file back exactly. Changes #2..#10 below.
 // The changes only reshape the interface (shared layer memories, stall and handshake ports).
 //===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
@@ -65,12 +65,10 @@ module LISA
 	  parameter BW_L3     = 74)
 	 (input                   Clk,
 	  input                   Reset,
-//===== MCGEMA CHANGE #5 START : ADDED vs GEMA (5 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
+//===== MCGEMA CHANGE #5 START : ADDED vs GEMA (3 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 	input					Interrupt_L0,
 	input					Interrupt_L1,
 	input					Interrupt_L2,
-	input					Interrupt_L3,
-	input					Interrupt_per,
 //===== MCGEMA CHANGE #5 END =====
 	  input                   Start,
 	  input                   InputDataReady,
@@ -157,7 +155,7 @@ module LISA
 	  output                  Finish,
 	  output                  True,
 	  output                  False,
-//===== MCGEMA CHANGE #7 START : ADDED vs GEMA (14 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it; stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
+//===== MCGEMA CHANGE #7 START : ADDED vs GEMA (9 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it; stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
 	output ip_end_L_L0,
 	output ip_end_H_L0,
 	output ip_end_L_L1,
@@ -167,11 +165,6 @@ module LISA
 	output ip_start_L0,
 	output ip_start_L1,
 	output ip_start_L2,
-	output Switch_start,
-	output Switch_end,
-	output ip_start_L3,
-	output ip_end_L_L3,
-	output ip_end_H_L3,
 //===== MCGEMA CHANGE #7 END =====
 	  output                  Done
     );
@@ -309,11 +302,10 @@ LISA_Datapath
 	  Datapath
 	 (.Clk                (Clk),
 	  .Reset              (Reset),
-//===== MCGEMA CHANGE #8 START : ADDED vs GEMA (4 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
+//===== MCGEMA CHANGE #8 START : ADDED vs GEMA (3 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 	.Interrupt_L0       (Interrupt_L0),
 	.Interrupt_L1       (Interrupt_L1),
 	.Interrupt_L2       (Interrupt_L2),
-	.Interrupt_L3       (Interrupt_L3),
 //===== MCGEMA CHANGE #8 END =====
 	  .Ready_L            (Ready_L),
 	  .Ready_H            (Ready_H),
@@ -400,7 +392,7 @@ LISA_Datapath
 	  .Corrected_L3       (Corrected_L3),
 	  .CorrectedArrayData (CorrectedArrayData),
 	  .Next_Low           (Low),
-//===== MCGEMA CHANGE #10 START : ADDED vs GEMA (12 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+//===== MCGEMA CHANGE #10 START : ADDED vs GEMA (9 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
 	.ip_end_L_L0 (ip_end_L_L0),
 	.ip_end_H_L0 (ip_end_H_L0),
 	.ip_end_L_L1 (ip_end_L_L1),
@@ -410,9 +402,6 @@ LISA_Datapath
 	.ip_start_L0 (ip_start_L0),
 	.ip_start_L1 (ip_start_L1),
 	.ip_start_L2 (ip_start_L2),
-	.ip_start_L3			 (ip_start_L3),
-	.ip_end_L_L3			 (ip_end_L_L3),
-	.ip_end_H_L3			 (ip_end_H_L3),
 //===== MCGEMA CHANGE #10 END =====
 	  .Next_High          (High)
     );
@@ -429,9 +418,6 @@ ReadChunkHandling
 	  (.Clk                   (Clk),
 	   .Reset                 (Reset),
 	   .Start                 (Start),
-//===== MCGEMA CHANGE #11 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
-	.Interrupt_per		   (Interrupt_per),
-//===== MCGEMA CHANGE #11 END =====
 	   .InputDataReady        (InputDataReady),
 	   .Corrected             (Corrected),
 	   .MemoryRangeViolation  (RangeViolation),
@@ -462,9 +448,6 @@ ReadChunkHandling
 	   .False                 (False_R),
 	   .Done                  (Done),
 	   .ZeroInvalidNTs        (ZeroInvalidNTs),
-//===== MCGEMA CHANGE #12 START : ADDED vs GEMA (1 line(s)) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
-	.Switch_start          (Switch_start),
-//===== MCGEMA CHANGE #12 END =====
 	   .HLDataSel             (HLDataSel)
 	   );
 
@@ -514,9 +497,6 @@ Prediction
 	  .PredictionDone        (PredictionDone),
 	  .True                  (True_P),
 	  .False                 (False_P),
-//===== MCGEMA CHANGE #13 START : ADDED vs GEMA (1 line(s)) — stage-switch report (E-RMI <-> prefetching) to mc_top, used by the layer 3 arbiter =====
-	.Switch_end            (Switch_end),
-//===== MCGEMA CHANGE #13 END =====
 	  .Finish                (Finish_P)
 	 );
 

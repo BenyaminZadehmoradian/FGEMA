@@ -4,7 +4,7 @@
 // (MCGEMMA repo, hardware/rtl, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
 // Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
 // lines an edit replaced or removed, so removing the new lines and un-commenting them gives
-// GEMA's file back exactly. Changes #2..#18 below.
+// GEMA's file back exactly. Changes #2..#16 below.
 // The changes only reshape the interface (shared layer memories, stall and handshake ports).
 //===== MCGEMA CHANGE #1 END =====
 `timescale 1ns / 1ps
@@ -61,11 +61,10 @@ module LISA_Datapath
 	  parameter BW_L3     = 74)
 	 (input                   Clk,
 	  input                   Reset,
-//===== MCGEMA CHANGE #5 START : ADDED vs GEMA (4 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
+//===== MCGEMA CHANGE #5 START : ADDED vs GEMA (3 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
 	input					Interrupt_L0,
 	input					Interrupt_L1,
 	input					Interrupt_L2,
-	input					Interrupt_L3,
 //===== MCGEMA CHANGE #5 END =====
 	  input                   Ready_L,
 	  input                   Ready_H,
@@ -152,7 +151,7 @@ module LISA_Datapath
 	  output                  Corrected_L3,
 	  output     [DW-1:0]     CorrectedArrayData,
 	  output     [MIW-1:0]    Next_Low,
-//===== MCGEMA CHANGE #7 START : ADDED vs GEMA (12 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+//===== MCGEMA CHANGE #7 START : ADDED vs GEMA (9 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
 	output ip_end_L_L0,
 	output ip_end_H_L0,
 	output ip_end_L_L1,
@@ -162,9 +161,6 @@ module LISA_Datapath
 	output ip_start_L0,
 	output ip_start_L1,
 	output ip_start_L2,
-	output ip_start_L3,
-	output ip_end_L_L3,
-	output ip_end_H_L3,
 //===== MCGEMA CHANGE #7 END =====
 	  output     [MIW-1:0]    Next_High
     );	 
@@ -437,9 +433,6 @@ Layer3
 	(.Clk                    (Clk),
 	 .Reset                  (Reset),
 	 //.Init                   (Init),
-//===== MCGEMA CHANGE #17 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
-	.Interrupt_L3          (Interrupt_L3),
-//===== MCGEMA CHANGE #17 END =====
 	 .HLDataSel              (HLDataSel),
 	 .Start                  (Start_L3),
 	 .LoadMB                 (LoadMB_L3),
@@ -480,11 +473,6 @@ Layer3
 	 .CorrectedPrediction_H  (Prediction_L3_H),
 	 .CorrectedArrayData     (CorrectedArrayData),
 	 .RangeViolation         (RangeViolation_L3),
-//===== MCGEMA CHANGE #18 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
-	 .ip_start_L3			 (ip_start_L3),
-	 .ip_end_L_L3			 (ip_end_L_L3),
-	 .ip_end_H_L3			 (ip_end_H_L3),
-//===== MCGEMA CHANGE #18 END =====
 	 .Corrected              (Corrected_L3)
     );
 
