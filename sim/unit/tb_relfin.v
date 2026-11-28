@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// Unit check of WORK-RELFIN-01 on mc_layer_arb (as arb_L0..L2 are built in mc_top):
+// Unit check of WORK-RELFIN-01 on MC_LayerArbiter (as Arbiter_L0..L2 are built in MC_Top):
 // core 0 takes the layer and leaves it through a range violation (no lane end, so
 // rel_L = 0); core 1 waits. With RELFIN=1 core 0's Finish must hand the layer to core 1.
 // A Finish from a core that holds nothing must change nothing.
@@ -9,8 +9,8 @@ module tb_relfin;
   parameter RELFIN = 1;
   wire [3:0] relfin_v = (RELFIN != 0) ? fin : 4'b0;
   wire [3:0] own, stall;
-  mc_layer_arb #(.N(4)) arb (.Clk(Clk), .Reset(Reset), .req(req), .rel(rel_l | relfin_v),
-      .own(own), .stall(stall), .busy());
+  MC_LayerArbiter #(.N(4)) arb (.Clk(Clk), .Reset(Reset), .Request(req), .Release(rel_l | relfin_v),
+      .Owner(own), .Stall(stall), .Busy());
   integer err = 0;
   initial begin
     repeat (3) @(posedge Clk); #1 Reset = 0;

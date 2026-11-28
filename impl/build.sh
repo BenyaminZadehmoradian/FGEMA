@@ -3,11 +3,11 @@
 #
 #   ./impl/build.sh [SEED] [UCF]
 #     SEED  MAP placement seed (cost table), 1..100  (default 3: the reported run)
-#     UCF   constraint file  (default impl/mc_pins.ucf: clock period, pin standard
+#     UCF   constraint file  (default impl/MC_Pins.ucf: clock period, pin standard
 #           and the two placement regions of the reported run)
 #
-# Top: impl/mc_pins.v, mc_top's functional interface wired straight to package
-# pins. The macro MCGEMA_NO_DEBUG_PORTS removes mc_top's debug outputs from its
+# Top: impl/MC_Pins.v, MC_Top's functional interface wired straight to package
+# pins. The macro MCGEMA_NO_DEBUG_PORTS removes MC_Top's debug outputs from its
 # port list. Flow: XST -> NGDBuild -> MAP -> PAR -> TRCE, with the options of the
 # reported run. Output goes to impl_s<SEED>_<ucf>/ in the package root.
 # Needs ISE 14.7 at /opt/Xilinx/14.7/ISE_DS (edit ISE= below otherwise).
@@ -16,16 +16,16 @@ ISE=/opt/Xilinx/14.7/ISE_DS/settings64.sh
 PART=xc7k410t-3-fbg900
 SEED=${1:-3}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-UCF=$(readlink -f "${2:-$ROOT/impl/mc_pins.ucf}")
+UCF=$(readlink -f "${2:-$ROOT/impl/MC_Pins.ucf}")
 OUT=$ROOT/impl_s${SEED}_$(basename "$UCF" .ucf)
 rm -rf "$OUT" && mkdir -p "$OUT/ipcore_dir" "$OUT/xst/projnav.tmp"
 cd "$OUT"
 
-cp "$ROOT"/rtl/*.v "$ROOT"/impl/mc_pins.v .
-# CoreGen wrappers of the 11 ROM IP cores: XST needs their module headers; the
-# netlists themselves come from the .ngc files (-read_cores YES). The same
-# wrappers serve the simulation, so they live in sim/ip/.
-cp "$ROOT"/sim/ip/*.v .
+cp "$ROOT"/rtl/*.v "$ROOT"/impl/MC_Pins.v .
+# Port-only stubs of the 11 ROM IP cores: XST needs their module headers and
+# keeps them as black boxes; the netlists come from the .ngc files
+# (-read_cores YES). The behavioural models for simulation are in sim/ip/.
+cp "$ROOT"/impl/ip/*.v .
 cp "$ROOT"/impl/ip/*.ngc ipcore_dir/
 cp "$ROOT"/impl/ip/*.ngc .
 cp "$UCF" top.ucf
@@ -38,7 +38,7 @@ run
 -ofn top
 -ofmt NGC
 -p $PART
--top mc_pins
+-top MC_Pins
 -opt_mode Speed
 -opt_level 1
 -read_cores YES

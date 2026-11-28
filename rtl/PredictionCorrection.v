@@ -52,7 +52,7 @@ module PredictionCorrection #(parameter ADW = 66, parameter AIW = 17, parameter 
 	 output reg [AIW-1:0] CorrectedPrediction,
 	 output reg [ADW-1:0] CorrectedArrayData_Out,
 	 output reg           RangeViolation,
-//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (1 line(s)) — ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (1 line(s)) — ip_end: one-clock pulse when this lane is corrected; MC_Top releases the layer when both lanes have sent it =====
 	 output reg ip_end,
 //===== MCGEMA CHANGE #2 END =====
 	 output reg           Corrected
@@ -291,7 +291,7 @@ end
 always @ (P_State, Start, StopSearch, CorrectPrediction, RangeVio, P_RangeVio, HighReady, RangeReady) begin
 
 	{ReadPrediction,ReadData,LoadPD,Search,LoadRange,RangeSel,ArrayDataSel,AddressSel,LoadOut,ReadNext_MB,Corrected,RangeViolation,SelNextArrayData,LoadCD,DetermineRange,LoadArrayData,LoadSP} <= {17{1'b0}};
-//===== MCGEMA CHANGE #3 START : ADDED vs GEMA (1 line(s)) — ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+//===== MCGEMA CHANGE #3 START : ADDED vs GEMA (1 line(s)) — ip_end: one-clock pulse when this lane is corrected; MC_Top releases the layer when both lanes have sent it =====
 	ip_end <= 1'b0;
 //===== MCGEMA CHANGE #3 END =====
 	
@@ -398,7 +398,7 @@ always @ (P_State, Start, StopSearch, CorrectPrediction, RangeVio, P_RangeVio, H
 		N_State     <= 4'b1010;
 	end
 	4'b1010: begin
-//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (1 line(s)) — ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (1 line(s)) — ip_end: one-clock pulse when this lane is corrected; MC_Top releases the layer when both lanes have sent it =====
 		ip_end <= 1'b1;
 //===== MCGEMA CHANGE #4 END =====
 		Corrected <= 1'b1;

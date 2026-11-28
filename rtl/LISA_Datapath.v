@@ -35,7 +35,7 @@ module LISA_Datapath
       parameter AIW_L0    = 9,
 	  parameter MW_L0     = 88,
 	  parameter BW_L0     = 11,
-//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (3 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
+//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (3 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	parameter MW_out_L0 = 88,
 	parameter BW_out_L0 = 61,
 	//
@@ -43,7 +43,7 @@ module LISA_Datapath
 	  parameter AIW_L1    = 13,
 	  parameter MW_L1     = 88,
 	  parameter BW_L1     = 61,
-//===== MCGEMA CHANGE #3 START : ADDED vs GEMA (3 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
+//===== MCGEMA CHANGE #3 START : ADDED vs GEMA (3 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	parameter MW_out_L1 = 88,
 	parameter BW_out_L1 = 67,
 	//
@@ -51,7 +51,7 @@ module LISA_Datapath
       parameter AIW_L2    = 17,
 	  parameter MW_L2     = 88,
 	  parameter BW_L2     = 67,
-//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (2 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
+//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (2 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	parameter MW_out_L2 = 88,
 	parameter BW_out_L2 = 74,
 //===== MCGEMA CHANGE #4 END =====
@@ -61,7 +61,7 @@ module LISA_Datapath
 	  parameter BW_L3     = 74)
 	 (input                   Clk,
 	  input                   Reset,
-//===== MCGEMA CHANGE #5 START : ADDED vs GEMA (3 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
+//===== MCGEMA CHANGE #5 START : ADDED vs GEMA (3 line(s)) — stall input from MC_Top: the core waits here while another core holds the shared layer =====
 	input					Interrupt_L0,
 	input					Interrupt_L1,
 	input					Interrupt_L2,
@@ -83,7 +83,7 @@ module LISA_Datapath
 	  input      [ADW-1:0]    InputData_H,
 	  input      [ADW-1:0]    MemData_L,
 	  input      [ADW-1:0]    MemData_H,
-//===== MCGEMA CHANGE #6 START : ADDED vs GEMA (46 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
+//===== MCGEMA CHANGE #6 START : ADDED vs GEMA (46 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	//
 	input  [ADW-1:0]        ArrayData_L_L0,
 	output [AIW_L0-1:0]     ArrayAddress_L_L0,
@@ -151,7 +151,7 @@ module LISA_Datapath
 	  output                  Corrected_L3,
 	  output     [DW-1:0]     CorrectedArrayData,
 	  output     [MIW-1:0]    Next_Low,
-//===== MCGEMA CHANGE #7 START : ADDED vs GEMA (9 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+//===== MCGEMA CHANGE #7 START : ADDED vs GEMA (9 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in MC_Top; ip_end: one-clock pulse when this lane is corrected; MC_Top releases the layer when both lanes have sent it =====
 	output ip_end_L_L0,
 	output ip_end_H_L0,
 	output ip_end_L_L1,
@@ -245,7 +245,7 @@ Layer0
 	(.Clk                   (Clk),
 	 .Reset                 (Reset),
 	 //.Init                  (Init),
-//===== MCGEMA CHANGE #8 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
+//===== MCGEMA CHANGE #8 START : ADDED vs GEMA (1 line(s)) — stall input from MC_Top: the core waits here while another core holds the shared layer =====
 	.Interrupt_L0          (Interrupt_L0),
 //===== MCGEMA CHANGE #8 END =====
 	 .HLDataSel             (HLDataSel),
@@ -262,7 +262,7 @@ Layer0
 	 .B_In_H                (B_L0),
 	 .InputData_L           (InputData_L),
 	 .InputData_H           (InputData_H),
-//===== MCGEMA CHANGE #9 START : ADDED vs GEMA (16 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
+//===== MCGEMA CHANGE #9 START : ADDED vs GEMA (16 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	//
 	.ArrayData_L_L0 (ArrayData_L_L0),
 	.ArrayAddress_L_L0 (ArrayAddress_L_L0),
@@ -287,7 +287,7 @@ Layer0
 	 .M_Out_H               (M_L1_H),
 	 .B_Out_H               (B_L1_H),
 	 .RangeViolation        (RangeViolation_L0),
-//===== MCGEMA CHANGE #10 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+//===== MCGEMA CHANGE #10 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in MC_Top; ip_end: one-clock pulse when this lane is corrected; MC_Top releases the layer when both lanes have sent it =====
 	.ip_end_L_L0 (ip_end_L_L0),
 	.ip_end_H_L0 (ip_end_H_L0),
 	.ip_start_L0(ip_start_L0),
@@ -308,7 +308,7 @@ Layer1
 	(.Clk                   (Clk),
 	 .Reset                 (Reset),
 	 //.Init                  (Init),
-//===== MCGEMA CHANGE #11 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
+//===== MCGEMA CHANGE #11 START : ADDED vs GEMA (1 line(s)) — stall input from MC_Top: the core waits here while another core holds the shared layer =====
 	.Interrupt_L1          (Interrupt_L1),
 //===== MCGEMA CHANGE #11 END =====
 	 .HLDataSel             (HLDataSel),
@@ -325,7 +325,7 @@ Layer1
 	 .B_In_H                (B_L1_H),
 	 .InputData_L           (InputData_L),
 	 .InputData_H           (InputData_H),
-//===== MCGEMA CHANGE #12 START : ADDED vs GEMA (16 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
+//===== MCGEMA CHANGE #12 START : ADDED vs GEMA (16 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	//
 	.ArrayData_L_L1 (ArrayData_L_L1),
 	.ArrayAddress_L_L1 (ArrayAddress_L_L1),
@@ -350,7 +350,7 @@ Layer1
 	 .M_Out_H               (M_L2_H),
 	 .B_Out_H               (B_L2_H),
 	 .RangeViolation        (RangeViolation_L1),
-//===== MCGEMA CHANGE #13 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+//===== MCGEMA CHANGE #13 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in MC_Top; ip_end: one-clock pulse when this lane is corrected; MC_Top releases the layer when both lanes have sent it =====
 	.ip_end_L_L1 (ip_end_L_L1),
 	.ip_end_H_L1 (ip_end_H_L1),
 	.ip_start_L1(ip_start_L1),
@@ -371,7 +371,7 @@ Layer2
 	(.Clk                   (Clk),
 	 .Reset                 (Reset),
 	 //.Init                  (Init),
-//===== MCGEMA CHANGE #14 START : ADDED vs GEMA (1 line(s)) — stall input from mc_top: the core waits here while another core holds the shared layer =====
+//===== MCGEMA CHANGE #14 START : ADDED vs GEMA (1 line(s)) — stall input from MC_Top: the core waits here while another core holds the shared layer =====
 	.Interrupt_L2          (Interrupt_L2),
 //===== MCGEMA CHANGE #14 END =====
 	 .HLDataSel             (HLDataSel),
@@ -388,7 +388,7 @@ Layer2
 	 .B_In_H                (B_L2_H),
 	 .InputData_L           (InputData_L),
 	 .InputData_H           (InputData_H),
-//===== MCGEMA CHANGE #15 START : ADDED vs GEMA (16 line(s)) — layer memory moved out to mc_top so that all cores share one copy; its signals become ports =====
+//===== MCGEMA CHANGE #15 START : ADDED vs GEMA (16 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	//
 	.ArrayData_L_L2 (ArrayData_L_L2),
 	.ArrayAddress_L_L2 (ArrayAddress_L_L2),
@@ -413,7 +413,7 @@ Layer2
 	 .M_Out_H               (M_L3_H),
 	 .B_Out_H               (B_L3_H),
 	 .RangeViolation        (RangeViolation_L2),
-//===== MCGEMA CHANGE #16 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in mc_top; ip_end: one-clock pulse when this lane is corrected; mc_top releases the layer when both lanes have sent it =====
+//===== MCGEMA CHANGE #16 START : ADDED vs GEMA (3 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in MC_Top; ip_end: one-clock pulse when this lane is corrected; MC_Top releases the layer when both lanes have sent it =====
 	.ip_end_L_L2 (ip_end_L_L2),
 	.ip_end_H_L2 (ip_end_H_L2),
 	.ip_start_L2(ip_start_L2),

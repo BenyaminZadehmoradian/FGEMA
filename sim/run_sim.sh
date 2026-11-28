@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # run_sim.sh -- behavioural simulation of FGEMA (NC = 4) with ISim, ISE 14.7.
 #
-#   ./sim/run_sim.sh            mc_top with its debug outputs (the default build)
-#   ./sim/run_sim.sh nodebug    mc_top compiled with MCGEMA_NO_DEBUG_PORTS, the
+#   ./sim/run_sim.sh            MC_Top with its debug outputs (the default build)
+#   ./sim/run_sim.sh nodebug    MC_Top compiled with MCGEMA_NO_DEBUG_PORTS, the
 #                               same RTL that impl/build.sh implements
 #
 # Input: L = 1024, 2% errors, 500 reads (data/, unpacked on first use).

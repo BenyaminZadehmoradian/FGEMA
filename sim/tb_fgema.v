@@ -1,8 +1,8 @@
 //===== MCGEMA CHANGE #1 START : ADDED vs GEMA (8 line(s)) — file header =====
 // tb_fgema.v -- GEMA's own single-core testbench (LISA_TB.v, gema-singlecore) adapted
-// to the FGEMA multicore top (mc_top of mcgema-clean over unmodified GEMA cores).
+// to the FGEMA multicore top (MC_Top of mcgema-clean over unmodified GEMA cores).
 // The same 26 numbered changes are used for GEMA-X's tb_gemax.v (*cross-study*).
-// mc_top options other than NC, FEEDW and POOL are set by the defaults in mc_top.v.
+// MC_Top options other than NC, FEEDW and POOL are set by the defaults in MC_Top.v.
 // Every line outside the numbered change markers is GEMA's LISA_TB.v byte for byte
 // (line endings normalized CRLF -> LF). Every edit is inside a marker, numbered in
 // file order; '- GEMA had:' lines quote the GEMA lines an edit replaced or removed.
@@ -15,8 +15,8 @@
 //       - GEMA had: module LISA_TB;
 module tb_fgema;
 
-// FGEMA configuration. Override with fuse -generic_top K=V; the other mc_top
-// options (LAYERREP, POOLHOLDFIX, PIPEFEED, POOLLOOKAHEAD) are mc_top defaults.
+// FGEMA configuration. Override with fuse -generic_top K=V; the other MC_Top
+// options (POOLANSCHK, POOLREG, POOLLOOKAHEAD, PIPE*) are MC_Top defaults.
 parameter NC            = 4;      // number of GEMA cores (4 = the 100 MHz point)
 parameter POOL          = 1;
 parameter FEEDW         = 1;      // chunks per feed transfer
@@ -52,7 +52,7 @@ localparam NInvalid   = 5;         // 49*21 - 1024 = 5 invalid nt in the first c
 localparam NoC        = 49;        // ceil(1024/21) chunks per read
 //===== MCGEMA CHANGE #4 END =====
 
-//===== MCGEMA CHANGE #5 : REMOVED vs GEMA (8 line(s)) — per-layer Start/End strobes are internal to each core in mc_top; only GEMA's layer-timing profiler used them =====
+//===== MCGEMA CHANGE #5 : REMOVED vs GEMA (8 line(s)) — per-layer Start/End strobes are internal to each core in MC_Top; only GEMA's layer-timing profiler used them =====
 //       - GEMA had: wire Start_L0;
 //       - GEMA had: wire Start_L1;
 //       - GEMA had: wire Start_L2;
@@ -65,14 +65,14 @@ localparam NoC        = 49;        // ceil(1024/21) chunks per read
 
 reg             Clk;
 reg             Reset;
-//===== MCGEMA CHANGE #6 : REMOVED vs GEMA (1 line(s)) — mc_top has no Start input; the management layer starts the cores =====
+//===== MCGEMA CHANGE #6 : REMOVED vs GEMA (1 line(s)) — MC_Top has no Start input; the management layer starts the cores =====
 //       - GEMA had: reg             Start;
 //===== MCGEMA CHANGE #6 END =====
 reg             Ready_L;
 reg             Ready_H;
 //===== MCGEMA CHANGE #7 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — feed valid is combinational in the valid/ready feed =====
 //       - GEMA had: reg             InputDataReady;
-wire            InputDataReady;   // feed valid (mc_top fill_valid), driven by the feed below
+wire            InputDataReady;   // feed valid (MC_Top FillValid), driven by the feed below
 //===== MCGEMA CHANGE #7 END =====
 reg             TIReady_L;
 reg             TIReady_H;
@@ -106,7 +106,7 @@ reg  [MIW-1:0]  TransformedIndexMem [9999998:0];
 reg  [RRNB-1:0] Reads[NReads-1:0];
 //===== MCGEMA CHANGE #9 START : MODIFIED vs GEMA (1 new line(s), replaces 1) — FEEDW chunks per transfer, driven by the feed below =====
 //       - GEMA had: reg  [DW-1:0]   InputData;
-wire [FEEDW*DW-1:0] InputData;    // feed data (mc_top fill_data): FEEDW chunks per transfer
+wire [FEEDW*DW-1:0] InputData;    // feed data (MC_Top FillData): FEEDW chunks per transfer
 //===== MCGEMA CHANGE #9 END =====
 reg  [MIW-1:0]  N;
 reg  [NBNR-1:0] NumOfReads;
@@ -172,7 +172,7 @@ integer BurstCounter_H   = 0;
 //       - GEMA had: integer StartFlag        = 0;
 //===== MCGEMA CHANGE #13 END =====
 
-//===== MCGEMA CHANGE #14 START : MODIFIED vs GEMA (50 new line(s), replaces 56) — mc_top instead of LISA; its memory ports go to GEMA's memory models, its result stream to GEMA's result nets =====
+//===== MCGEMA CHANGE #14 START : MODIFIED vs GEMA (50 new line(s), replaces 56) — MC_Top instead of LISA; its memory ports go to GEMA's memory models, its result stream to GEMA's result nets =====
 //       - GEMA had: LISA UUT
 //       - GEMA had: 	 (.Clk                (Clk),
 //       - GEMA had: 	  .Reset              (Reset),
@@ -236,48 +236,48 @@ wire            cfg_ready;
 wire [15:0]     result_id;        // which read a result answers
 integer         produced  = 0;    // results received
 
-mc_top #(.NC(NC), .FEEDW(FEEDW), .POOL(POOL)) UUT
+MC_Top #(.NC(NC), .FEEDW(FEEDW), .POOL(POOL)) UUT
 	 (.Clk                (Clk),
 	  .Reset              (Reset),
 	  .N                  (N),
 	  .NumOfReads         (NumOfReads),
 	  .NumOfChunks        (NumOfChunks),
 	  .NInvalidBits       (NInvalidBits),
-	  .cfg_valid          (cfg_valid),
-	  .cfg_ready          (cfg_ready),
-	  .error_ack          (1'b0),
-	  .fill_valid         (InputDataReady),
-	  .fill_data          (InputData),
-	  .fill_ready         (InputDataReceived),
-	  .buf_ended          ({NC{1'b0}}),
-	  .result_valid       (Finish),
-	  .result_ready       (1'b1),
-	  .result_id          (result_id),
-	  .result_low         (Low),
-	  .result_high        (High),
-	  .result_true        (True),
-	  .result_false       (False),
-	  .result_chunks      (ChunkCounter),
-	  .gen_l_addr         (Address_L),
-	  .gen_l_en           (Read_L),
-	  .gen_l_data         (MemData_L),
-	  .gen_l_ready        (Ready_L),
-	  .gen_h_addr         (Address_H),
-	  .gen_h_en           (Read_H),
-	  .gen_h_data         (MemData_H),
-	  .gen_h_ready        (Ready_H),
+	  .CfgValid           (cfg_valid),
+	  .CfgReady           (cfg_ready),
+	  .ErrorAck           (1'b0),
+	  .FillValid          (InputDataReady),
+	  .FillData           (InputData),
+	  .FillReady          (InputDataReceived),
+	  .BufferEnded        ({NC{1'b0}}),
+	  .ResultValid        (Finish),
+	  .ResultReady        (1'b1),
+	  .ResultId           (result_id),
+	  .ResultLow          (Low),
+	  .ResultHigh         (High),
+	  .ResultTrue         (True),
+	  .ResultFalse        (False),
+	  .ResultChunks       (ChunkCounter),
+	  .GenomeAddress_L    (Address_L),
+	  .GenomeRead_L       (Read_L),
+	  .GenomeData_L       (MemData_L),
+	  .GenomeReady_L      (Ready_L),
+	  .GenomeAddress_H    (Address_H),
+	  .GenomeRead_H       (Read_H),
+	  .GenomeData_H       (MemData_H),
+	  .GenomeReady_H      (Ready_H),
 	  .Burst_L            (Burst_L),
 	  .Burst_H            (Burst_H),
 	  .BurstEnd_L         (BurstEnd_L),
 	  .BurstEnd_H         (BurstEnd_H),
-	  .ti_l_addr          (TIAddress_L),
-	  .ti_l_en            (ReadTI_L),
-	  .ti_l_data          (TransformedIndex_L),
-	  .ti_l_ready         (TIReady_L),
-	  .ti_h_addr          (TIAddress_H),
-	  .ti_h_en            (ReadTI_H),
-	  .ti_h_data          (TransformedIndex_H),
-	  .ti_h_ready         (TIReady_H)
+	  .TIAddress_L        (TIAddress_L),
+	  .TIRead_L           (ReadTI_L),
+	  .TIData_L           (TransformedIndex_L),
+	  .TIReady_L          (TIReady_L),
+	  .TIAddress_H        (TIAddress_H),
+	  .TIRead_H           (ReadTI_H),
+	  .TIData_H           (TransformedIndex_H),
+	  .TIReady_H          (TIReady_H)
     );
 //===== MCGEMA CHANGE #14 END =====
 
@@ -370,7 +370,7 @@ begin
     NInvalidBits = 5'b00101;          //   5
 //===== MCGEMA CHANGE #18 END =====
 
-//===== MCGEMA CHANGE #19 : REMOVED vs GEMA (7 line(s)) — Start pulse and GEMA end-block/profiling flags; mc_top has no Start =====
+//===== MCGEMA CHANGE #19 : REMOVED vs GEMA (7 line(s)) — Start pulse and GEMA end-block/profiling flags; MC_Top has no Start =====
 //       - GEMA had:     #(HalfPeriod*16);
 //       - GEMA had:     Start          = 1'b1;
 //       - GEMA had:     StartFlag      = 1;
@@ -527,7 +527,7 @@ always @ (posedge Clk) begin
 end
 //===== MCGEMA CHANGE #21 END =====
 
-//===== MCGEMA CHANGE #22 START : MODIFIED vs GEMA (43 new line(s), replaces 58) — read feed: valid/ready handshake to mc_top instead of GEMA's Finish/InputDataReceived feed =====
+//===== MCGEMA CHANGE #22 START : MODIFIED vs GEMA (43 new line(s), replaces 58) — read feed: valid/ready handshake to MC_Top instead of GEMA's Finish/InputDataReceived feed =====
 //       - GEMA had: always @ (posedge Finish or posedge Reset)
 //       - GEMA had: begin
 //       - GEMA had: 	if (Reset) begin
@@ -586,7 +586,7 @@ end
 //       - GEMA had: 	end
 //       - GEMA had: end
 //       - GEMA had: end
-// FGEMA read feed (valid/ready to mc_top). mc_top chooses the core buffer; the feed
+// FGEMA read feed (valid/ready to MC_Top). MC_Top chooses the core buffer; the feed
 // presents chunks j..j+FEEDW-1 of read i and advances only on an accepted transfer.
 // Chunk 0 and chunk j>0 are cut from Reads exactly as GEMA's feed cut them; lanes past
 // the read's last chunk are zero. NumOfChunks is handed over once, before the first chunk.
@@ -601,7 +601,7 @@ always @ (posedge Clk) begin
 			cfg_done  <= 1'b1;
 		end
 		else
-			cfg_valid <= 1'b1;            // held until mc_top takes it
+			cfg_valid <= 1'b1;            // held until MC_Top takes it
 	end
 end
 
@@ -643,7 +643,7 @@ begin
 end
 
 
-//===== MCGEMA CHANGE #23 : REMOVED vs GEMA (117 line(s)) — GEMA's per-read memory profiling (cycle counters, MemoryAccess log); reported at the one core's Finish, which mc_top does not have =====
+//===== MCGEMA CHANGE #23 : REMOVED vs GEMA (117 line(s)) — GEMA's per-read memory profiling (cycle counters, MemoryAccess log); reported at the one core's Finish, which MC_Top does not have =====
 //       - GEMA had: always @ (MemoryAccess_L) begin
 //       - GEMA had: 	if(counter!=0) begin
 //       - GEMA had: 		$fdisplay(fp16,"%0d", counter);

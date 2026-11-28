@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# run_relfin.sh -- unit check of the layer-release fix (RELFIN, mc_top) on mc_layer_arb.
+# run_relfin.sh -- unit check of the layer-release fix (RELFIN, MC_Top) on MC_LayerArbiter.
 #
 #   ./sim/unit/run_relfin.sh
 #
 # A core that leaves a layer through a range violation sends no ip_end, so the layer
-# arbiter never sees a release from that pass. With RELFIN=1 mc_top also releases on the
+# arbiter never sees a release from that pass. With RELFIN=1 MC_Top also releases on the
 # core's Finish. The system test never produces a range violation, so this bench drives
 # the arbiter directly: core 0 takes the layer and never releases it, core 1 waits, then
 # core 2 (holding nothing) and core 0 finish. Expected:
@@ -18,7 +18,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 RUN=$ROOT/run_unit_relfin
 rm -rf "$RUN" && mkdir -p "$RUN" && cd "$RUN"
 printf 'verilog work "%s"\nverilog work "%s"\nverilog work "%s"\n' \
-    "$ROOT/rtl/mc_queue.v" "$ROOT/rtl/mc_layer_arb.v" "$ROOT/sim/unit/tb_relfin.v" > relfin.prj
+    "$ROOT/rtl/MC_Queue.v" "$ROOT/rtl/MC_LayerArbiter.v" "$ROOT/sim/unit/tb_relfin.v" > relfin.prj
 printf 'run all\nquit\n' > run.tcl
 for v in 1 0; do
     echo "== RELFIN=$v"
