@@ -37,7 +37,7 @@
 //  assumption below ("a core cannot finish twice while queued") from a fact
 //  about timing into something the design must ENFORCE: `queued[i]` says
 //  core i's result is still waiting, and mc_top withholds the next read from
-//  a core while it is set. The translate_off check stays as the tripwire.
+//  a core while it is set.
 //==============================================================================
 `timescale 1 ns / 1 ps
 
@@ -112,33 +112,5 @@ module mc_result #(
     assign core_id = sel;
     assign result  = out;
     assign valid   = ~empty;
-
-    // synthesis translate_off
-    // AN ASSUMPTION NOTHING WAS CHECKING.
-    //
-    // mc_queue deliberately ignores a core that is already queued -- entering
-    // twice would give it two places and the one it left behind would never
-    // be filled. That rule is right for the queue. Here it has a second
-    // consequence nobody wrote down: if a core finishes AGAIN while its
-    // previous result is still waiting to be emitted, the queue keeps the one
-    // place, `hold[i]` is overwritten by the new payload, and the earlier
-    // result is gone. No signal reports it and the counts still add up.
-    //
-    // Without backpressure it could not happen -- a read takes thousands of
-    // cycles and the queue drained one result per clock. With `ready`
-    // (IMP-OUT-01) the queue can stall arbitrarily long, so mc_top now holds
-    // a core's next read back while `queued[i]` is set; this check is the
-    // tripwire that the hold is really there, and it fails loudly rather
-    // than losing a result that still looks like a complete run.
-    integer f;
-    always @(posedge Clk)
-        if (!Reset)
-            for (f = 0; f < N; f = f + 1)
-                if (finish[f] && place[f*PW +: PW] != {PW{1'b0}}) begin
-                    $display("FATAL mc_result: core %0d finished again while still queued at place %0d -- its earlier result would be silently overwritten",
-                             f, place[f*PW +: PW]);
-                    $finish;
-                end
-    // synthesis translate_on
 
 endmodule

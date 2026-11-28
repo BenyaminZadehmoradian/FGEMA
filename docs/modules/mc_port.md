@@ -18,38 +18,38 @@ Six instances exist in the RTL; **four are active** in this build:
 
 | instance | mc_top line | N | AW / DW | HAS_BURST | serves | drives |
 |---|---|---|---|---|---|---|
-| `port_ti_l` | `mc_top.v:916-944` | 4 (= NC) | 24 / 24 | 0 | L lane of every core, transformed index (IIT) reads | IIT interface L (pins `ti_l_*`, "IIT Interface L" in Fig. 1) |
-| `port_ti_h` | `mc_top.v:947-975` | 4 | 24 / 24 | 0 | H lane of every core, IIT reads | IIT interface H (pins `ti_h_*`, "IIT Interface H" in Fig. 1) |
-| `g_pool.pool/chan_a` | `mc_portpool.v:653-667` | 8 (= 2·NC) | 25 / 66 | 1 | both lanes of cores 0-1 | DRAM channel 1 (L) (pins `gen_l_*`, `Burst_L`, `BurstEnd_L`, `FirstWord_L`) |
-| `g_pool.pool/chan_b` | `mc_portpool.v:669-684` | 8 | 25 / 66 | 1 | both lanes of cores 2-3 | DRAM channel 2 (H) (pins `gen_h_*`, `Burst_H`, `BurstEnd_H`, `FirstWord_H`) |
-| `port_gen_l`, `port_gen_h` | `mc_top.v:849-877`, `943-971` | 4 | 25 / 66 | 1 | - | nothing: with `POOL = 1` their `c_read` and `m_ready` are tied 0 (`mc_top.v:858, 869, 894, 905`) and the pin muxes select the pool (`mc_top.v:1017-1029`); they are absent from the MAP report |
+| `port_ti_l` | `mc_top.v:903-931` | 4 (= NC) | 24 / 24 | 0 | L lane of every core, transformed index (IIT) reads | IIT interface L (pins `ti_l_*`, "IIT Interface L" in Fig. 1) |
+| `port_ti_h` | `mc_top.v:934-962` | 4 | 24 / 24 | 0 | H lane of every core, IIT reads | IIT interface H (pins `ti_h_*`, "IIT Interface H" in Fig. 1) |
+| `g_pool.pool/chan_a` | `mc_portpool.v:620-634` | 8 (= 2·NC) | 25 / 66 | 1 | both lanes of cores 0-1 | DRAM channel 1 (L) (pins `gen_l_*`, `Burst_L`, `BurstEnd_L`, `FirstWord_L`) |
+| `g_pool.pool/chan_b` | `mc_portpool.v:636-651` | 8 | 25 / 66 | 1 | both lanes of cores 2-3 | DRAM channel 2 (H) (pins `gen_h_*`, `Burst_H`, `BurstEnd_H`, `FirstWord_H`) |
+| `port_gen_l`, `port_gen_h` | `mc_top.v:836-864`, `943-971` | 4 | 25 / 66 | 1 | - | nothing: with `POOL = 1` their `c_read` and `m_ready` are tied 0 (`mc_top.v:845, 856, 881, 892`) and the pin muxes select the pool (`mc_top.v:1004-1016`); they are absent from the MAP report |
 
 The pool instances are described from the pool's side in [mc_portpool.md](mc_portpool.md). Below,
 `port_ti_l` is the example; `port_ti_h` is the same with `_H` / `ti_h_*`. In
 [Fig. 1](../fgema_architecture.png) the IIT ports are the two ports to "IIT Interface L" and "IIT Interface H".
 
-`port_ti_l` connections (`rtl/mc_top.v:922-944`):
+`port_ti_l` connections (`rtl/mc_top.v:909-931`):
 
 | signal in mc_top | port | note |
 |---|---|---|
 | `own_L3` | `own` | layer-3 token from mc_layer_arb; **ignored** in the tagged branch |
-| `TIAddressReg_L_v` [4×24] | `c_addr` | from the cores (`mc_top.v:1579`) |
-| `ReadTI_L_v` [4] | `c_read` | from the cores (`mc_top.v:1593`) |
+| `TIAddressReg_L_v` [4×24] | `c_addr` | from the cores (`mc_top.v:1566`) |
+| `ReadTI_L_v` [4] | `c_read` | from the cores (`mc_top.v:1580`) |
 | `{NC{1'b0}}`, `{NC{1'b1}}`, `{NC{1'b0}}` | `c_burst`, `c_bend`, `c_first` | constants (IIT reads have no burst) |
-| `TIReady_L_v` -> `TIReady_L_c` (`mc_top.v:1435`) | `c_ready` | to the cores' `TIReady_L` (`mc_top.v:1510`) |
-| `TransformedIndex_L_v` -> `TransformedIndex_L_c` (`mc_top.v:1439`) | `c_data` | to the cores (`mc_top.v:1519`) |
+| `TIReady_L_v` -> `TIReady_L_c` (`mc_top.v:1422`) | `c_ready` | to the cores' `TIReady_L` (`mc_top.v:1497`) |
+| `TransformedIndex_L_v` -> `TransformedIndex_L_c` (`mc_top.v:1426`) | `c_data` | to the cores (`mc_top.v:1506`) |
 | pin `ti_l_addr`, `ti_l_en` | `m_addr`, `m_read` | to IIT interface L |
 | `ti_l_burst_unused`, `ti_l_bend_unused`, `ti_l_first_unused` | `m_burst`, `m_bend`, `m_first` | left open |
 | pin `ti_l_ready`, `ti_l_data` | `m_ready`, `m_data` | from IIT interface L |
 | `ti_l_no_token`, `ti_l_cand`, `ti_l_grant`, `ti_l_ansaddr` | `no_token`, `cand_o`, `grant_o`, `ans_addr` | not read anywhere |
-| `ti_l_idle` | `idle` | constant 0; goes into `mem_port_idle` (`mc_top.v:683`) |
+| `ti_l_idle` | `idle` | constant 0; goes into `mem_port_idle` (`mc_top.v:670`) |
 | `{NC{1'b1}}`, `{NC{1'b0}}` | `peer_cand`, `peer_grant` | pairing unused |
 
 ## Parameters
 
 | parameter | value in this build (IIT / pool) | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 / 8 | number of requesters | `NC` (`mc_top.v:916`) / `R = 2*NC` (`mc_portpool.v:653`) |
+| `N` | 4 / 8 | number of requesters | `NC` (`mc_top.v:903`) / `R = 2*NC` (`mc_portpool.v:620`) |
 | `AW` | 24 / 25 | address width | `MIW` / `MIW+1` |
 | `DW` | 24 / 66 | data width | `MIW` / `ADW` |
 | `PREEMPT` | 1 / 1 | selects the untagged branch `g_preempt` vs `g_plain`; **no effect** when `TAGGED = 1` | mc_top `PREEMPT` / pool constant |
@@ -92,7 +92,7 @@ N = 8; `MAXOUT_EFF = min(MAXOUT, N) = 1` (`mc_port.v:291`).
 
 ## How it works
 
-Everything below is the `g_tagged` generate branch (`rtl/mc_port.v:220-606`).
+Everything below is the `g_tagged` generate branch (`rtl/mc_port.v:220-584`).
 
 ### 1. Replay latches: `pending`, `issued`, `p_*`
 
@@ -167,11 +167,11 @@ edge, so a new strobe can go out on the answer edge with no gap. `cand = want & 
 `follow = 0`). The eligible set is rotated by the pointer `cur`, the lowest set bit after the
 rotation wins, and `choice` is its requester index. `grant` is one-hot or zero, so at most one
 strobe goes to the memory per cycle. After a grant, `cur` moves to the requester after the winner
-(`mc_port.v:546`), so ties are served in turn.
+(`mc_port.v:537`), so ties are served in turn.
 
 ### 4. Memory request mux and the held address
 
-`rtl/mc_port.v:446`, `473-475`, `495-499`
+`rtl/mc_port.v:437`, `473-475`, `495-499`
 ```verilog
         wire g_pend = |(grant & busy);
         wire [AW-1:0] head_addr = p_addr[fifo[0]];
@@ -184,13 +184,13 @@ strobe goes to the memory per cycle. After a grant, `cur` moves to the requester
         assign m_first = g_pend ? g_pfirst : g_cfirst;
 ```
 
-`g_addr_sel = g_pend ? g_paddr : g_caddr` (`mc_port.v:493`). The granted request goes out with its
+`g_addr_sel = g_pend ? g_paddr : g_caddr` (`mc_port.v:484`). The granted request goes out with its
 **latched** copy if it is a replay (`busy`), otherwise with the **live** inputs; the `mc_mux`
-instances `mx_ca`, `mx_pa`, ... (`mc_port.v:454-461`) select by the one-hot `grant` and output 0 when
+instances `mx_ca`, `mx_pa`, ... (`mc_port.v:445-452`) select by the one-hot `grant` and output 0 when
 nothing is granted. Between strobes `m_addr` shows `head_addr`, the address of the request in flight.
 This is needed because GEMA's memory model reads `Memory[Address]` only **after** its `#tCAS` wait
-(`sim/tb_fgema.v:778,899` and `1047-1048`), not on the strobe edge (`mc_port.v:463-472`).
-`m_bend = m_bend_raw` because `BENDINJ = 0` (`mc_port.v:814-816`).
+(`sim/tb_fgema.v:778,899` and `1047-1048`), not on the strobe edge (`mc_port.v:454-463`).
+`m_bend = m_bend_raw` because `BENDINJ = 0` (`mc_port.v:755-757`).
 
 ### 5. In-flight tag FIFO, answer routing and word hold
 
@@ -200,14 +200,14 @@ This is needed because GEMA's memory model reads `Memory[Address]` only **after*
         reg  [SW:0]   nout;             // in flight (<= N: one per core)
 ```
 
-`rtl/mc_port.v:502-504`
+`rtl/mc_port.v:493-495`
 ```verilog
         assign c_ready  = head_oh & {N{pop}};
         assign no_token = c_read & ~grant & ~pending;   // deferred this cycle
         assign idle     = 1'b0;                          // no token to rotate
 ```
 
-`rtl/mc_port.v:515-546`
+`rtl/mc_port.v:506-537`
 ```verilog
                 // answered: the head leaves (FIRST, so a same-edge re-issue by
                 // the same core below overrides it), and its word is held
@@ -243,7 +243,7 @@ This is needed because GEMA's memory model reads `Memory[Address]` only **after*
                 if (fire) cur <= (choice_f == N - 1) ? {SW{1'b0}} : choice_f + 1'b1;
 ```
 
-`rtl/mc_port.v:819-829`
+`rtl/mc_port.v:760-770`
 ```verilog
     genvar g;
     generate
@@ -290,7 +290,7 @@ always the requester the untagged Ready belongs to.
 
 With `LOCK = 0`, `locked = 0` and every requester may strobe on any edge, including in the middle of
 another requester's burst. The registers `blk_v`/`blk_id` are still updated for `HAS_BURST = 1`
-(`mc_port.v:582-589`) but nothing reads them, so they have no effect (and for the IIT ports,
+(`mc_port.v:573-580`) but nothing reads them, so they have no effect (and for the IIT ports,
 `HAS_BURST = 0`, that code is not built). The comment at `mc_port.v:72-74` gives the reason it is
 safe: every strobe carries its own address and each requester holds its own word; the lock only
 shaped the timing of the model's `BurstCounter`. The same comment notes that mc_top overrides the
@@ -326,8 +326,8 @@ A requester sees exactly GEMA's handshake, only with a variable wait before its 
 ### 8. The untagged branches (not built)
 
 With `TAGGED = 0` the port is a switch controlled by the layer-3 token `own`: `g_plain`
-(`PREEMPT = 0`, `mc_port.v:607-620`) is a pure mux in which a strobe without the token is lost;
-`g_preempt` (`PREEMPT = 1`, `mc_port.v:621-754`) latches such a strobe and replays it when the token
+(`PREEMPT = 0`, `mc_port.v:584-597`) is a pure mux in which a strobe without the token is lost;
+`g_preempt` (`PREEMPT = 1`, `mc_port.v:598-705`) latches such a strobe and replays it when the token
 comes back, and reports `idle` after `QUIET` silent cycles so the token may move. Neither is built in
 FGEMA's configuration; the file header (`mc_port.v:1-35`) describes these modes, and its note
 "THIS BUILD" (`mc_port.v:37-41`) says that mc_top builds the tagged branch instead (`TAGGED = 1`,
@@ -371,25 +371,11 @@ See [Fig. 41](fig41_mc_port_timing.png).
 * Not built: `g_plain`, `g_preempt`, `g_ba`, `g_gdup`, `g_ahi`, `g_bendinj`, the `LOCK >= 2`
   bookkeeping. `follow` (PAIR = 2) and `xcl` (PAIR = 3) are constant 0.
 * No effect: `own` input, `PREEMPT`, `QUIET`, `blk_v`/`blk_id` (lock off), `no_token`, `cand_o`,
-  `grant_o`, `idle` (constant 0). `idle` of the IIT ports feeds `mem_port_idle` (`mc_top.v:683`),
+  `grant_o`, `idle` (constant 0). `idle` of the IIT ports feeds `mem_port_idle` (`mc_top.v:670`),
   so that signal is constant 0 in this build.
 * IIT ports: `c_burst = 0`, `c_bend = 1`, `c_first = 0` (constants), `m_burst`, `m_bend`, `m_first`
   open; `ans_addr` unused. Pool ports: `c_first = 0`, so `FirstWord_L/H` = 0.
-* Simulation-only checks (`translate_off`, `mc_port.v:593-606`), active in all four ports:
-
-`rtl/mc_port.v:595-605`
-```verilog
-        always @(posedge Clk) if (!Reset) begin
-            for (q = 0; q < N; q = q + 1)
-                if (c_read[q] && pending[q] && issued[q] && !freeing[q]) begin
-                    $display("FATAL mc_port(tagged): core %0d strobed while its previous request is still in flight -- the GEMA core never does this; the record would misattribute the answer", q);
-                    $finish;
-                end
-            if (m_ready && nout == 0) begin
-                $display("FATAL mc_port(tagged): an answer arrived with nothing in flight -- the memory behind this port answered a request that was never issued");
-                $finish;
-            end
-        end
+* No simulation-only code.
 ```
 
 ## Resources

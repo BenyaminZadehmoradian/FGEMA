@@ -18,11 +18,11 @@ the same clock. The design keeps one rule true at all times: the places in use a
 
 | parent | instance in mc_top | mc_queue instance | enq | deq | outputs used |
 |---|---|---|---|---|---|
-| [mc_result](mc_result.md) | `results` (`mc_top.v:665`) | `order` (`mc_result.v:74`) | `finish` | `head & {N{~empty & ready}}` | `head`, `pos`, `empty` |
-| [mc_layer_arb](mc_layer_arb.md) | `arb_L0` (`mc_top.v:705`), `arb_L1` (`:790`), `arb_L2` (`:815`), `arb_L3` (`:845`) | `order` (`mc_layer_arb.v:66`) | `req \| rot` | `rel \| rot` | `head` (→ `own`), `waiting` (→ `stall`), `empty` (→ `busy`) |
+| [mc_result](mc_result.md) | `results` (`mc_top.v:652`) | `order` (`mc_result.v:74`) | `finish` | `head & {N{~empty & ready}}` | `head`, `pos`, `empty` |
+| [mc_layer_arb](mc_layer_arb.md) | `arb_L0` (`mc_top.v:692`), `arb_L1` (`:790`), `arb_L2` (`:815`), `arb_L3` (`:845`) | `order` (`mc_layer_arb.v:66`) | `req \| rot` | `rel \| rot` | `head` (→ `own`), `waiting` (→ `stall`), `empty` (→ `busy`) |
 
 So the RTL of this build contains **5** instances, all with `N = NC = 4`. The replicated
-arbiters of `LAYERREP > 1` / `L1REP > 1` (`mc_top.v:1227`, `mc_top.v:1316`) are not built,
+arbiters of `LAYERREP > 1` / `L1REP > 1` (`mc_top.v:1214`, `mc_top.v:1303`) are not built,
 because both parameters are 1. In the implemented netlist, XST removes `arb_L3` together
 with its queue, because no output of `arb_L3` drives logic in this build ("Hierarchical block
 <arb_L3> is unconnected in block <core>. It will be removed from the design.",
@@ -289,14 +289,14 @@ More cases, from the code:
 * **In mc_layer_arb, layers 0-2** (`arb_L0..L2`): `PREEMPT = 0` (the default of
   mc_layer_arb; mc_top does not override it for these), so `rot = 0`. The queue sees
   `enq = req` and `deq = rel` only, and rotation never happens. `pos` and `busy` are not
-  connected. `rel` is `rel_Lk | relfin_v` (`mc_top.v:708`, `:793`, `:818`): with `RELFIN = 1` a
+  connected. `rel` is `rel_Lk | relfin_v` (`mc_top.v:695`, `:793`, `:818`): with `RELFIN = 1` a
   core's `Finish` is also a `deq`. A core that holds no layer is not queued, so its `Finish` is
   dropped by `leaving = deq & queued_now` (`mc_queue.v:80`) and changes nothing; this is what makes
   the release on `Finish` safe ([mc_layer_arb.md](mc_layer_arb.md)).
 * **In mc_layer_arb, layer 3** (`arb_L3`): this one has `PREEMPT = 1` (`mc_top.v:36`,
-  `mc_top.v:787`), so rotations can happen in simulation. Its `rel` includes `Finish_v`
-  (`mc_top.v:791`), so a core can leave from the middle. With `TAGGED = 1` its stall output
-  is masked (`mc_top.v:797`). XST removes the whole instance in the implementation
+  `mc_top.v:774`), so rotations can happen in simulation. Its `rel` includes `Finish_v`
+  (`mc_top.v:778`), so a core can leave from the middle. With `TAGGED = 1` its stall output
+  is masked (`mc_top.v:784`). XST removes the whole instance in the implementation
   (`top.syr:7605`).
 * No `$display` and no simulation-only code in this module.
 

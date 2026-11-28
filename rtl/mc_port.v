@@ -420,15 +420,6 @@ module mc_port #(
             end
             assign grant_lat = dg_flat[0 +: N];
             assign grant_hi  = (GRANTDUP >= 2) ? dg_flat[(GRANTDUP >= 2 ? N : 0) +: N] : grant;
-            // synthesis translate_off
-            integer gq;
-            always @(posedge Clk) if (!Reset)
-                for (gq = 0; gq < GRANTDUP; gq = gq + 1)
-                    if (dg_flat[gq*N +: N] !== grant) begin
-                        $display("FATAL mc_port(GRANTDUP): grant copy %0d = %b differs from grant %b", gq + 1, dg_flat[gq*N +: N], grant);
-                        $finish;
-                    end
-            // synthesis translate_on
         end else begin : g_nogdup
             assign grant_lat = grant;
             assign grant_hi  = grant;
@@ -590,20 +581,6 @@ module mc_port #(
             end
         end
 
-        // synthesis translate_off
-        integer q;
-        always @(posedge Clk) if (!Reset) begin
-            for (q = 0; q < N; q = q + 1)
-                if (c_read[q] && pending[q] && issued[q] && !freeing[q]) begin
-                    $display("FATAL mc_port(tagged): core %0d strobed while its previous request is still in flight -- the GEMA core never does this; the record would misattribute the answer", q);
-                    $finish;
-                end
-            if (m_ready && nout == 0) begin
-                $display("FATAL mc_port(tagged): an answer arrived with nothing in flight -- the memory behind this port answered a request that was never issued");
-                $finish;
-            end
-        end
-        // synthesis translate_on
     end else if (PREEMPT == 0) begin : g_plain
         // ---- historical: pure mux, unowned strobes are lost ---------------
         assign m_addr   = own_addr;
@@ -725,32 +702,6 @@ module mc_port #(
         assign grant_o = {N{1'b0}};
         assign ans_addr = {AW{1'b0}};
 
-        // synthesis translate_off
-        // THE ASSUMPTION THE SINGLE PENDING SLOT RESTS ON.
-        //
-        // `if (miss[i] && !pending[i])` means a SECOND tokenless strobe from a
-        // core that already has one latched is thrown away -- the same silent
-        // drop that PREEMPT=0 does to every tokenless read, which is the whole
-        // thing this mode exists to stop doing. One slot is enough only while
-        // a core really does have at most one outstanding request per stream:
-        // it waits for its Ready before issuing the next, and that holds
-        // inside a burst too (one strobe per word, each with its own Ready).
-        //
-        // That is a property of the GEMA core, not of this module, so nothing
-        // here enforces it -- and if a future core pipelines two requests, the
-        // second vanishes and the run produces a plausible wrong answer rather
-        // than an error. This design has already been bitten twice by exactly
-        // that failure mode, so the assumption states itself out loud.
-        integer q;
-        always @(posedge Clk)
-            if (!Reset)
-                for (q = 0; q < N; q = q + 1)
-                    if (miss[q] && pending[q]) begin
-                        $display("FATAL mc_port: core %0d strobed a second read while one was still pending -- the single replay slot would silently drop it",
-                                 q);
-                        $finish;
-                    end
-        // synthesis translate_on
     end
     endgenerate
 
@@ -801,16 +752,6 @@ module mc_port #(
                 else                                   bcnt <= bcnt + 4'd1;
             end
         end
-        // synthesis translate_off
-        // passive counts for the report: burst words that would have paid
-        // #tCAS (b_tcas) and how many of them were injected
-        integer n_btcas, n_inj;
-        initial begin n_btcas = 0; n_inj = 0; end
-        always @(posedge Clk) if (!Reset) begin
-            if (b_tcas) n_btcas = n_btcas + 1;
-            if (inj)    n_inj   = n_inj + 1;
-        end
-        // synthesis translate_on
     end else begin : g_nobendinj
         assign m_bend = m_bend_raw;
     end

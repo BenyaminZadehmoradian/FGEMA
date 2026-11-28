@@ -23,7 +23,7 @@ through it.
 | `buf_wr_ready` | `wr_ready` | `mc_top.v:438`; bit *i* = `wr_ready` of [mc_buffer](mc_buffer.md) *i* |
 | `buf_ended` (top-level input) | `ended` | `mc_top.v:439`; tied to 0 by the testbench (`tb_fgema.v:252`) and inside mc_pins |
 | `\|buf_wr_last` | `advance` | `mc_top.v:440`; OR of the four buffers' `wr_last` |
-| `buf_sel` (top-level output) | `sel` | `mc_top.v:441`; drives `wr_en = fill_valid & buf_sel[bi]` of each buffer (`mc_top.v:591`) |
+| `buf_sel` (top-level output) | `sel` | `mc_top.v:441`; drives `wr_en = fill_valid & buf_sel[bi]` of each buffer (`mc_top.v:578`) |
 | `sched_valid` → `fill_ready` (top-level output) | `valid` | `mc_top.v:442`, `mc_top.v:445` |
 | (open) | `all_ended` | `mc_top.v:443`, not connected |
 

@@ -1,3 +1,10 @@
 /data/unpacked/
 /run_*/
 /impl_s*/
+.omc/
+.claude/
+.claude-flow/
+receipts/
+review-receipts/
+.mcp.json
+docs/_preview.html

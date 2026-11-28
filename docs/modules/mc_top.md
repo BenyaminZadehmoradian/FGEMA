@@ -98,7 +98,7 @@ configuration.
 | `NC` | 4 | number of GEMA cores; used up to 8 | default 4; also `tb_fgema` (`NC = 4`) and `-generics {NC=4 ...}` | active |
 | `BUFDEPTH` | 200 | chunks one read buffer slot holds (4,200 nt); also the bound for a legal `NumOfChunks` | default | active (`mc_buffer` DEPTH, `cfg_bad_len`, `error_depth`) |
 | `FEEDW` | 1 | chunks per fill transfer (`fill_data` = FEEDW × 42 bits) | default; tb and mc_pins pass 1 | active |
-| `PREEMPT` | 1 | episode arbitration (rotation of an idle owner) | default | only `arb_L3` and the four `mc_port`; `arb_L3` is removed and the tagged ports set `idle` = 0 (`mc_port.v:504`), so no rotation happens |
+| `PREEMPT` | 1 | episode arbitration (rotation of an idle owner) | default | only `arb_L3` and the four `mc_port`; `arb_L3` is removed and the tagged ports set `idle` = 0 (`mc_port.v:495`), so no rotation happens |
 | `IDLE_K` | 0 | idle cycles before a rotation | default | only `arb_L3` (removed): no effect |
 | `ARB_GRACE` | 4 | rotation-free window of a new owner | default | only `arb_L3` (removed): no effect |
 | `PORT_QUIET` | 4 | cycles of port silence that count as idle | default | passed to `mc_port`/`mc_portpool`; see [mc_port.md](mc_port.md) |
@@ -263,7 +263,7 @@ read number `read_seq` with the read. `read_seq` counts whole reads in the order
 
 The buffer side of the instance (the read port faces the core):
 
-`rtl/mc_top.v:591-613`
+`rtl/mc_top.v:578-600`
 
 ```verilog
                 .wr_en      (fill_valid & buf_sel[bi]),
@@ -348,7 +348,7 @@ when core i-1 raises `ip_start_L1` (it has reached layer 1). GEMA's `Start` is a
 after which the core's `ReadChunkHandling` asks for every chunk by itself, so a repeat start is not
 needed.
 
-`rtl/mc_top.v:621-625`
+`rtl/mc_top.v:608-612`
 
 ```verilog
     mc_start #(.N(NC)) starter (
@@ -370,7 +370,7 @@ the core's memory addresses and strobes, its shared-memory addresses and read en
 `ip_end_*`, `Switch_start/end`). Every per-core output is a slice `[gi*W +: W]` of a packed
 `_v` vector.
 
-`rtl/mc_top.v:1497-1516`
+`rtl/mc_top.v:1484-1503`
 
 ```verilog
         for (gi = 0; gi < NC; gi = gi + 1) begin : cores
@@ -404,7 +404,7 @@ For every core the payload is packed as {read id, ChunkCounter, OutLow, OutHigh,
 (74 bits). The read id comes from the core's buffer (`buf_rd_id`), so a result names the read it
 answers:
 
-`rtl/mc_top.v:628-638`
+`rtl/mc_top.v:615-625`
 
 ```verilog
     wire [NC*RW-1:0] result_payload;
@@ -423,7 +423,7 @@ answers:
 With `PIPEFIN` = 0 the `g_nopipefin` branch passes `Finish_v` and the payload straight to
 `mc_result` and ties `finish_q` to 0:
 
-`rtl/mc_top.v:657-661`
+`rtl/mc_top.v:644-648`
 
 ```verilog
         end else begin : g_nopipefin
@@ -433,7 +433,7 @@ With `PIPEFIN` = 0 the `g_nopipefin` branch passes `Finish_v` and the payload st
         end
 ```
 
-`rtl/mc_top.v:664-676`
+`rtl/mc_top.v:651-663`
 
 ```verilog
     wire [RW-1:0]    result_word;
@@ -464,7 +464,7 @@ arbiter and eight address muxes. The core asks for layer k with `ip_start_L<k>`;
 requesters with `Interrupt_L<k>`; the join releases the layer only after both lanes have ended
 (`ip_end_L_L<k>` and `ip_end_H_L<k>` arrive on different clocks):
 
-`rtl/mc_top.v:691-715`
+`rtl/mc_top.v:678-702`
 
 ```verilog
     wire [NC-1:0] own_L0;
@@ -508,7 +508,7 @@ is tested by `sim/unit/tb_relfin.v` ([mc_layer_arb.md](mc_layer_arb.md), "Verifi
 The owner's address, read enable and next-model index go through `mc_mux` (an AND-OR mux that gives
 zero when nobody owns the layer):
 
-`rtl/mc_top.v:1067-1071`
+`rtl/mc_top.v:1054-1058`
 
 ```verilog
     // the owning core's word reaches the memory; nobody owning drives zero
@@ -522,7 +522,7 @@ Port A of each dual-port ROM carries the low lane and port B the high lane, beca
 both lanes at once (comment at lines 1176-1179). The answer (`ArrayData_*`, `NextLayer_*`) goes to all
 cores; only the owner uses it:
 
-`rtl/mc_top.v:1123-1127`
+`rtl/mc_top.v:1110-1114`
 
 ```verilog
     Layer0_DataStructure L0_DS (
@@ -548,7 +548,7 @@ Layer 3's data (`Layer3_DS_L/H`) stays inside each core (2 RAMB36 per core); onl
 
 `join_L3` and `arb_L3` are still instantiated, but with `TAGGED` = 1 their stall is not used:
 
-`rtl/mc_top.v:786-801`
+`rtl/mc_top.v:773-788`
 
 ```verilog
     wire [NC-1:0] arb_L3_stall;
@@ -581,7 +581,7 @@ output, XST reports `arb_L3`'s outputs as loadless and the instance is removed; 
 All four `mc_port` instances are elaborated. With `POOL` = 1 the two genome ports get `c_read` = 0
 and `m_ready` = 0, so they never issue and never answer:
 
-`rtl/mc_top.v:855-870`
+`rtl/mc_top.v:842-857`
 
 ```verilog
         .Clk(Clk), .Reset(Reset),
@@ -605,10 +605,10 @@ and `m_ready` = 0, so they never issue and never answer:
 Instead, `g_pool.pool` (`mc_portpool`) takes the raw `Read_L_v`/`Read_H_v`, addresses and burst bits
 of all cores. Both lanes of a core use the same DRAM channel. Cores 0-1 use channel A, which drives
 DRAM channel 1 (L) (`gen_l_*`, `Burst_L` ...), and cores 2-3 use channel B, DRAM channel 2 (H)
-(`gen_h_*`): `mc_portpool.v:355` sets `ONA = (g < SPLIT)` with `SPLIT = (N+1)/2`. When both lanes of
+(`gen_h_*`): `mc_portpool.v:349` sets `ONA = (g < SPLIT)` with `SPLIT = (N+1)/2`. When both lanes of
 a core want the same word in the same cycle, the word is fetched once (README, "Configuration"):
 
-`rtl/mc_top.v:986-1005`
+`rtl/mc_top.v:973-992`
 
 ```verilog
         if (POOL) begin : g_pool
@@ -635,7 +635,7 @@ a core want the same word in the same cycle, the word is fetched once (README, "
 
 The pins take the pool side, and the cores take the pool's answers:
 
-`rtl/mc_top.v:1017-1029`
+`rtl/mc_top.v:1004-1016`
 
 ```verilog
     assign Ready_L_v    = POOL ? pool_l_ready : Ready_L_port;
@@ -653,7 +653,7 @@ The pins take the pool side, and the cores take the pool's answers:
     assign FirstWord_H  = POOL ? pool_b_first : FirstWord_H_pt;
 ```
 
-`rtl/mc_top.v:1059-1064`
+`rtl/mc_top.v:1046-1051`
 
 ```verilog
         end else begin : g_nolanemerge
@@ -667,7 +667,7 @@ The pins take the pool side, and the cores take the pool's answers:
 The two IIT interfaces keep one tagged `mc_port` each (`port_ti_l`, `port_ti_h`, lines 974-1033):
 `TAGGED` = 1, `MAXOUT` = 1, no burst (`c_burst` = 0, `c_bend` = 1). Each serves the L (or H) lane of all
 four cores. `mem_port_idle` (lines 737-748) only feeds `arb_L3.port_idle` and is constant 0 here,
-because tagged ports drive `idle` = 0 (`mc_port.v:504`).
+because tagged ports drive `idle` = 0 (`mc_port.v:495`).
 
 ### 10. Debug outputs and MCGEMA_NO_DEBUG_PORTS
 
@@ -703,21 +703,6 @@ debug vectors in either variant. Some of them are used inside `mc_top` (for exam
 connection to a port goes away. 466 functional pins + 368 debug bits would be 834 IOBs, more than the
 500 of the package.
 
-### 11. Simulation-only check
-
-`rtl/mc_top.v:550-559`
-
-```verilog
-    // synthesis translate_off
-    // The invariant behind the race-free snapshot above. Simulation aid, not
-    // an interface; it fires in EVERY testbench that elaborates mc_top.
-    always @(posedge Clk)
-        if (!Reset && cfg_accept && result_valid) begin
-            $display("FATAL mc_top: cfg_accept coincided with result_valid");
-            // no $fatal: ISim P.20131013 rejects it; judges gate on FATAL text
-            $finish;
-        end
-    // synthesis translate_on
 ```
 
 ## Timing example
@@ -811,12 +796,11 @@ The expected answer for read 0 in `sim/expected_L1024_500_2.txt` is `0 1 0 50784
   removed (XST warnings Xst:1710/1895 in `top.syr`); the error record registers feed only open
   outputs in mc_pins. MAP keeps 235 registers in mc_top's own logic (see Resources); which register
   bits survive was not checked one by one.
-* **Simulation-only:** the FATAL check of lines 599-608. Sub-modules have their own checks
-  (`mc_result`, `mc_mux`; see their docs).
+* **Simulation-only:** none, in mc_top and in its sub-modules.
 * **Comments:** the comments of `mc_top.v` match this build (they were corrected; no code token
   changed):
   * the pool comment (lines 1036-1042) says the first half of the cores uses channel A and the rest
-    channel B, "contiguous halves, not even/odd" (cores 0-1 on A, 2-3 on B, `mc_portpool.v:354-355`);
+    channel B, "contiguous halves, not even/odd" (cores 0-1 on A, 2-3 on B, `mc_portpool.v:348-349`);
   * the comment on the memory switch "NOT arbitrated per read" (lines 861-868) is marked `TAGGED` = 0
     only; with `TAGGED` = 1 every `mc_port` takes each core's strobes per request;
   * the prefetch comment (lines 857-858) names `ReadChunkHandling` state `4'b1001` and says that with
@@ -859,8 +843,7 @@ counted by MAP outside the hierarchy table (they belong to `mc_pins`).
   of 500 identical (490 mapped, 10 not mapped). This covers configuration, feed, scheduling, start,
   the shared memories, the pool, the IIT ports and the result path together.
 * **Watchdog**: the testbench prints `FATAL: no-progress stall` if no result arrives for 20,000 clocks.
-* **RTL self-checks** (simulation only): mc_top's `cfg_accept`/`result_valid` FATAL (lines
-  599-608); the checks inside `mc_result`.
+* **RTL self-checks:** none.
 * **Release on `Finish` (`RELFIN`)**: no range violation occurs in the 500-read run, so the system
   simulation gives the same 49,614 cycles and 500/500 identical reads with and without it, with and
   without debug ports. The release itself is tested by the unit bench `sim/unit/tb_relfin.v`

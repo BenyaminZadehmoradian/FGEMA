@@ -14,7 +14,7 @@ could overwrite the first. See [Fig. 6](fig06_mc_result.png) and the source
 
 ## Where it sits
 
-There is one instance, `results`, in `mc_top` (`mc_top.v:665`). In Fig. 1
+There is one instance, `results`, in `mc_top` (`mc_top.v:652`). In Fig. 1
 ([../fgema_architecture.png](../fgema_architecture.png)) it is the "Result Collector" block.
 On its input side are the `Finish`, `True`, `False`, `ChunkCounter`, `OutLow` and `OutHigh`
 outputs of the four GEMA cores, plus the read id of the read in each core's
@@ -24,10 +24,10 @@ there to the package pins in [mc_pins](mc_pins.md), or to the testbench). It sen
 
 | signal in mc_top | port of `results` | note |
 |---|---|---|
-| `finish_c` (= `Finish_v`, because `PIPEFIN = 0`) | `finish` | `mc_top.v:659`, `mc_top.v:667` |
-| `result_payload_c` (= `result_payload`) | `payload` | packed at `mc_top.v:628-638`, passed at `mc_top.v:658` |
-| `result_core` (top-level output) | `core_id` | `mc_top.v:669` |
-| `result_word` | `result` | split into `result_id`, `result_chunks`, `result_low`, `result_high`, `result_true`, `result_false` at `mc_top.v:675-676` |
+| `finish_c` (= `Finish_v`, because `PIPEFIN = 0`) | `finish` | `mc_top.v:646`, `mc_top.v:654` |
+| `result_payload_c` (= `result_payload`) | `payload` | packed at `mc_top.v:615-625`, passed at `mc_top.v:645` |
+| `result_core` (top-level output) | `core_id` | `mc_top.v:656` |
+| `result_word` | `result` | split into `result_id`, `result_chunks`, `result_low`, `result_high`, `result_true`, `result_false` at `mc_top.v:662-663` |
 | `result_valid` (top-level output) | `valid` | also used by `cfg_ready` (`mc_top.v:488`) and the result counter (`mc_top.v:528`) |
 | `result_ready` (top-level input) | `ready` | the testbench ties it to `1'b1` (`sim/tb_fgema.v:254`) |
 | `result_queued` | `queued` | gates `InputDataReady_v` (`mc_top.v:429`) |
@@ -36,13 +36,13 @@ there to the package pins in [mc_pins](mc_pins.md), or to the testbench). It sen
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 | number of cores | `mc_top.v:665` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
-| `RW` | 74 | width of one core's result | `mc_top.v:665` (`.RW(RW)`); `RW = RDIW + NBNC + 2*MIW + 2` = 16 + 8 + 2·24 + 2 at `mc_top.v:91` |
+| `N` | 4 | number of cores | `mc_top.v:652` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
+| `RW` | 74 | width of one core's result | `mc_top.v:652` (`.RW(RW)`); `RW = RDIW + NBNC + 2*MIW + 2` = 16 + 8 + 2·24 + 2 at `mc_top.v:91` |
 | `IDW` | 3 | width of `core_id` (values 1..N, 0 = none) | default formula, `mc_result.v:48` |
 | `PW` | 3 | width of one place in the queue; equals `IDW` | default, `mc_result.v:49`. It must match the `PW` that `mc_queue` derives from `N`. Both use the same formula, so they match |
 
 Related `mc_top` parameters: `PIPEFIN = 0` (`mc_top.v:62`). With `PIPEFIN = 0` the optional
-register stage `g_pipefin` (`mc_top.v:647-656`) is **not built**: `finish` and `payload`
+register stage `g_pipefin` (`mc_top.v:634-643`) is **not built**: `finish` and `payload`
 come straight from the cores, and `finish_q` is 0.
 
 ## Ports
@@ -61,8 +61,8 @@ come straight from the cores, and `finish_q` is 0.
 
 ### Result format
 
-`mc_top` packs each core's result like this (`mc_top.v:631-636`), and splits the output word
-in the same order (`mc_top.v:675-676`):
+`mc_top` packs each core's result like this (`mc_top.v:618-623`), and splits the output word
+in the same order (`mc_top.v:662-663`):
 
 | bits of the 74-bit word | width | field | source in core i | output pin |
 |---|---|---|---|---|
@@ -124,7 +124,7 @@ taken. This is the "pos[i] ≠ 0" block in Fig. 6.
 A core that gets no `InputDataReady` cannot start its next read, so it cannot finish again
 while its last result is still waiting. This matters because mc_queue has only **one** place
 per core (see step 3 and "Behaviour in this build"). `finish_q` is 0 in this build
-(`PIPEFIN = 0`, `mc_top.v:660`).
+(`PIPEFIN = 0`, `mc_top.v:647`).
 
 ### 3. The payload is latched when the core finishes
 
@@ -143,7 +143,7 @@ per core (see step 3 and "Behaviour in this build"). `finish_q` is 0 in this bui
 clock edge where `finish[i]` is 1, because the core's outputs are valid only then. The read id
 is latched on that same edge, before `mc_buffer` moves on to the next read (`release_read` is
 also `Finish_v`, `mc_top.v:431`, and acts only after the edge; see the comment at
-`mc_top.v:640-643`). `hold` has no reset; nothing reads it while the queue is empty.
+`mc_top.v:627-630`). `hold` has no reset; nothing reads it while the queue is empty.
 
 ### 4. The head is put on the output
 
@@ -174,27 +174,12 @@ also `Finish_v`, `mc_top.v:431`, and acts only after the edge; see the comment a
 * `valid = ~empty`. All three outputs are decoded from mc_queue's place registers. None
   comes straight from `ready` or `finish`.
 
-### 5. Simulation-only check
-
-`rtl/mc_result.v:133-141` (inside `synthesis translate_off`)
-```verilog
-    integer f;
-    always @(posedge Clk)
-        if (!Reset)
-            for (f = 0; f < N; f = f + 1)
-                if (finish[f] && place[f*PW +: PW] != {PW{1'b0}}) begin
-                    $display("FATAL mc_result: core %0d finished again while still queued at place %0d -- its earlier result would be silently overwritten",
-                             f, place[f*PW +: PW]);
-                    $finish;
-                end
-```
+### 5. A core cannot finish twice while queued
 
 mc_queue ignores an `enq` from a core that is already queued. If that core finished again,
 it would keep its one place, but `hold[i]` would be overwritten and the earlier result would
-be lost without any sign. This check stops the simulation instead. It is a little stricter
-than needed: it also fires if the core finishes in the same clock in which its old result
-is taken. mc_queue would handle that case (leave and rejoin), but `mc_top`'s feed gate stops
-it from happening anyway.
+be lost without any sign. `mc_top`'s feed gate prevents this: it withholds a core's next read
+while `queued[i]` is set. The module itself does not check it.
 
 ## Timing example
 
@@ -233,8 +218,8 @@ Corner cases, from the code:
 
 * **Active:** the order queue, the four `hold` registers, the output mux, `queued`, and the
   feed gate in `mc_top`.
-* **Not built:** the `PIPEFIN` register stage (`g_pipefin`, `mc_top.v:647-656`), because
-  `PIPEFIN = 0`. `finish_q` is tied to 0 (`mc_top.v:660`).
+* **Not built:** the `PIPEFIN` register stage (`g_pipefin`, `mc_top.v:634-643`), because
+  `PIPEFIN = 0`. `finish_q` is tied to 0 (`mc_top.v:647`).
 * **`waiting`** of the inner mc_queue is not connected (`mc_result.v:74-78`).
 * **Backpressure is not used by the testbench.** `sim/tb_fgema.v` ties `result_ready` to
   `1'b1` (line 254) and takes one result per clock while `result_valid` is high (change #24,
@@ -247,7 +232,7 @@ Corner cases, from the code:
 * **Other users of `result_valid` in mc_top:** `cfg_ready` is 0 while a result is offered
   (`mc_top.v:488`), so a new configuration is not accepted until the last result has left.
   `reads_done_r` counts transfers (`valid & ready`), not clocks of `valid` (`mc_top.v:528`).
-* **Simulation-only:** the `FATAL mc_result` check (`mc_result.v:116-142`, `translate_off`).
+* **Simulation-only:** none.
 * **`Finish` must be one clock wide per read.** mc_result relies on this. `Finish` comes
   from the core's state machines (`ReadChunkHandling`, `PredictionBlock`). If it stayed high
   for a second clock, the core would already be queued in that clock and the FATAL check
@@ -276,8 +261,6 @@ place registers.
   keyed by `result_id`. `check_results.py` compares every read with GEMA's output: 500 of 500
   agree, and the last result is taken at clock 49,614. This covers the finish order, the
   payload format and the read id. It does not cover `result_ready = 0` (see above).
-* **Self-check in the RTL:** the `FATAL mc_result` tripwire (step 5). It did not fire in the
-  500-read run (the run ends with `ALL PASS`, not with `$finish` from the check).
 * The values in Fig. 30 were checked with a small stand-alone ISim run of `mc_result` while
   this page was written. That bench is not part of the package.
 

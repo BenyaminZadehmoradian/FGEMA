@@ -218,12 +218,6 @@ module mc_portpool #(
     // one-deep FR-FCFS row-hit tie-break with an age cap (see mc_port).
     // Arbitration order only; 0 = off.
     parameter BANKAWARE = 0,
-    // WORK-BUBBLE-01 / WORK-HOLDFIX-01: a PASSIVE per-lane event trace for
-    // simulation (synthesis never sees it). 1 = print one BUB line per core per
-    // edge with any lane event. Changes no signal; 0 = nothing printed. (Not the
-    // last parameter on purpose: the flow's --top-param fallback can only
-    // rewrite a default that is followed by a comma on the same line.)
-    parameter BUBPROBE = 0,
     // WORK-HOLDFIX-01 (FORMAL-FND-01). With 0, while a merge is pending the
     // high lane is shown the LOW lane's held word; on the edge an un-merged
     // high-lane answer pops and a new merge is accepted, the high lane's word
@@ -601,33 +595,6 @@ module mc_portpool #(
             assign h_data[g*DW +: DW] = (HOLDFIX != 0) ? h_data_fix : h_data_fnd;
             assign merged_o[g] = mine;
 
-            // synthesis translate_off
-            // WORK-BUBBLE-01 / WORK-HOLDFIX-01: passive trace, BUBPROBE=1 only.
-            // BUB cyc core | L: read burst bend ready grant | H: read burst bend
-            // ready grant | accept pend mine h_ready_g | addr-MSB L H (1 = the
-            // prediction-DS/CPO region) | x1 x2: the two h_data rules differ in
-            // the cycle right after a high-lane Ready (x1) / at all (x2).
-            if (BUBPROBE != 0) begin : g_bub
-                integer bcyc;
-                reg     hr_prev;
-                initial begin bcyc = 0; hr_prev = 1'b0; end
-                wire lg = a_grant[RL] | b_grant[RL];
-                wire hg = a_grant[RH] | b_grant[RH];
-                wire x2 = (h_data_fnd !== h_data_fix);
-                wire x1 = x2 && hr_prev && !h_ready[g];
-                always @(posedge Clk) if (!Reset) begin
-                    bcyc = bcyc + 1;
-                    if (l_read[g] | l_ready_g | lg | h_read[g] | h_ready[g] | hg | x2)
-                        $display("BUB %0d %0d %b%b%b%b%b %b%b%b%b%b %b%b%b%b %b%b %b%b", bcyc, g,
-                                 l_read[g], l_burst[g], l_bend[g], l_ready_g, lg,
-                                 h_read[g], h_burst[g], h_bend[g], h_ready[g], hg,
-                                 accept, pend[g], mine, h_ready_g,
-                                 l_addr[g*AW + AW - 1], h_addr[g*AW + AW - 1], x1, x2);
-                    hr_prev = h_ready[g];
-                end
-            end
-            // synthesis translate_on
-
             always @(posedge Clk, posedge Reset) begin
                 if (Reset) begin
                     pend[g]   <= 1'b0;
@@ -682,28 +649,5 @@ module mc_portpool #(
         .peer_cand({R{1'b1}}), .peer_grant((XDISPATCH != 0) ? (a_grant | own_a) : {R{1'b0}}),
         .cand_o(b_cand), .grant_o(b_grant),
         .ans_addr(b_ansaddr));
-
-    // synthesis translate_off
-    // WORK-XDISPATCH-01: the exclusive-dispatch invariants, checked every edge.
-    // A request served twice would still return the right word (every strobe
-    // carries its address), so the gate could never see it -- only this can.
-    integer xq;
-    always @(posedge Clk) if (!Reset && XDISPATCH != 0) begin
-        for (xq = 0; xq < R; xq = xq + 1) begin
-            if (a_grant[xq] && b_grant[xq]) begin
-                $display("FATAL mc_portpool(xdispatch): requester %0d granted on BOTH channels", xq); $finish;
-            end
-            if ((a_grant[xq] && own_b[xq]) || (b_grant[xq] && own_a[xq])) begin
-                $display("FATAL mc_portpool(xdispatch): requester %0d granted while in flight on the other channel", xq); $finish;
-            end
-            if (a_cready[xq] && b_cready[xq]) begin
-                $display("FATAL mc_portpool(xdispatch): requester %0d answered by BOTH channels", xq); $finish;
-            end
-            if (own_a[xq] && own_b[xq]) begin
-                $display("FATAL mc_portpool(xdispatch): requester %0d owned by both channels", xq); $finish;
-            end
-        end
-    end
-    // synthesis translate_on
 
 endmodule

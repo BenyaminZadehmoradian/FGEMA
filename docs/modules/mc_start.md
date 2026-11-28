@@ -26,7 +26,7 @@ Until 2026-11-28 the module also had an extra per-core delay (`STAGGER`) and a r
 
 ## Where it sits
 
-There is one instance, `starter`, in mc_top (`mc_top.v:621-625`). In Fig. 1
+There is one instance, `starter`, in mc_top (`mc_top.v:608-612`). In Fig. 1
 ([../fgema_architecture.png](../fgema_architecture.png)) it is the "Staggered Start" block.
 It reads the `ready` output of [read buffer](mc_buffer.md) 0 and the `ip_start_L1` outputs of
 the [GEMA cores](gema_core.md). It drives the cores' `Start` inputs. None of its ports
@@ -34,15 +34,15 @@ reaches the package pins.
 
 | signal in mc_top | port | note |
 |---|---|---|
-| `buf_ready[0]` | `input_ready` | `mc_top.v:623`: buffer 0 holds a complete read |
-| `ip_start_L1_v` | `l1_start` | `mc_top.v:624`; from each core's `ip_start_L1` output (`mc_top.v:1607`), the same signal that requests layer 1 from `arb_L1` |
-| `Start_v` | `start` | `mc_top.v:625`; to each core's `Start` (`mc_top.v:1506`) |
+| `buf_ready[0]` | `input_ready` | `mc_top.v:610`: buffer 0 holds a complete read |
+| `ip_start_L1_v` | `l1_start` | `mc_top.v:611`; from each core's `ip_start_L1` output (`mc_top.v:1594`), the same signal that requests layer 1 from `arb_L1` |
+| `Start_v` | `start` | `mc_top.v:612`; to each core's `Start` (`mc_top.v:1493`) |
 
 ## Parameters
 
 | parameter | value in this build | meaning | where it is set |
 |---|---|---|---|
-| `N` | 4 | number of cores | `mc_top.v:621` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
+| `N` | 4 | number of cores | `mc_top.v:608` (`.N(NC)`), `NC = 4` from the testbench / `build.sh` |
 
 ## Ports
 
@@ -185,7 +185,7 @@ time from a core's `Start` to its first layer-1 chunk: loading chunk 0 and runni
 * **Active:** the trigger chain, `pending`, `start`.
 * **Unused:** `l1_start[3]` (no core after core 3).
 * No simulation-only check in this module.
-* The comment in mc_top above the starter (`mc_top.v:618`) says core 0 goes "when buffer 0
+* The comment in mc_top above the starter (`mc_top.v:605`) says core 0 goes "when buffer 0
   holds a whole read", matching `buf_ready[0]`.
 
 ## Resources

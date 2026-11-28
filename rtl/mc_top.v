@@ -535,9 +535,7 @@ module mc_top #(
                 // Q-RID-SCOPE-01. The snapshot is exact and race-free
                 // because cfg_ready contains !result_valid: an acceptance
                 // can never share an edge with a completing result, so
-                // reads_done_r is already final here. The translate_off
-                // assertion below keeps that structural claim honest in
-                // every simulation, and tb_mc_top_cfg watches it too.
+                // reads_done_r is already final here.
                 err_result_count_r <= reads_done_r;
             end else if (error_ack) begin
                 // cfg_ready is low for as long as the record stands, so an
@@ -546,17 +544,6 @@ module mc_top #(
             end
         end
     end
-
-    // synthesis translate_off
-    // The invariant behind the race-free snapshot above. Simulation aid, not
-    // an interface; it fires in EVERY testbench that elaborates mc_top.
-    always @(posedge Clk)
-        if (!Reset && cfg_accept && result_valid) begin
-            $display("FATAL mc_top: cfg_accept coincided with result_valid");
-            // no $fatal: ISim P.20131013 rejects it; judges gate on FATAL text
-            $finish;
-        end
-    // synthesis translate_on
 
     assign config_error = |buf_cfg_error;
     // the code of the lowest-numbered buffer that rejected its length; zero

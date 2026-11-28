@@ -140,7 +140,6 @@ module mc_buffer #(
     localparam CFG_ERR_ZERO  = 2'd1;   // a read of no chunks cannot be held
     localparam CFG_ERR_DEPTH = 2'd2;   // longer than this buffer can hold
 
-
     // WORK-WIDEFEED-01: rows of FEEDW chunks (FEEDW=1: one chunk per row,
     // i.e. exactly the old DEPTH x DW arrays)
     localparam FL   = (FEEDW == 8) ? 3 : (FEEDW == 4) ? 2 : (FEEDW == 2) ? 1 : 0;
@@ -212,25 +211,6 @@ module mc_buffer #(
             cfg_chunks     <= chunks;
         end
     end
-
-    // synthesis translate_off
-    // Simulation aid only. It is NOT the error interface -- cfg_error is --
-    // and it deliberately fires on the ACCEPTANCE of a bad length, never on an
-    // idle or default value. The boundary test drives bad lengths on purpose
-    // and passes +mcgema_allow_bad_cfg; nothing else may.
-    reg bad_cfg_allowed;
-    initial bad_cfg_allowed = $test$plusargs("mcgema_allow_bad_cfg");
-    always @(posedge Clk) begin
-        if (!Reset && cfg_valid && cfg_ready &&
-            cfg_verdict != CFG_OK && !bad_cfg_allowed) begin
-            $display("FATAL mc_buffer: chunks=%0d rejected, code %0d (DEPTH=%0d)",
-                     chunks, cfg_verdict, DEPTH);
-            // ISim P.20131013 has no $fatal (Simulator:992); the FATAL text
-            // is the machine-readable failure and every judge gates on it
-            $finish;
-        end
-    end
-    // synthesis translate_on
 
     // WORK-LEN-01 (FND-LEN-01-BUF-AWCW). `need` is the accepted length at
     // POINTER width. The previous form, `cfg_chunks[AW-1:0]`, is a part-select

@@ -24,10 +24,10 @@ the first core is still using. Never releasing would hold the layer for ever. Th
 
 | instance | mc_top line | clear | end_l | end_h | both → |
 |---|---|---|---|---|---|
-| `join_L0` | `mc_top.v:696` | `ip_start_L0_v` | `ip_end_L_L0_v` | `ip_end_H_L0_v` | `rel_L0` → `arb_L0.rel` (ORed with `relfin_v`) |
-| `join_L1` | `mc_top.v:723` | `ip_start_L1_v` | `ip_end_L_L1_v` | `ip_end_H_L1_v` | `rel_L1` → `arb_L1.rel` (ORed with `relfin_v`) |
-| `join_L2` | `mc_top.v:750` | `ip_start_L2_v` | `ip_end_L_L2_v` | `ip_end_H_L2_v` | `rel_L2` → `arb_L2.rel` (ORed with `relfin_v`) |
-| `join_L3` | `mc_top.v:773` | `ip_start_L3_v` | `ip_end_L_L3_v` | `ip_end_H_L3_v` | `rel_L3` → `arb_L3.rel` (ORed with `Switch_end_v \| Finish_v`) |
+| `join_L0` | `mc_top.v:683` | `ip_start_L0_v` | `ip_end_L_L0_v` | `ip_end_H_L0_v` | `rel_L0` → `arb_L0.rel` (ORed with `relfin_v`) |
+| `join_L1` | `mc_top.v:710` | `ip_start_L1_v` | `ip_end_L_L1_v` | `ip_end_H_L1_v` | `rel_L1` → `arb_L1.rel` (ORed with `relfin_v`) |
+| `join_L2` | `mc_top.v:737` | `ip_start_L2_v` | `ip_end_L_L2_v` | `ip_end_H_L2_v` | `rel_L2` → `arb_L2.rel` (ORed with `relfin_v`) |
+| `join_L3` | `mc_top.v:760` | `ip_start_L3_v` | `ip_end_L_L3_v` | `ip_end_H_L3_v` | `rel_L3` → `arb_L3.rel` (ORed with `Switch_end_v \| Finish_v`) |
 
 Bit *i* of every vector belongs to core *i*. The signals come from the cores:
 
@@ -37,7 +37,7 @@ Bit *i* of every vector belongs to core *i*. The signals come from the cores:
   last state `4'b1010` (`PredictionCorrection.v:400-402`); for layer 3 by `PredictionCorrection_L3`
   (`PredictionCorrection_L3.v:302`).
 
-The layer-0 instance (`mc_top.v:694-701`):
+The layer-0 instance (`mc_top.v:681-688`):
 
 ```verilog
     // both lanes must finish before the layer is free; they end on different
@@ -156,7 +156,7 @@ likewise `PredictionCorrection_L3`). On its own, `mc_lane_join` would leave the 
 it passed the same layer normally again, and if it never did (its last read) the other cores would
 wait forever. mc_top closes this outside the module (WORK-RELFIN-01): with `RELFIN = 1` (package
 default) the core's `Finish` is ORed into the arbiter's release, `.rel (rel_Lk | relfin_v)`
-(`mc_top.v:688`, `:766`, `:793`, `:818`). A range violation always ends the read with `Finish`
+(`mc_top.v:675`, `:766`, `:793`, `:818`). A range violation always ends the read with `Finish`
 (both lanes: `ReadChunkHandling` state `4'b0100` → `False` + `Finish`,
 `ReadChunkHandling.v:428-433`; one lane: the layer goes on with the other lane and the read still
 ends with `Finish`), so the hold lasts at most until the end of that read. The lane's remembered

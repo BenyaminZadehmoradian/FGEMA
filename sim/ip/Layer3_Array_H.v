@@ -30,10 +30,6 @@
 // reference the XilinxCoreLib Verilog simulation library. For detailed
 // instructions, please refer to the "CORE Generator Help".
 
-// The synthesis directives "translate_off/translate_on" specified below are
-// supported by Xilinx, Mentor Graphics and Synplicity synthesis
-// tools. Ensure they are correct for your synthesis tool(s).
-
 `timescale 1ns/1ps
 
 module Layer3_Array_H(
@@ -52,7 +48,6 @@ input [7 : 0] addra;
 input [65 : 0] dina;
 output [65 : 0] douta;
 
-// synthesis translate_off
 
   BLK_MEM_GEN_V7_3 #(
     .C_ADDRA_WIDTH(8),
@@ -177,6 +172,5 @@ output [65 : 0] douta;
     .S_AXI_RDADDRECC()
   );
 
-// synthesis translate_on
 
 endmodule
