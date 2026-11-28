@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="400" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+  <marker id="o" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c62828"/></marker></defs>
+  <text x="300" y="30" text-anchor="middle" font-size="22" font-weight="bold">XDISPATCH = 1: home first, steal late</text>
+  <text x="300" y="56" text-anchor="middle" font-size="16" fill="#555">core 0 lives on channel A</text>
+
+  <g font-size="17">
+    <rect x="20" y="150" width="130" height="70" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="85" y="180" text-anchor="middle" font-weight="bold">core 0</text><text x="85" y="205" text-anchor="middle" font-size="15">strobe</text>
+
+    <rect x="400" y="80" width="180" height="80" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+    <text x="490" y="112" text-anchor="middle" font-weight="bold">channel A</text><text x="490" y="138" text-anchor="middle" font-size="15">clock t (home)</text>
+
+    <rect x="400" y="230" width="180" height="80" fill="#fff3e0" stroke="#ef6c00" stroke-width="2"/>
+    <text x="490" y="262" text-anchor="middle" font-weight="bold">channel B</text><text x="490" y="288" text-anchor="middle" font-size="15">clock t+1 (steal)</text>
+
+    <rect x="210" y="235" width="120" height="70" fill="#fffde7" stroke="#f9a825"/>
+    <text x="270" y="265" text-anchor="middle">Steal</text><text x="270" y="290" text-anchor="middle" font-size="15">register</text>
+  </g>
+  <g stroke="#333" stroke-width="2" fill="none">
+    <line x1="150" y1="170" x2="398" y2="122" marker-end="url(#a)"/>
+    <line x1="150" y1="200" x2="208" y2="255" marker-end="url(#a)"/>
+    <line x1="330" y1="270" x2="398" y2="270" marker-end="url(#a)"/>
+  </g>
+  <text x="160" y="250" font-size="15" fill="#555">if A gave</text>
+  <text x="160" y="268" font-size="15" fill="#555">no grant</text>
+  <g stroke="#c62828" stroke-width="3" fill="none">
+    <line x1="560" y1="160" x2="560" y2="228" marker-end="url(#o)"/>
+  </g>
+  <text x="300" y="350" text-anchor="middle" font-size="16" fill="#c62828" font-weight="bold">B avoids what A granted or owns (PeerGrant)</text>
+  <text x="300" y="378" text-anchor="middle" font-size="16" fill="#555">so a request reaches DRAM exactly once</text>
+</svg>

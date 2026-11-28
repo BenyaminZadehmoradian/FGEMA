@@ -8,7 +8,7 @@
   <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">LISA_Datapath passes wires on</text>
 
   <rect x="20" y="60" width="560" height="70" rx="10" fill="#ececec" stroke="#555" stroke-width="2"/>
-  <text x="300" y="103" text-anchor="middle" font-size="20" font-weight="bold">LISA (from mc_top)</text>
+  <text x="300" y="103" text-anchor="middle" font-size="20" font-weight="bold">LISA (from MC_Top)</text>
 
   <rect x="20" y="180" width="560" height="320" rx="10" fill="#eef3fb" stroke="#5a7fc0" stroke-width="2"/>
   <text x="40" y="210" font-size="19" font-weight="bold" fill="#3d5f9a">LISA_Datapath</text>
@@ -16,28 +16,32 @@
     <rect x="40"  y="400" width="115" height="70" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="97"  y="442">Layer0</text>
     <rect x="175" y="400" width="115" height="70" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="232" y="442">Layer1</text>
     <rect x="310" y="400" width="115" height="70" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="367" y="442">Layer2</text>
-    <rect x="445" y="400" width="115" height="70" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="502" y="442">Layer3</text>
+    <rect x="445" y="400" width="115" height="70" rx="8" fill="#f3f3f3" stroke="#999" stroke-width="2"/><text x="502" y="442">Layer3</text>
   </g>
+  <text x="502" y="380" text-anchor="middle" font-size="15" fill="#777">no new wires</text>
 
   <!-- memory bundles to L0..L2 -->
   <g stroke="#e08a00" stroke-width="3">
-    <line x1="80"  y1="130" x2="80"  y2="396" marker-end="url(#o)"/>
-    <line x1="215" y1="130" x2="215" y2="396" marker-end="url(#o)"/>
-    <line x1="350" y1="130" x2="350" y2="396" marker-end="url(#o)"/>
+    <line x1="70"  y1="130" x2="70"  y2="396" marker-end="url(#o)"/>
+    <line x1="205" y1="130" x2="205" y2="396" marker-end="url(#o)"/>
+    <line x1="340" y1="130" x2="340" y2="396" marker-end="url(#o)"/>
   </g>
-  <!-- interrupt to all 4 -->
+  <!-- interrupt to L0..L2 -->
   <g stroke="#c62828" stroke-width="2" stroke-dasharray="6,4">
-    <line x1="110" y1="130" x2="110" y2="396" marker-end="url(#r)"/>
-    <line x1="245" y1="130" x2="245" y2="396" marker-end="url(#r)"/>
-    <line x1="380" y1="130" x2="380" y2="396" marker-end="url(#r)"/>
-    <line x1="515" y1="130" x2="515" y2="396" marker-end="url(#r)"/>
+    <line x1="97"  y1="130" x2="97"  y2="396" marker-end="url(#r)"/>
+    <line x1="232" y1="130" x2="232" y2="396" marker-end="url(#r)"/>
+    <line x1="367" y1="130" x2="367" y2="396" marker-end="url(#r)"/>
   </g>
-  <!-- news back up from layer3 -->
-  <line x1="545" y1="396" x2="545" y2="134" stroke="#2e7d32" stroke-width="3" marker-end="url(#g)"/>
+  <!-- news back up from L0..L2 -->
+  <g stroke="#2e7d32" stroke-width="3">
+    <line x1="125" y1="396" x2="125" y2="134" marker-end="url(#g)"/>
+    <line x1="260" y1="396" x2="260" y2="134" marker-end="url(#g)"/>
+    <line x1="395" y1="396" x2="395" y2="134" marker-end="url(#g)"/>
+  </g>
 
   <g font-size="17">
     <rect x="40" y="525" width="16" height="16" fill="#e08a00"/><text x="66" y="539">14 memory wires each (L0, L1, L2)</text>
-    <rect x="40" y="557" width="16" height="16" fill="#c62828"/><text x="66" y="571">Interrupt_Lk: "wait" (all 4)</text>
-    <rect x="40" y="589" width="16" height="16" fill="#2e7d32"/><text x="66" y="603">ip_start / ip_end / Pip: news up</text>
+    <rect x="40" y="557" width="16" height="16" fill="#c62828"/><text x="66" y="571">Interrupt_Lk: "wait" (L0, L1, L2)</text>
+    <rect x="40" y="589" width="16" height="16" fill="#2e7d32"/><text x="66" y="603">ip_start_Lk, ip_end_L/H_Lk: news up (3 each)</text>
   </g>
 </svg>

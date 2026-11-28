@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="420" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">DRAM model: which table a 25-bit address reads</text>
+
+  <g font-size="17">
+    <rect x="40" y="60" width="90" height="50" fill="#fce4ec" stroke="#ad1457" stroke-width="2"/>
+    <text x="85" y="91" text-anchor="middle">bit 24</text>
+    <rect x="130" y="60" width="150" height="50" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+    <text x="205" y="91" text-anchor="middle">bits 23..19</text>
+    <rect x="280" y="60" width="280" height="50" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+    <text x="420" y="91" text-anchor="middle">bits 18..0</text>
+  </g>
+
+  <g font-size="17">
+    <rect x="30" y="160" width="250" height="130" fill="#c8e6c9" stroke="#2e7d32"/>
+    <text x="155" y="188" text-anchor="middle" font-weight="bold">bit 24 = 1</text>
+    <text x="155" y="215" text-anchor="middle">table k = bits 23..19</text>
+    <text x="155" y="240" text-anchor="middle">(PredictionDS_0..20)</text>
+    <text x="155" y="265" text-anchor="middle">word = bits 18..0</text>
+
+    <rect x="320" y="160" width="250" height="130" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="445" y="188" text-anchor="middle" font-weight="bold">bit 24 = 0</text>
+    <text x="445" y="215" text-anchor="middle">Memory (genome)</text>
+    <text x="445" y="240" text-anchor="middle">word = bits 23..0</text>
+  </g>
+  <g stroke="#333" stroke-width="2.5" fill="none">
+    <polyline points="85,110 85,135 155,135 155,157" marker-end="url(#a)"/>
+    <polyline points="85,110 85,135 445,135 445,157" marker-end="url(#a)"/>
+  </g>
+  <g font-size="16">
+    <text x="30" y="330">answer time: one read outside a burst waits tCAS = 11 ns,</text>
+    <text x="30" y="355">a little more than one clock (10 ns).</text>
+    <text x="30" y="385">Inside a burst a word needs no wait, except after</text>
+    <text x="30" y="408">every 8 words, which wait tCAS again.</text>
+  </g>
+</svg>

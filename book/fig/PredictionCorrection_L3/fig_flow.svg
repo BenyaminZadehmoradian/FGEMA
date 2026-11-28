@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="520" viewBox="0 0 600 520" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="520" fill="#ffffff"/>
+  <defs>
+    <marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#3367d6"/></marker>
+    <marker id="g" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2e7d32"/></marker>
+  </defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">Layer 3: few slow reads, then a fast search</text>
+  <text x="300" y="56" text-anchor="middle" font-size="16" fill="#555">time goes down</text>
+
+  <g font-size="17" font-weight="bold" text-anchor="middle">
+    <rect x="20"  y="70" width="160" height="56" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="100" y="94">correction</text><text x="100" y="116" font-size="15" font-weight="normal">PredictionCorr._L3</text>
+    <rect x="220" y="70" width="160" height="56" rx="8" fill="#fde0dc" stroke="#c62828"/><text x="300" y="94">DRAM</text><text x="300" y="116" font-size="15" font-weight="normal">external, shared</text>
+    <rect x="420" y="70" width="160" height="56" rx="8" fill="#c8e6c9" stroke="#2e7d32"/><text x="500" y="94">Layer3_Array</text><text x="500" y="116" font-size="15" font-weight="normal">BRAM in the core</text>
+  </g>
+  <g stroke="#bbbbbb" stroke-width="2" stroke-dasharray="6,6">
+    <line x1="100" y1="126" x2="100" y2="500"/><line x1="300" y1="126" x2="300" y2="500"/><line x1="500" y1="126" x2="500" y2="500"/>
+  </g>
+
+  <g stroke="#3367d6" stroke-width="3" fill="none">
+    <line x1="100" y1="160" x2="294" y2="160" marker-end="url(#b)"/>
+    <line x1="300" y1="190" x2="106" y2="190" marker-end="url(#b)"/>
+    <line x1="100" y1="230" x2="294" y2="230" marker-end="url(#b)"/>
+    <line x1="300" y1="255" x2="106" y2="255" marker-end="url(#b)"/>
+    <line x1="100" y1="285" x2="294" y2="285" marker-end="url(#b)"/>
+    <line x1="300" y1="310" x2="106" y2="310" marker-end="url(#b)"/>
+  </g>
+  <g font-size="16" fill="#3367d6">
+    <text x="112" y="153">1. read word at P</text>
+    <text x="112" y="223">2. probe P +/- Range1</text>
+    <text x="112" y="278">3. probe P +/- Range2</text>
+  </g>
+
+  <g stroke="#2e7d32" stroke-width="3" fill="none">
+    <line x1="100" y1="350" x2="294" y2="350" marker-end="url(#g)"/>
+    <line x1="300" y1="380" x2="494" y2="380" marker-end="url(#g)"/>
+    <line x1="500" y1="400" x2="106" y2="400" marker-end="url(#g)"/>
+    <line x1="100" y1="440" x2="494" y2="440" marker-end="url(#g)"/>
+    <line x1="494" y1="465" x2="106" y2="465" marker-end="url(#g)"/>
+  </g>
+  <g font-size="16" fill="#2e7d32">
+    <text x="112" y="343">4. burst: whole window</text>
+    <text x="312" y="373">write window</text>
+    <text x="320" y="420">ArrayReady</text>
+    <text x="112" y="433">5. binary search, one clock per step</text>
+  </g>
+  <text x="300" y="500" text-anchor="middle" font-size="16" fill="#555">steps 1 to 3: MemRangeDetermination_L3</text>
+</svg>

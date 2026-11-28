@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="470" viewBox="0 0 600 470" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="470" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker></defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">Where the four files sit in one core</text>
+  <text x="300" y="56" text-anchor="middle" font-size="16" fill="#555">orange = unchanged GEMA file (count per core)</text>
+
+  <g font-size="17">
+    <rect x="230" y="74" width="140" height="40" fill="#e8f0fe" stroke="#3367d6"/><text x="300" y="100" text-anchor="middle" font-weight="bold">LISA</text>
+
+    <rect x="12" y="160" width="180" height="40" fill="#fff3e0" stroke="#e65100" stroke-width="2"/><text x="102" y="186" text-anchor="middle">LISA_Controller x1</text>
+    <rect x="210" y="160" width="180" height="40" fill="#e8f0fe" stroke="#3367d6"/><text x="300" y="186" text-anchor="middle">LISA_Datapath</text>
+    <rect x="408" y="160" width="180" height="40" fill="#e8f0fe" stroke="#3367d6"/><text x="498" y="186" text-anchor="middle">Prediction</text>
+
+    <rect x="12" y="250" width="180" height="40" fill="#e8f0fe" stroke="#3367d6"/><text x="102" y="276" text-anchor="middle">Layer0, 1, 2</text>
+    <rect x="210" y="250" width="180" height="40" fill="#e8f0fe" stroke="#3367d6"/><text x="300" y="276" text-anchor="middle">Layer3</text>
+    <rect x="408" y="250" width="180" height="40" fill="#fff3e0" stroke="#e65100" stroke-width="2"/><text x="498" y="276" text-anchor="middle">PredictionBlock x2</text>
+
+    <rect x="12" y="340" width="180" height="40" fill="#e8f0fe" stroke="#3367d6"/><text x="102" y="366" text-anchor="middle">PredictionCorrection</text>
+    <rect x="210" y="340" width="180" height="40" fill="#e8f0fe" stroke="#3367d6"/><text x="300" y="360" text-anchor="middle" font-size="16">PredictionCorrection</text><text x="300" y="377" text-anchor="middle" font-size="16">_L3</text>
+    <rect x="408" y="340" width="180" height="40" fill="#fff3e0" stroke="#e65100" stroke-width="2"/><text x="498" y="366" text-anchor="middle">MemoryController x1</text>
+
+    <rect x="100" y="420" width="200" height="40" fill="#fff3e0" stroke="#e65100" stroke-width="2"/><text x="200" y="446" text-anchor="middle">RightMost x8</text>
+  </g>
+  <g stroke="#555" stroke-width="2" fill="none">
+    <line x1="270" y1="114" x2="110" y2="158" marker-end="url(#a)"/>
+    <line x1="300" y1="114" x2="300" y2="158" marker-end="url(#a)"/>
+    <line x1="330" y1="114" x2="490" y2="158" marker-end="url(#a)"/>
+    <line x1="260" y1="200" x2="110" y2="248" marker-end="url(#a)"/>
+    <line x1="300" y1="200" x2="300" y2="248" marker-end="url(#a)"/>
+    <path d="M390,192 L400,192 L400,318 L498,318 L498,338" marker-end="url(#a)"/>
+    <line x1="498" y1="200" x2="498" y2="248" marker-end="url(#a)"/>
+    <line x1="102" y1="290" x2="102" y2="338" marker-end="url(#a)"/>
+    <line x1="300" y1="290" x2="300" y2="338" marker-end="url(#a)"/>
+    <line x1="102" y1="380" x2="170" y2="418" marker-end="url(#a)"/>
+    <line x1="300" y1="380" x2="230" y2="418" marker-end="url(#a)"/>
+  </g>
+  <text x="320" y="446" font-size="16" fill="#555">6 in layers 0-2, 2 in layer 3</text>
+</svg>

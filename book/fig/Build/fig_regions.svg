@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="470" viewBox="0 0 600 470" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="470" fill="#ffffff"/>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">MC_Pins.ucf: two placement regions</text>
+  <text x="300" y="58" text-anchor="middle" font-size="16" fill="#555">xc7k410t, slice rows 0 to 349 (bottom to top)</text>
+
+  <rect x="60" y="75" width="480" height="340" fill="#f5f5f5" stroke="#555" stroke-width="2"/>
+  <rect x="140" y="85" width="390" height="155" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="335" y="135" text-anchor="middle" font-size="20" font-weight="bold">AG_slot1: cores 2 and 3</text>
+  <text x="335" y="165" text-anchor="middle" font-size="16">SLICE X36..X161, Y175..Y349</text>
+  <text x="335" y="190" text-anchor="middle" font-size="16">DSP48 Y70..139, RAMB36 Y35..69</text>
+
+  <rect x="140" y="250" width="390" height="155" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+  <text x="335" y="300" text-anchor="middle" font-size="20" font-weight="bold">AG_slot0: cores 0 and 1</text>
+  <text x="335" y="330" text-anchor="middle" font-size="16">SLICE X36..X161, Y0..Y174</text>
+  <text x="335" y="355" text-anchor="middle" font-size="16">DSP48 Y0..69, RAMB36 Y0..34</text>
+
+  <text x="100" y="245" text-anchor="middle" font-size="16" transform="rotate(-90 100 245)">X0..X35: no region</text>
+  <text x="300" y="445" text-anchor="middle" font-size="16">MC_Top's own blocks are not in a region</text>
+</svg>

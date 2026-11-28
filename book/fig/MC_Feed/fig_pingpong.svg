@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="360" fill="#ffffff"/>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+  </defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">MC_Buffer: two slots (ping-pong)</text>
+
+  <rect x="20" y="70" width="140" height="70" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="2"/>
+  <text x="90" y="100" text-anchor="middle" font-size="17">feed</text>
+  <text x="90" y="124" text-anchor="middle" font-size="16">WriteData</text>
+
+  <rect x="440" y="200" width="140" height="70" rx="6" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="510" y="230" text-anchor="middle" font-size="17">core</text>
+  <text x="510" y="254" text-anchor="middle" font-size="16">ReadData</text>
+
+  <rect x="200" y="60" width="200" height="90" rx="6" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2"/>
+  <text x="300" y="90" text-anchor="middle" font-size="18" font-weight="bold">slot 1 = WriteSlot</text>
+  <text x="300" y="116" text-anchor="middle" font-size="16">read k+1, filling</text>
+  <text x="300" y="138" text-anchor="middle" font-size="16">Count1 = 1 of 3</text>
+  <g fill="#ce93d8" stroke="#7b1fa2"><rect x="215" y="160" width="50" height="22"/></g>
+  <g fill="#ffffff" stroke="#7b1fa2"><rect x="275" y="160" width="50" height="22"/><rect x="335" y="160" width="50" height="22"/></g>
+
+  <rect x="200" y="200" width="200" height="90" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="300" y="230" text-anchor="middle" font-size="18" font-weight="bold">slot 0 = ReadSlot</text>
+  <text x="300" y="256" text-anchor="middle" font-size="16">read k, COMPLETE</text>
+  <text x="300" y="278" text-anchor="middle" font-size="16">Count0 = 3 = Need</text>
+  <g fill="#a5d6a7" stroke="#2e7d32"><rect x="215" y="300" width="50" height="22"/><rect x="275" y="300" width="50" height="22"/><rect x="335" y="300" width="50" height="22"/></g>
+  <text x="300" y="346" text-anchor="middle" font-size="16">ReadPointer walks 0, 1, 2, 3</text>
+
+  <line x1="160" y1="105" x2="198" y2="105" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="400" y1="245" x2="438" y2="245" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="510" y="100" text-anchor="middle" font-size="16">Ready = 1</text>
+  <text x="510" y="124" text-anchor="middle" font-size="16">(slot 0 complete)</text>
+</svg>

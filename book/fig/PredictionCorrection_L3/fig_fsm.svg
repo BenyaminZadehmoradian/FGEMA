@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="400" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333333"/></marker></defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">PredictionCorrection_L3 state machine</text>
+
+  <g font-size="16" text-anchor="middle">
+    <rect x="20"  y="60" width="160" height="62" rx="8" fill="#eeeeee" stroke="#555"/>
+    <text x="100" y="86" font-weight="bold" font-size="18">000</text><text x="100" y="110">idle, EnableRL</text>
+    <rect x="220" y="60" width="160" height="62" rx="8" fill="#fff8e1" stroke="#f9a825"/>
+    <text x="300" y="86" font-weight="bold" font-size="18">001</text><text x="300" y="110">wait window</text>
+    <rect x="420" y="60" width="160" height="62" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="500" y="86" font-weight="bold" font-size="18">010</text><text x="500" y="110">wait burst</text>
+
+    <rect x="420" y="180" width="160" height="62" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="500" y="206" font-weight="bold" font-size="18">011</text><text x="500" y="230">read middle</text>
+    <rect x="220" y="180" width="160" height="62" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="300" y="206" font-weight="bold" font-size="18">100</text><text x="300" y="230">keep data</text>
+    <rect x="20"  y="180" width="160" height="62" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="100" y="206" font-weight="bold" font-size="18">101</text><text x="100" y="230">stop?</text>
+
+    <rect x="20"  y="300" width="300" height="62" rx="8" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+    <text x="170" y="326" font-weight="bold" font-size="18">111: done</text><text x="170" y="350">Corrected (no ip_end here)</text>
+  </g>
+  <g stroke="#333333" stroke-width="2.5" fill="none">
+    <line x1="180" y1="91" x2="216" y2="91" marker-end="url(#a)"/>
+    <line x1="380" y1="91" x2="416" y2="91" marker-end="url(#a)"/>
+    <line x1="500" y1="122" x2="500" y2="176" marker-end="url(#a)"/>
+    <line x1="420" y1="211" x2="384" y2="211" marker-end="url(#a)"/>
+    <line x1="220" y1="211" x2="184" y2="211" marker-end="url(#a)"/>
+    <path d="M 150 242 C 200 285, 400 285, 452 246" marker-end="url(#a)"/>
+    <line x1="100" y1="242" x2="100" y2="296" marker-end="url(#a)"/>
+    <polyline points="300,122 300,150 400,150 400,300 324,328" marker-end="url(#a)"/>
+  </g>
+  <g font-size="16" fill="#555">
+    <text x="186" y="80">start</text>
+    <text x="386" y="80">ready</text>
+    <text x="510" y="155">ArrayReady</text>
+    <text x="246" y="264">search again</text>
+    <text x="108" y="275">stop</text>
+    <text x="410" y="170">exact at P</text>
+  </g>
+</svg>

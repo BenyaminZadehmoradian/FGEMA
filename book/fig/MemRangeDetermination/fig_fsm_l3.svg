@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="460" viewBox="0 0 600 460" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="460" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333333"/></marker></defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">MemRangeDetermination_L3: main path</text>
+
+  <g font-size="16" text-anchor="middle">
+    <rect x="20"  y="60" width="170" height="64" rx="8" fill="#fde0dc" stroke="#c62828"/>
+    <text x="105" y="86" font-weight="bold" font-size="18">0000 / 0001</text><text x="105" y="110">read word at P</text>
+    <rect x="215" y="60" width="170" height="64" rx="8" fill="#fff8e1" stroke="#f9a825"/>
+    <text x="300" y="86" font-weight="bold" font-size="18">0010</text><text x="300" y="110">exact match?</text>
+    <rect x="410" y="60" width="170" height="64" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="495" y="86" font-weight="bold" font-size="18">0011</text><text x="495" y="110">probe addresses</text>
+
+    <rect x="410" y="170" width="170" height="64" rx="8" fill="#fde0dc" stroke="#c62828"/>
+    <text x="495" y="196" font-weight="bold" font-size="18">0100 / 0101</text><text x="495" y="220">read probe 1</text>
+    <rect x="215" y="170" width="170" height="64" rx="8" fill="#fde0dc" stroke="#c62828"/>
+    <text x="300" y="196" font-weight="bold" font-size="18">0110 / 0111</text><text x="300" y="220">read probe 2</text>
+    <rect x="20"  y="170" width="170" height="64" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="105" y="196" font-weight="bold" font-size="18">1000</text><text x="105" y="220">window (LoadLH)</text>
+
+    <rect x="20"  y="280" width="170" height="64" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="105" y="306" font-weight="bold" font-size="18">1001</text><text x="105" y="330">Start/EndIndex</text>
+    <rect x="215" y="280" width="170" height="64" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="300" y="306" font-weight="bold" font-size="18">1010</text><text x="300" y="330">first middle</text>
+    <rect x="410" y="280" width="170" height="64" rx="8" fill="#c8e6c9" stroke="#2e7d32"/>
+    <text x="495" y="306" font-weight="bold" font-size="18">1011</text><text x="495" y="330">RangeReady</text>
+  </g>
+  <g stroke="#333333" stroke-width="2.5" fill="none">
+    <line x1="190" y1="92" x2="211" y2="92" marker-end="url(#a)"/>
+    <line x1="385" y1="92" x2="406" y2="92" marker-end="url(#a)"/>
+    <line x1="495" y1="124" x2="495" y2="166" marker-end="url(#a)"/>
+    <line x1="410" y1="202" x2="389" y2="202" marker-end="url(#a)"/>
+    <line x1="215" y1="202" x2="194" y2="202" marker-end="url(#a)"/>
+    <line x1="105" y1="234" x2="105" y2="276" marker-end="url(#a)"/>
+    <line x1="190" y1="312" x2="211" y2="312" marker-end="url(#a)"/>
+    <line x1="385" y1="312" x2="406" y2="312" marker-end="url(#a)"/>
+    <polyline points="300,124 300,150 200,150 200,262 150,276" marker-end="url(#a)"/>
+  </g>
+  <g font-size="16" fill="#555">
+    <text x="308" y="147">exact: skip probes</text>
+    <text x="20" y="378">red = one DRAM word: request, then wait for DataReady</text>
+    <text x="20" y="402">a probe address &gt; N, or a window past N: RangeViolation</text>
+    <text x="20" y="426">every path ends in 0000 again</text>
+  </g>
+</svg>

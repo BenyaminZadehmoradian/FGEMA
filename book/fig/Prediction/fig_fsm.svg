@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="640" viewBox="0 0 600 640" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="640" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <text x="300" y="30" text-anchor="middle" font-size="22" font-weight="bold">Prediction: the states</text>
+
+  <g font-size="17" text-anchor="middle">
+    <rect x="20"  y="70" width="150" height="60" rx="8" fill="#f5f5f5" stroke="#666"/><text x="95"  y="94" font-weight="bold">0000</text><text x="95"  y="118">idle</text>
+    <rect x="225" y="70" width="150" height="60" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="300" y="94" font-weight="bold">0100</text><text x="300" y="118">wait blocks</text>
+    <rect x="430" y="70" width="150" height="60" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="505" y="94" font-weight="bold">0101</text><text x="505" y="118">one is ready</text>
+
+    <rect x="225" y="210" width="150" height="60" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="300" y="234" font-weight="bold">0001</text><text x="300" y="258">look at blocks</text>
+    <rect x="430" y="210" width="150" height="60" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="505" y="234" font-weight="bold">0010</text><text x="505" y="258">give a chunk</text>
+
+    <rect x="20"  y="350" width="150" height="60" rx="8" fill="#fde0dc" stroke="#c62828"/><text x="95"  y="374" font-weight="bold">1000, 0111</text><text x="95"  y="398">only L works</text>
+    <rect x="430" y="350" width="150" height="60" rx="8" fill="#fde0dc" stroke="#c62828"/><text x="505" y="374" font-weight="bold">1010, 1001</text><text x="505" y="398">only H works</text>
+
+    <rect x="225" y="490" width="150" height="60" rx="8" fill="#c8e6c9" stroke="#2e7d32"/><text x="300" y="514" font-weight="bold">1100</text><text x="300" y="538">LoadOut</text>
+    <rect x="430" y="490" width="150" height="60" rx="8" fill="#c8e6c9" stroke="#2e7d32"/><text x="505" y="514" font-weight="bold">1101</text><text x="505" y="538">True or False</text>
+  </g>
+
+  <g stroke="#333" stroke-width="2.5" fill="none">
+    <line x1="170" y1="100" x2="222" y2="100" marker-end="url(#a)"/>
+    <line x1="375" y1="100" x2="427" y2="100" marker-end="url(#a)"/>
+    <line x1="340" y1="130" x2="455" y2="207" marker-end="url(#a)"/>
+    <line x1="530" y1="130" x2="530" y2="207" marker-end="url(#a)"/>
+    <line x1="430" y1="228" x2="378" y2="228" marker-end="url(#a)"/>
+    <line x1="375" y1="254" x2="427" y2="254" marker-end="url(#a)"/>
+    <line x1="245" y1="270" x2="140" y2="347" marker-end="url(#a)"/>
+    <line x1="355" y1="270" x2="460" y2="347" marker-end="url(#a)"/>
+    <line x1="300" y1="270" x2="300" y2="487" marker-end="url(#a)"/>
+    <line x1="140" y1="410" x2="240" y2="487" marker-end="url(#a)"/>
+    <line x1="460" y1="410" x2="360" y2="487" marker-end="url(#a)"/>
+    <line x1="375" y1="520" x2="427" y2="520" marker-end="url(#a)"/>
+  </g>
+
+  <g font-size="16" fill="#333">
+    <text x="196" y="152" text-anchor="middle">Start-</text>
+    <text x="196" y="172" text-anchor="middle">DataFetching</text>
+    <text x="401" y="90" text-anchor="middle">1st</text>
+    <text x="380" y="180">both</text>
+    <text x="540" y="180">2nd</text>
+    <text x="525" y="294" text-anchor="middle">not done:</text>
+    <text x="525" y="314" text-anchor="middle">next chunk</text>
+    <text x="310" y="440">both done</text>
+  </g>
+
+  <rect x="20" y="572" width="560" height="56" rx="8" fill="#fff3cd" stroke="#b28704"/>
+  <g font-size="16" text-anchor="middle">
+    <text x="300" y="596">1101: Finish and PredictionDone, back to 0000</text>
+    <text x="300" y="618">(0011: one block took the chunk, wait for the other)</text>
+  </g>
+</svg>

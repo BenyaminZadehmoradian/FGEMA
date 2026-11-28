@@ -15,7 +15,7 @@
   <text x="300" y="262" text-anchor="middle" font-size="22" font-weight="bold">FGEMA: 3 doors, each 88 wires</text>
   <rect x="200" y="282" width="200" height="60" rx="6" fill="#fff4e5" stroke="#e08a00" stroke-width="2"/>
   <text x="300" y="319" text-anchor="middle" font-size="19">M memory</text>
-  <text x="420" y="319" font-size="16" fill="#555">in mc_top</text>
+  <text x="420" y="319" font-size="16" fill="#555">in MC_Top</text>
 
   <rect x="40"  y="380" width="520" height="300" rx="10" fill="#ececec" stroke="#555" stroke-width="2"/>
   <text x="60" y="408" font-size="19" font-weight="bold">LISA</text>

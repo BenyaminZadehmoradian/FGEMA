@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="430" viewBox="0 0 600 430" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="430" fill="#ffffff"/>
+  <defs>
+    <marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#3367d6"/></marker>
+    <marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c62828"/></marker>
+  </defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">LISA_Controller: one layer after another</text>
+  <g font-size="16">
+    <rect x="20" y="60" width="120" height="44" rx="8" fill="#eeeeee" stroke="#555"/><text x="80" y="80" text-anchor="middle">0000 idle</text><text x="80" y="98" text-anchor="middle" fill="#555">wait Start</text>
+    <rect x="200" y="60" width="160" height="44" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="280" y="80" text-anchor="middle">0001</text><text x="280" y="98" text-anchor="middle">LoadMB_L0</text>
+    <text x="250" y="130" font-size="16" fill="#555">Init pulse on the way in</text>
+
+    <g>
+      <rect x="20" y="150" width="130" height="50" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="85" y="171" text-anchor="middle">0010 / 0011</text><text x="85" y="191" text-anchor="middle" font-weight="bold">layer 0</text>
+      <rect x="165" y="150" width="130" height="50" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="230" y="171" text-anchor="middle">0100 / 0101</text><text x="230" y="191" text-anchor="middle" font-weight="bold">layer 1</text>
+      <rect x="310" y="150" width="130" height="50" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="375" y="171" text-anchor="middle">0110 / 0111</text><text x="375" y="191" text-anchor="middle" font-weight="bold">layer 2</text>
+      <rect x="455" y="150" width="130" height="50" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="520" y="171" text-anchor="middle">1000 / 1001</text><text x="520" y="191" text-anchor="middle" font-weight="bold">layer 3</text>
+    </g>
+  </g>
+  <g stroke="#3367d6" stroke-width="2.5" fill="none">
+    <line x1="140" y1="82" x2="198" y2="82" marker-end="url(#b)"/>
+    <path d="M280,104 L280,120 L85,120 L85,148" marker-end="url(#b)"/>
+    <line x1="150" y1="175" x2="163" y2="175" marker-end="url(#b)"/>
+    <line x1="295" y1="175" x2="308" y2="175" marker-end="url(#b)"/>
+    <line x1="440" y1="175" x2="453" y2="175" marker-end="url(#b)"/>
+  </g>
+  <g font-size="16">
+    <text x="20" y="245" font-weight="bold">inside each layer box:</text>
+    <text x="20" y="272">first state: Start_Lk pulse (layer k begins)</text>
+    <text x="20" y="297">second state: wait for Corrected_Lk</text>
+    <text x="20" y="322">then LoadMB for the next layer and move right</text>
+    <text x="20" y="360" fill="#2e7d32" font-weight="bold">after layer 3: Corrected pulse, back to 0000</text>
+    <text x="20" y="395" fill="#c62828" font-weight="bold">RangeViolation_Lk in any layer:</text>
+    <text x="20" y="418" fill="#c62828">RangeViolation pulse, back to 0000</text>
+  </g>
+</svg>

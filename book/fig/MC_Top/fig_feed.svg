@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="460" viewBox="0 0 600 460" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="460" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>
+  <text x="300" y="30" text-anchor="middle" font-size="22" font-weight="bold">The read path through MC_Top</text>
+  <g font-size="16" text-anchor="middle">
+    <rect x="20" y="60" width="160" height="44" fill="#eeeeee" stroke="#555"/><text x="100" y="80">FillValid,</text><text x="100" y="98">FillData</text>
+    <rect x="220" y="60" width="160" height="44" fill="#fff3e0" stroke="#e65100"/><text x="300" y="80">MC_Scheduler</text><text x="300" y="98" font-size="15" fill="#555">BufferSelect one-hot</text>
+    <rect x="420" y="50" width="160" height="64" fill="#fff3e0" stroke="#e65100"/><text x="500" y="72">MC_Buffer i</text><text x="500" y="92" font-size="15">slot 0 | slot 1</text><text x="500" y="108" font-size="15" fill="#555">whole reads</text>
+
+    <rect x="420" y="160" width="160" height="44" fill="#f3e5f5" stroke="#6a1b9a"/><text x="500" y="180">PIPEFEED = 1</text><text x="500" y="198" font-size="15">one register</text>
+
+    <rect x="220" y="240" width="160" height="60" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="300" y="266" font-weight="bold">core i (LISA)</text><text x="300" y="288" font-size="15">InputData, InputDataReady</text>
+
+    <rect x="20" y="240" width="160" height="60" fill="#fff3e0" stroke="#e65100"/><text x="100" y="266">MC_Start</text><text x="100" y="288" font-size="15">Start pulse</text>
+
+    <rect x="220" y="350" width="160" height="44" fill="#fff3e0" stroke="#e65100"/><text x="300" y="377">MC_Result</text>
+    <rect x="420" y="350" width="160" height="44" fill="#eeeeee" stroke="#555"/><text x="500" y="370">ResultValid,</text><text x="500" y="388">ResultReady</text>
+  </g>
+  <g stroke="#444" stroke-width="2" fill="none">
+    <line x1="180" y1="82" x2="218" y2="82" marker-end="url(#a)"/>
+    <line x1="380" y1="82" x2="418" y2="82" marker-end="url(#a)"/>
+    <line x1="500" y1="114" x2="500" y2="158" marker-end="url(#a)"/>
+    <path d="M500,204 L500,270 L382,270" marker-end="url(#a)"/>
+    <line x1="180" y1="270" x2="218" y2="270" marker-end="url(#a)"/>
+    <line x1="300" y1="300" x2="300" y2="348" marker-end="url(#a)"/>
+    <line x1="380" y1="372" x2="418" y2="372" marker-end="url(#a)"/>
+  </g>
+  <g font-size="15" fill="#c62828">
+    <path d="M300,300 L300,320 L560,320 L560,116" stroke="#c62828" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="395" y="314">Finish: release the slot</text>
+  </g>
+  <g font-size="16">
+    <text x="20" y="425">a core gets no new read while its last result</text>
+    <text x="20" y="447">still waits in MC_Result (ResultQueued)</text>
+  </g>
+</svg>

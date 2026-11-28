@@ -1,35 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440" font-family="Helvetica, Arial, sans-serif">
-  <rect width="600" height="440" fill="#ffffff"/>
-  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">One DRAM, two cores (A and B)</text>
-  <text x="300" y="58" text-anchor="middle" font-size="16" fill="#555">each box = one read, in the order DRAM serves them</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="470" viewBox="0 0 600 470" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="470" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker></defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">DRAM: shared by ports, no wait signal</text>
 
-  <text x="20" y="102" font-size="19" font-weight="bold">TAGGED = 0</text>
-  <text x="20" y="124" font-size="16" fill="#555">A books DRAM</text>
-  <g font-size="20" text-anchor="middle" font-weight="bold">
-    <rect x="180" y="80" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="212" y="112">A</text>
-    <rect x="245" y="80" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="277" y="112">A</text>
-    <rect x="310" y="80" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="342" y="112">A</text>
-    <rect x="375" y="80" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="407" y="112">B</text>
-    <rect x="440" y="80" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="472" y="112">B</text>
-    <rect x="505" y="80" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="537" y="112">B</text>
+  <g font-size="18" text-anchor="middle">
+    <rect x="30"  y="55" width="120" height="55" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="90"  y="89">core 0</text>
+    <rect x="170" y="55" width="120" height="55" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="230" y="89">core 1</text>
+    <rect x="310" y="55" width="120" height="55" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="370" y="89">core 2</text>
+    <rect x="450" y="55" width="120" height="55" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="510" y="89">core 3</text>
   </g>
-  <rect x="180" y="138" width="195" height="30" rx="4" fill="#ffebee" stroke="#c62828"/>
-  <text x="277" y="159" text-anchor="middle" font-size="16" fill="#c62828">B is frozen</text>
-
-  <text x="20" y="232" font-size="19" font-weight="bold">TAGGED = 1</text>
-  <text x="20" y="254" font-size="16" fill="#555">turns alternate</text>
-  <g font-size="20" text-anchor="middle" font-weight="bold">
-    <rect x="180" y="210" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="212" y="242">A</text>
-    <rect x="245" y="210" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="277" y="242">B</text>
-    <rect x="310" y="210" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="342" y="242">A</text>
-    <rect x="375" y="210" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="407" y="242">B</text>
-    <rect x="440" y="210" width="65" height="50" fill="#c8e6c9" stroke="#2e7d32"/><text x="472" y="242">A</text>
-    <rect x="505" y="210" width="65" height="50" fill="#e8f0fe" stroke="#3367d6"/><text x="537" y="242">B</text>
+  <g stroke="#555" stroke-width="2">
+    <line x1="90"  y1="110" x2="150" y2="166" marker-end="url(#a)"/>
+    <line x1="230" y1="110" x2="170" y2="166" marker-end="url(#a)"/>
+    <line x1="370" y1="110" x2="430" y2="166" marker-end="url(#a)"/>
+    <line x1="510" y1="110" x2="450" y2="166" marker-end="url(#a)"/>
   </g>
-  <text x="375" y="290" text-anchor="middle" font-size="16" fill="#2e7d32">nobody is frozen</text>
 
-  <rect x="60" y="320" width="480" height="100" rx="10" fill="#fff4e5" stroke="#e08a00" stroke-width="2"/>
-  <text x="300" y="352" text-anchor="middle" font-size="19" font-weight="bold" fill="#b06000">the "tag" list in mc_port</text>
-  <text x="300" y="384" text-anchor="middle" font-size="20">A, B, A, B, A, B</text>
-  <text x="300" y="408" text-anchor="middle" font-size="16" fill="#555">tells who gets each answer</text>
+  <rect x="30" y="170" width="540" height="140" rx="10" fill="#f3f3f3" stroke="#777" stroke-width="2"/>
+  <text x="50" y="198" font-size="19" font-weight="bold">MC_PortPool (in MC_Top)</text>
+  <rect x="50" y="212" width="240" height="80" rx="6" fill="#ffffff" stroke="#555"/>
+  <text x="170" y="242" text-anchor="middle" font-size="17">channel A (_L)</text>
+  <text x="170" y="270" text-anchor="middle" font-size="15" fill="#555">one request at a time</text>
+  <rect x="310" y="212" width="240" height="80" rx="6" fill="#ffffff" stroke="#555"/>
+  <text x="430" y="242" text-anchor="middle" font-size="17">channel B (_H)</text>
+  <text x="430" y="270" text-anchor="middle" font-size="15" fill="#555">one request at a time</text>
+
+  <g stroke="#555" stroke-width="2">
+    <line x1="170" y1="292" x2="170" y2="346" marker-end="url(#a)"/>
+    <line x1="430" y1="292" x2="430" y2="346" marker-end="url(#a)"/>
+  </g>
+  <rect x="50" y="350" width="500" height="50" rx="6" fill="#fff4e5" stroke="#e08a00" stroke-width="2"/>
+  <text x="300" y="382" text-anchor="middle" font-size="18">DRAM (reference DNA)</text>
+
+  <text x="300" y="430" text-anchor="middle" font-size="16" fill="#333">a core that is not served yet is not stopped:</text>
+  <text x="300" y="453" text-anchor="middle" font-size="16" fill="#333">its Ready comes later, the port keeps its request</text>
 </svg>

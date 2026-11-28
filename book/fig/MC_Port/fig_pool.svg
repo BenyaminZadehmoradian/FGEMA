@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="440" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <text x="300" y="30" text-anchor="middle" font-size="22" font-weight="bold">MC_PortPool: 8 lanes, 2 DRAM channels</text>
+  <text x="300" y="54" text-anchor="middle" font-size="16" fill="#555">NC = 4, SPLIT = 2, POOL = 1 (static split)</text>
+
+  <g font-size="17">
+    <rect x="20" y="80"  width="120" height="70" fill="#e8f0fe" stroke="#3367d6"/><text x="80" y="104" text-anchor="middle" font-weight="bold">core 0</text><text x="80" y="134" text-anchor="middle">L   H</text>
+    <rect x="20" y="160" width="120" height="70" fill="#e8f0fe" stroke="#3367d6"/><text x="80" y="184" text-anchor="middle" font-weight="bold">core 1</text><text x="80" y="214" text-anchor="middle">L   H</text>
+    <rect x="20" y="260" width="120" height="70" fill="#fff3e0" stroke="#ef6c00"/><text x="80" y="284" text-anchor="middle" font-weight="bold">core 2</text><text x="80" y="314" text-anchor="middle">L   H</text>
+    <rect x="20" y="340" width="120" height="70" fill="#fff3e0" stroke="#ef6c00"/><text x="80" y="364" text-anchor="middle" font-weight="bold">core 3</text><text x="80" y="394" text-anchor="middle">L   H</text>
+
+    <rect x="230" y="110" width="150" height="90" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+    <text x="305" y="148" text-anchor="middle" font-weight="bold">MC_Port A</text><text x="305" y="174" text-anchor="middle">4 requesters</text>
+    <rect x="230" y="290" width="150" height="90" fill="#fff3e0" stroke="#ef6c00" stroke-width="2"/>
+    <text x="305" y="328" text-anchor="middle" font-weight="bold">MC_Port B</text><text x="305" y="354" text-anchor="middle">4 requesters</text>
+
+    <rect x="450" y="110" width="130" height="90" fill="#f5f5f5" stroke="#333"/>
+    <text x="515" y="145" text-anchor="middle" font-weight="bold">DRAM</text><text x="515" y="172" text-anchor="middle">channel _L</text>
+    <rect x="450" y="290" width="130" height="90" fill="#f5f5f5" stroke="#333"/>
+    <text x="515" y="325" text-anchor="middle" font-weight="bold">DRAM</text><text x="515" y="352" text-anchor="middle">channel _H</text>
+  </g>
+  <g stroke="#333" stroke-width="2" fill="none">
+    <line x1="140" y1="115" x2="228" y2="145" marker-end="url(#a)"/>
+    <line x1="140" y1="195" x2="228" y2="170" marker-end="url(#a)"/>
+    <line x1="140" y1="295" x2="228" y2="325" marker-end="url(#a)"/>
+    <line x1="140" y1="375" x2="228" y2="350" marker-end="url(#a)"/>
+    <line x1="380" y1="155" x2="448" y2="155" marker-end="url(#a)"/>
+    <line x1="380" y1="335" x2="448" y2="335" marker-end="url(#a)"/>
+  </g>
+  <text x="300" y="430" text-anchor="middle" font-size="16" fill="#555">both lanes of a core use the same channel</text>
+</svg>

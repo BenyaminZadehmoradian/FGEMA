@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="400" fill="#ffffff"/>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">RightMost: one step of binary search</text>
+  <text x="300" y="58" text-anchor="middle" font-size="16" fill="#555">Start = 0, End = 15, Middle = 8</text>
+  <g font-size="16" text-anchor="middle">
+    <g id="row">
+      <rect x="30" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="46" y="103">0</text>
+      <rect x="63" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/>
+      <rect x="96" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/>
+      <rect x="129" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/>
+      <rect x="162" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/>
+      <rect x="195" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/>
+      <rect x="228" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/>
+      <rect x="261" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="277" y="103">7</text>
+      <rect x="294" y="80" width="33" height="34" fill="#fff3e0" stroke="#e65100" stroke-width="2"/><text x="310" y="103" font-weight="bold">8</text>
+      <rect x="327" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/>
+      <rect x="360" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/>
+      <rect x="393" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/>
+      <rect x="426" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="442" y="103">12</text>
+      <rect x="459" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/>
+      <rect x="492" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/>
+      <rect x="525" y="80" width="33" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="541" y="103">15</text>
+    </g>
+    <text x="310" y="138" fill="#e65100">ArrayData = 50</text>
+  </g>
+  <g font-size="17">
+    <rect x="20" y="160" width="270" height="140" rx="8" fill="#ffebee" stroke="#c62828"/>
+    <text x="155" y="186" text-anchor="middle" font-weight="bold">key = 30 (50 &gt; 30)</text>
+    <text x="155" y="214" text-anchor="middle">go LEFT</text>
+    <text x="155" y="240" text-anchor="middle">Start 0, End 7</text>
+    <text x="155" y="266" text-anchor="middle">Middle = (0+7+1)&gt;&gt;1 = 4</text>
+
+    <rect x="310" y="160" width="270" height="140" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="445" y="186" text-anchor="middle" font-weight="bold">key = 70 or 50</text>
+    <text x="445" y="214" text-anchor="middle">go RIGHT (keeps 8)</text>
+    <text x="445" y="240" text-anchor="middle">Start 8, End 15</text>
+    <text x="445" y="266" text-anchor="middle">Middle = (8+15+1)&gt;&gt;1 = 12</text>
+  </g>
+  <text x="300" y="340" text-anchor="middle" font-size="17">equal goes right, so the search ends on the</text>
+  <text x="300" y="366" text-anchor="middle" font-size="17" font-weight="bold">right-most entry that is not bigger than the key</text>
+</svg>

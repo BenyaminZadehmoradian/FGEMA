@@ -2,12 +2,13 @@
 
 # تغییرات `LISA.v` در FGEMA نسبت به GEMA
 
-**در یک جمله:** FGEMA داخل `LISA.v` هیچ محاسبه‌ای را عوض نکرده است. فقط **سیم‌های ورودی و خروجی**
-هسته را عوض کرده تا چند هسته بتوانند با هم کار کنند.
+**در یک جمله:** FGEMA داخل `LISA.v` هیچ محاسبه‌ای را عوض نکرده و هیچ خطی از GEMA را برنداشته است. فقط
+**سیم‌های ورودی و خروجی** تازه به هسته اضافه کرده تا چند هسته بتوانند با هم کار کنند.
 
-- فایل اصلی GEMA: `hardware/ise-projects/gema-singlecore/LISA.v` (۴۰۷ خط)
-- فایل FGEMA: [`rtl/LISA.v`](../rtl/LISA.v) (۸۳۶ خط، با علامت‌ها)
-- ۱۳ تغییر دارد که از 1 تا 13 شماره خورده‌اند.
+- فایل اصلی GEMA: `GEMA_Core/LISA.v` (۳۷۸ خط؛ از repo MCGEMMA، پوشه‌ی `hardware/rtl`)
+- فایل FGEMA: [`rtl/LISA.v`](../rtl/LISA.v) (۵۳۰ خط، با علامت‌ها)
+- ۱۰ تغییر دارد که از 1 تا 10 شماره خورده‌اند. همه‌ی آن‌ها **اضافه** هستند؛ هیچ خطی از GEMA عوض یا حذف
+  نشده است.
 
 ## ۱. پیش‌زمینه
 
@@ -32,90 +33,84 @@
 - **L**: اولین جای ممکن (کران پایین)
 - **H**: آخرین جای ممکن (کران بالا)
 
-مثال: اگر جواب «از 120 تا 135» باشد، مسیر L عدد 120 و مسیر H عدد 135 را پیدا می‌کند. برای همین بیشتر
-سیگنال‌ها دو نسخه دارند: یکی با `_L` و یکی با `_H`.
+مثال: اگر جواب «از 120 تا 135» باشد، مسیر L عدد 120 و مسیر H عدد 135 را پیدا می‌کند. به هر کدام از این
+دو مسیر یک **lane** هم می‌گویند. برای همین بیشتر سیگنال‌ها دو نسخه دارند: یکی با `_L` و یکی با `_H`.
+
+read به تکه‌های کوچک‌تر به نام **chunk** تقسیم می‌شود و هر chunk یک بار از چهار layer رد می‌شود. وقتی
+محدوده‌ی جواب خیلی کوچک شد، هسته به مرحله‌ی **prefetching** می‌رود: بقیه‌ی read را مستقیم با DNA مرجع
+مقایسه می‌کند ([Prediction.v](Prediction.md)).
+
+`LISA` بالاترین ماژولِ یک هسته‌ی GEMA است. چهار ماژول داخلش هست:
+
+- `LISA_Datapath`: چهار layer ([LISA_Datapath.v](LISA_Datapath.md)).
+- `ReadChunkHandling`: مدیر یک read؛ chunkها را یکی‌یکی می‌دهد ([ReadChunkHandling.v](ReadChunkHandling.md)).
+- `Prediction`: مرحله‌ی prefetching ([Prediction.v](Prediction.md)).
+- `LISA_Controller`: به layerها می‌گوید کی شروع کنند ([Unchanged.md](Unchanged.md)).
+
+### memory و DRAM
+
+دو نوع حافظه داریم:
+
+- **memory داخل تراشه (BRAM):** جدول‌های layer 0، 1 و 2. خواندنش تأخیر ثابت و کوتاهی دارد.
+- **DRAM:** حافظه‌ی بزرگ بیرون از تراشه. DNA مرجع و جدول TI آنجاست. layer 3 و prefetching از DRAM
+  می‌خوانند.
 
 ### FGEMA چه اضافه کرده؟
 
-FGEMA چهار هسته‌ی GEMA را کنار هم می‌گذارد و یک «مدیر» به نام `mc_top` دور آن‌ها قرار می‌دهد.
+FGEMA چند هسته‌ی GEMA را کنار هم می‌گذارد (`NC`، پیش‌فرض 4) و یک «لایه‌ی مدیریت» به نام `MC_Top` دور
+آن‌ها قرار می‌دهد ([MC_Top.v](MC_Top.md)).
 
 ![overview](fig/LISA/fig_overview.svg)
 
 برای این کار سه چیز لازم بود. همه‌ی تغییرهای `LISA.v` به خاطر همین سه چیز است:
 
-1. **memory مشترک:** جدول‌ها یک بار ساخته شوند، نه چهار بار.
-2. **صبر کردن (stall):** اگر دو هسته هم‌زمان یک memory را بخواهند، یکی صبر کند.
-3. **خبر دادن (handshake):** هر هسته به `mc_top` خبر بدهد که کارش با یک layer کی شروع شد و کی تمام شد.
+1. **memory مشترک:** جدول‌های layer 0 تا 2 یک بار ساخته شوند، نه یک بار برای هر هسته.
+2. **صبر کردن (stall):** اگر دو هسته هم‌زمان یک layer را بخواهند، یکی صبر کند.
+3. **خبر دادن (handshake):** هر هسته به `MC_Top` خبر بدهد که کارش با یک layer کی شروع شد و کی تمام شد.
+
+### نقشه‌ی کل طرح: یک read از ورود تا جواب
+
+1. readها از بیرون وارد `MC_Top` می‌شوند. `MC_Scheduler` هر read را به `MC_Buffer` یک هسته می‌دهد
+   ([MC_Feed.md](MC_Feed.md)).
+2. `MC_Start` هسته‌ها را یکی‌یکی راه می‌اندازد: هسته‌ی 0 وقتی buffer 0 یک read کامل دارد، و هر هسته‌ی بعدی
+   وقتی هسته‌ی قبلی به layer 1 رسید (یعنی `ip_start_L1` آن آمد؛ `rtl/MC_Top.v` خط 586).
+3. هسته layer 0، 1 و 2 را با memoryهای مشترک می‌رود. برای هر کدام از این سه layer یک `MC_LayerArbiter`،
+   یک `MC_LaneJoin` و چند `MC_Mux` در `MC_Top` هست ([MC_Arbiter.md](MC_Arbiter.md)).
+4. layer 3 و prefetching از DRAM می‌خوانند. DNA مرجع از راه `MC_PortPool` و جدول TI از راه دو `MC_Port`
+   بین هسته‌ها تقسیم می‌شوند ([MC_Port.md](MC_Port.md)). layer 3 arbiter و صبر ندارد.
+5. وقتی هسته `Finish` می‌دهد، جوابش به `MC_Result` می‌رود و به ترتیب تمام شدن بیرون می‌آید
+   ([MC_Result.md](MC_Result.md)).
+
+اندازه‌گیری (simulation با مدل DRAM خود GEMA، `tRCD = 11` و `tCAS = 11`؛ [Simulation.md](Simulation.md)):
+با `NC = 4`، طول read برابر 1024 و 500 read، کل کار 49,556 کلاک طول کشید و هر 500 جواب با جواب GEMA یکی
+بود.
 
 ## ۲. تغییرها در فایل چطور علامت خورده‌اند؟
 
-هر تغییر بین دو خطِ علامت قرار دارد: یکی `START` و دیگری `END`.
+هر تغییر بین دو خطِ علامت قرار دارد: یکی `START` و دیگری `END`. در خط `START` شماره‌ی تغییر، نوعش و تعداد
+خط‌هایش آمده است.
 
-- خط‌هایی که با `- GEMA had:` شروع می‌شوند، کد قدیمی GEMA هستند که comment شده‌اند.
-- بقیه‌ی خط‌های بین دو علامت، کد جدید FGEMA هستند.
-
-مثال، کوتاه‌ترین تغییر (تغییر 5):
+اگر فایلی خطی از GEMA را عوض یا حذف کند، آن خط با `- GEMA had:` داخل علامت comment می‌شود. در `LISA.v`
+چنین خطی **نیست**: هر ۱۰ تغییر از نوع `ADDED vs GEMA` هستند. مثال، کوتاه‌ترین تغییر (تغییر 2):
 
 </div>
 
 ```verilog
-//===== MCGEMA CHANGE #5 START : ADDED vs GEMA (1 line(s)) — resource request toward the management layer (mc_top): Req follows Corrected =====
-assign Req               = Corrected;
-//===== MCGEMA CHANGE #5 END =====
+//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (3 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
+	parameter MW_out_L0 = 88,
+	parameter BW_out_L0 = 61,
+	//
+//===== MCGEMA CHANGE #2 END =====
 ```
 
 <div dir="rtl">
 
+پس اگر همه‌ی بلوک‌های علامت‌خورده را پاک کنید، دقیقاً فایل GEMA برمی‌گردد. این را با دستور بخش ۵ بررسی
+کردیم و دو فایل یکسان بودند.
 
-یعنی GEMA در این نقطه کدی نداشت (هیچ خط `GEMA had` نیست) و FGEMA یک خط اضافه کرده است.
+## ۳. سه گروه سیم تازه
 
-اگر همه‌ی خط‌های جدید را پاک کنید و خط‌های `GEMA had` را از comment دربیاورید، دقیقاً فایل GEMA
-برمی‌گردد. این را با یک اسکریپت بررسی کردیم و دو فایل یکسان بودند.
-
-## ۳. تغییرها یکی‌یکی
-
-برای دیدن کد دقیق هر تغییر، روی «کد دقیق» بزنید تا باز شود.
-
-### تغییر 1: سرِ فایل
-
-۷ خط توضیح (comment) در اول فایل اضافه شده است. هیچ کدی ندارد.
-
-</div>
-
-<details>
-<summary dir="rtl">کد دقیق تغییر 1 (خط 1 تا 9 در LISA.v)</summary>
-
-```verilog
-//===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
-// LISA.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
-// Every line outside the numbered change markers is GEMA's own LISA.v
-// (hardware/ise-projects/gema-singlecore) byte for byte, line endings normalized CRLF -> LF.
-// Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
-// lines an edit replaced or removed, so removing the new lines and un-commenting them gives
-// GEMA's file back exactly. Changes #2..#13 below.
-// The changes only reshape the interface (shared layer memories, stall and handshake ports).
-//===== MCGEMA CHANGE #1 END =====
-```
-
-</details>
-
-<div dir="rtl">
-
-
-### تغییر 2: parameterها و portها
-
-این بزرگ‌ترین تغییر است. فهرست ورودی‌ها و خروجی‌های هسته را عوض می‌کند و پنج بخش دارد:
-
-- **۲-الف.** parameterهای جدید (عرض سیم‌ها)
-- **۲-ب.** ورودی‌های صبر (stall)
-- **۲-ج.** memory portها
-- **۲-د.** خروجی‌های حذف‌شده
-- **۲-ه.** خروجی‌های خبر (handshake)
-
-نکته: در کد تغییر 2 بعضی خط‌ها دو بار دیده می‌شوند، یک بار با `GEMA had` و یک بار بدون آن. این خط‌ها عوض
-نشده‌اند؛ فقط فاصله‌ی اول خط (indentation) یکدست شده است.
-
-#### ۲-الف. parameterهای جدید
+### ۳-الف. memory مشترک
 
 **`M` و `B` چه هستند؟**
 
@@ -155,11 +150,8 @@ layer 1 مدل‌های زیادی دارد: مدل 0، مدل 1، …، مدل 
 4. memory `B` صفحه‌ی 37 را برمی‌گرداند، یعنی `B` مدل 37.
 5. layer 1 با همین دو عدد حدس بعدی را می‌زند.
 
-این دو memory داخل **layer قبلی** هستند:
-
-- ضریب‌های layer 1 داخل `Layer0` هستند (`Layer1_Coeff_M` و `Layer1_Coeff_B`).
-- ضریب‌های layer 2 داخل `Layer1` هستند.
-- ضریب‌های layer 3 داخل `Layer2` هستند.
+در GEMA این دو memory داخل **layer قبلی** بودند: ضریب‌های layer 1 داخل `Layer0` (`Layer1_Coeff_M` و
+`Layer1_Coeff_B`)، ضریب‌های layer 2 داخل `Layer1`، و ضریب‌های layer 3 داخل `Layer2`.
 
 **هر عدد چند bit است؟** این عددها مال خود GEMA است:
 
@@ -174,27 +166,31 @@ layer 1 مدل‌های زیادی دارد: مدل 0، مدل 1، …، مدل 
 وارد آن می‌شود یا از آن بیرون می‌رود، و برای هر در باید نوشت چند سیم از آن رد می‌شود.
 
 - **در GEMA:** memory و محاسبه هر دو داخل اتاق `Layer0` بودند، پس سیم‌ها از هیچ دری رد نمی‌شدند.
-- **در FGEMA:** memory به `mc_top` منتقل شد تا بین هسته‌ها مشترک باشد. حالا سیم‌ها از سه در رد
+- **در FGEMA:** memory به `MC_Top` منتقل شد تا بین هسته‌ها مشترک باشد. حالا سیم‌ها از سه در رد
   می‌شوند: اول `LISA`، بعد `LISA_Datapath` و آخر `Layer0`.
 
 ![walls](fig/LISA/fig_walls.svg)
 
-برای ساختن درِ روی دیوار `LISA`، فایل `LISA.v` باید عدد 88 را بداند. برای همین این parameter به آن
-اضافه شد:
+برای ساختن درِ روی دیوار `LISA`، فایل `LISA.v` باید عرض هر سیم را بداند. برای همین شش parameter به آن
+اضافه شد (تغییرهای 2، 3 و 4):
 
 </div>
 
 ```verilog
-// GEMA, Layer0.v (no door):
-wire [MW_out-1:0] NextLayer_M_L;
-// MW_out = 88
-
-// FGEMA, LISA.v (a door):
-input [MW_out_L0-1:0] NextLayer_M_L_L0,
-// MW_out_L0 = 88
+// widths of M and B read from
+// the memories that GEMA kept inside layer 0:
+MW_out_L0 = 88   BW_out_L0 = 61
+// ... inside layer 1:
+MW_out_L1 = 88   BW_out_L1 = 67
+// ... inside layer 2:
+MW_out_L2 = 88   BW_out_L2 = 74
 ```
 
 <div dir="rtl">
+
+مثلاً `BW_out_L0 = 61` یعنی: عدد `B` که از memoryهای layer 0 بیرون می‌آید (ضریب مدل‌های layer 1) 61 bit
+است. این همان `BW_L1 = 61` خود GEMA است. به همین شکل `BW_out_L1` برابر `BW_L2` (67) و `BW_out_L2` برابر
+`BW_L3` (74) است.
 
 **چرا عدد باید دقیقاً همان عدد GEMA باشد؟**
 
@@ -202,113 +198,12 @@ input [MW_out_L0-1:0] NextLayer_M_L_L0,
 اگر عدد `1,250,000` را در جایی بنویسید که فقط ۶ رقم جا دارد، `250,000` می‌شود. یعنی `M` غلط می‌شود و
 جواب هم غلط درمی‌آید. پس FGEMA همه‌ی عددها را عیناً از GEMA برداشته است.
 
-**همه‌ی parameterهای جدید:**
-
-</div>
-
-```verilog
-// widths of M and B read from
-// the memories inside layer 0:
-MW_out_L0 = 88   BW_out_L0 = 61
-// ... inside layer 1:
-MW_out_L1 = 88   BW_out_L1 = 67
-// ... inside layer 2:
-MW_out_L2 = 88   BW_out_L2 = 74
-// declared but never used:
-AIW = 9   MW_out = 88   BW_out = 61
-```
-
-<div dir="rtl">
-
-مثلاً `BW_out_L0 = 61` یعنی: عدد `B` که از memoryهای داخل layer 0 بیرون می‌آید (ضریب مدل‌های layer 1)
-61 bit است. سه parameter آخر هیچ اثری ندارند.
-
-#### ۲-ب. ورودی‌های صبر (stall)
-
-پنج ورودی جدید اضافه شده است. هر کدام یک سیم است:
-
-</div>
-
-```verilog
-input Interrupt_L0,
-input Interrupt_L1,
-input Interrupt_L2,
-input Interrupt_L3,
-input Interrupt_per,
-```
-
-<div dir="rtl">
-
-- اگر `Interrupt_L0` برابر `1` باشد یعنی: «layer 0 الان دست هسته‌ی دیگری است. صبر کن.»
-- اگر برابر `0` باشد یعنی: «راه باز است.»
-
-مثال:
-
-1. هسته‌ی 0 در layer 0 کار می‌کند.
-2. هسته‌ی 1 هم به layer 0 می‌رسد. `Interrupt_L0` برایش `1` می‌شود، پس صبر می‌کند.
-3. هسته‌ی 0 کارش تمام می‌شود. `Interrupt_L0` به `0` برمی‌گردد و هسته‌ی 1 شروع می‌کند.
-
-![stall](fig/LISA/fig_stall.svg)
-
-هسته‌ی منتظر **پیش از** دست زدن به memory صبر می‌کند (در state `3'b010`). پس چیزی را خراب نمی‌کند.
-
-**چرا `Interrupt_L3` و `Interrupt_per` همیشه `0` هستند؟**
-
-این دو برای **DRAM** ساخته شده‌اند، یعنی حافظه‌ی بزرگ بیرون از تراشه. layer 3 و مرحله‌ی prefetching از
-DRAM می‌خوانند. همه‌ی هسته‌ها یک DRAM مشترک دارند و DRAM هر بار فقط **یک** درخواست را جواب می‌دهد.
-
-`mc_top` تنظیمی دارد به نام `TAGGED` که تعیین می‌کند نوبت DRAM چطور بین هسته‌ها تقسیم شود. با مثال یک
-بانک که فقط یک باجه دارد:
-
-- **`TAGGED = 0` (رزرو کامل):** هسته‌ی A باجه را برای همه‌ی کارهایش رزرو می‌کند. هسته‌ی B تا آخر کار A
-  کاملاً متوقف می‌ماند. این توقف را `Interrupt_L3` و `Interrupt_per` ایجاد می‌کنند.
-- **`TAGGED = 1` (یکی‌یکی، همان چیزی که FGEMA استفاده می‌کند):** باجه بعد از **هر** درخواست نوبت را
-  عوض می‌کند: A، B، A، B، … و هیچ هسته‌ای متوقف نمی‌شود.
-
-![tagged](fig/LISA/fig_tagged.svg)
-
-**«tag» یعنی چه؟** DRAM فقط جواب را برمی‌گرداند و نمی‌گوید جواب مال کیست. برای همین `mc_port` (داخل
-`mc_top`) یک فهرست نگه می‌دارد: «اول A پرسید، بعد B، بعد A، …». هر جوابی که می‌رسد، طبق همین فهرست به
-صاحبش داده می‌شود.
-
-نکته: در هر دو حالت، در هر لحظه فقط **یک** درخواست به DRAM می‌رود. فرق دو حالت فقط در این است که نوبت
-کی عوض می‌شود.
-
-FGEMA از `TAGGED = 1` استفاده می‌کند، پس این دو سیم همیشه `0` هستند (`rtl/mc_top.v:855-859`):
-
-</div>
-
-```verilog
-assign Interrupt_L3_v =
-    (TAGGED != 0) ? {NC{1'b0}}
-                  : arb_L3_stall;
-assign Interrupt_per_v =
-    Interrupt_L3_v;
-```
-
-<div dir="rtl">
-
-معنی این دو خط: «اگر `TAGGED` روشن است، به هیچ هسته‌ای نگو صبر کن.»
-
-**نتیجه:** در عمل فقط `Interrupt_L0`، `Interrupt_L1` و `Interrupt_L2` ممکن است `1` شوند.
-
-**آیا هسته وقتی صبر نمی‌کند، دقیقاً مثل GEMA کار می‌کند؟**
-
-تقریباً، با یک فرق کوچک. **prefetching** مرحله‌ای است که وقتی محدوده‌ی جواب خیلی کوچک شده، بقیه‌ی read
-را مستقیم با DNA مرجع مقایسه می‌کند. هر بار که هسته از E-RMI به prefetching می‌رود، **یک کلاک** بیشتر از
-GEMA طول می‌کشد.
-
-دلیلش این است که یک state جدید (`4'b1001`) اضافه شده است. این state جایی است که `Interrupt_per` می‌توانست
-هسته را نگه دارد. چون `Interrupt_per` همیشه `0` است، هسته فقط یک کلاک در آن می‌ماند. این state داخل
-`ReadChunkHandling.v` است، نه داخل `LISA.v`.
-
-![prefetch](fig/LISA/fig_prefetch_switch.svg)
-
-#### ۲-ج. memory portها
+**memory portها**
 
 در GEMA هر هسته memoryهای خودش را داشت. با چهار هسته، یعنی چهار نسخه‌ی یکسان از همان memoryها. FGEMA
-memoryهای layer 0، 1 و 2 را فقط یک بار، داخل `mc_top`، ساخته است. چون memory از هسته بیرون رفته، سیم‌هایش
-حالا port هستند.
+memoryهای layer 0، 1 و 2 را فقط یک بار، داخل `MC_Top`، ساخته است. توضیح سرِ `MC_Top.v` می‌گوید یک نسخه‌ی
+جدا برای هر هسته، در سه هسته، 49% تراشه را می‌گرفت. چون memory از هسته بیرون رفته، سیم‌هایش حالا port
+هستند.
 
 ![shared](fig/LISA/fig_shared_memory.svg)
 
@@ -320,10 +215,10 @@ memoryهای layer 0، 1 و 2 را فقط یک بار، داخل `mc_top`، سا
 
 هر layer (0، 1 و 2) سه memory دارد:
 
-- **memory خطا (`ArrayData`):** برای اصلاح حدس به کار می‌رود. هر سطرش 66 bit است.
-- **memory `M` و memory `B`:** ضریب‌های layer بعد (بخش ۲-الف). این دو یک address مشترک دارند.
+- **memory خطا (`ArrayData`):** برای اصلاح حدس به کار می‌رود. هر سطرش 66 bit است (`ADW`).
+- **memory `M` و memory `B`:** ضریب‌های layer بعد. این دو یک address مشترک دارند.
 
-هر memory هم دو مسیر L و H دارد. پس برای هر layer (k = 0، 1 یا 2) این 14 port لازم است:
+هر memory هم دو مسیر L و H دارد. پس برای هر layer (k = 0، 1 یا 2) این 14 port لازم است (تغییر 6):
 
 </div>
 
@@ -350,229 +245,229 @@ NextLayer_B_L_Lk   NextLayer_B_H_Lk
 
 **مثال عددی:**
 
-- address در layer 0، نُه bit است، پس 2<sup>9</sup> = 512 سطر را می‌تواند انتخاب کند.
+- address در layer 0، نُه bit است (`AIW_L0 = 9`)، پس 2<sup>9</sup> = 512 سطر را می‌تواند انتخاب کند.
 - در layer 1، address سیزده bit است (8192 سطر). در layer 2، هفده bit است (131072 سطر).
 - هسته‌ی 2 که نوبت layer 0 را دارد، این‌ها را می‌فرستد: `ArrayAddress_L_L0 = 37` و `MemReadEn_L_L0 = 1`.
-- ماژول `mc_mux` (داخل `mc_top`) address همان هسته‌ای را که نوبت دارد، به memory می‌دهد.
-- محتوای سطر 37 (66 bit) روی `ArrayData_L_L0` برمی‌گردد.
+- یک `MC_Mux` در `MC_Top` address همان هسته‌ای را که صاحب layer 0 است، به memory می‌دهد.
+- محتوای سطر 37 (66 bit) روی `ArrayData_L_L0` برمی‌گردد. این سیم به **همه‌ی** هسته‌ها می‌رسد، ولی فقط
+  صاحب نوبت از آن استفاده می‌کند.
 
-**چرا layer 3 بیرون نیامد؟** layer 3 جدولی داخل تراشه ندارد. داده‌اش را از DRAM می‌آورد و در دو buffer
-کوچک مخصوص خودش (`Layer3_DS_L/H`) نگه می‌دارد. محتوای این buffer برای هر هسته فرق می‌کند، پس چیزی برای
-مشترک کردن ندارد.
+**چرا layer 3 بیرون نیامد؟** layer 3 جدول ثابتی داخل تراشه ندارد. داده‌اش را از DRAM می‌آورد و در دو buffer
+کوچک مخصوص خودش نگه می‌دارد ([Layer3.v](Layer3.md)). محتوای این buffer برای هر هسته فرق می‌کند، پس چیزی برای
+مشترک کردن ندارد. ولی ضریب‌های `M` و `B` **برای** layer 3 (`Layer3_Coeff_M` و `Layer3_Coeff_B`) مشترک هستند،
+چون در GEMA داخل `Layer2` بودند. حالا در `MC_Top` هستند و با memory portهای layer 2 (`NextMB_Index_L_L2` و
+بقیه) خوانده می‌شوند.
 
 **آیا محتوای memoryها عوض شده؟** نه. همان memoryهای GEMA با همان مقدارها هستند؛ فقط جایشان عوض شده است.
 
-#### ۲-د. خروجی‌های حذف‌شده
+### ۳-ب. ورودی‌های صبر (stall)
+
+سه ورودی جدید اضافه شده است (تغییر 5). هر کدام یک سیم است:
 
 </div>
 
 ```verilog
-// removed outputs (14):
-Start_L0  Start_L1  Start_L2  Start_L3
-End_L0    End_L1    End_L2    End_L3
-Search_L_L0   Search_H_L0
-Search_L_L1   Search_H_L1
-Search_L_L2   Search_H_L2
+input Interrupt_L0,
+input Interrupt_L1,
+input Interrupt_L2,
 ```
 
 <div dir="rtl">
 
-این 14 خروجی را فقط testbench خود GEMA استفاده می‌کرد تا بشمارد هر layer چند کلاک طول می‌کشد. FGEMA به
-آن testbench نیازی ندارد و به جایش به `mc_top` خبر می‌دهد (بخش ۲-ه).
+- اگر `Interrupt_L0` برابر `1` باشد یعنی: «layer 0 الان دست هسته‌ی دیگری است. صبر کن.»
+- اگر برابر `0` باشد یعنی: «راه باز است.»
 
-![removed](fig/LISA/fig_removed.svg)
+مثال:
+
+1. هسته‌ی 0 در layer 0 کار می‌کند.
+2. هسته‌ی 1 هم به layer 0 می‌رسد. `Interrupt_L0` برایش `1` می‌شود، پس صبر می‌کند.
+3. هسته‌ی 0 کارش تمام می‌شود. `Interrupt_L0` به `0` برمی‌گردد و هسته‌ی 1 شروع می‌کند.
+
+![stall](fig/LISA/fig_stall.svg)
+
+هسته‌ی منتظر **پیش از** دست زدن به memory صبر می‌کند (در state `3'b010` هر layer؛ [Layer0.v](Layer0.md)).
+پس چیزی را خراب نمی‌کند.
+
+**چرا فقط «نوبت دادن» کافی نیست و هسته باید صبر کند؟** یک هسته هر دو port یک BRAM را با هم لازم دارد (یکی
+برای هر lane) و state machine آن روی تأخیر ثابت خواندن حساب می‌کند. اگر هسته‌ای port را نگیرد و ادامه دهد،
+بی‌صدا کلمه‌ی صاحب layer را می‌خواند. این دلیل در توضیح سرِ `MC_Top.v` آمده است.
+
+`Interrupt_Lk` خروجی `Stall` در `MC_LayerArbiter` همان layer است (`Arbiter_L0`، `Arbiter_L1` و
+`Arbiter_L2` در `MC_Top`).
+
+**چرا `Interrupt` برای layer 3 و prefetching نیست؟** این دو از DRAM می‌خوانند و DRAM مشترک است، ولی با
+**نوبت‌دهی در port**، نه با صبر هسته:
+
+- DNA مرجع: `MC_PortPool` با دو کانال (`_L` و `_H`). با تنظیم پیش‌فرض (`POOL = 1`) هسته‌های 0 و 1 روی کانال
+  A هستند و هسته‌های 2 و 3 روی کانال B؛ هر دو lane یک هسته روی یک کانال.
+- جدول TI: دو `MC_Port`، یکی برای lane L و یکی برای lane H.
+
+هر کانال در هر لحظه فقط **یک** درخواست را به DRAM می‌فرستد. هسته‌ای که هنوز نوبتش نشده، متوقف نمی‌شود:
+port درخواستش را نگه می‌دارد و `Ready` آن کمی دیرتر می‌آید. هسته در GEMA هم همیشه منتظر `Ready` می‌ماند،
+پس به سیم تازه‌ای نیاز ندارد. «یادداشت» port که می‌گوید هر جواب مال کیست، در [MC_Port.md](MC_Port.md) آمده
+است.
+
+![dram](fig/LISA/fig_tagged.svg)
+
+یک نکته از کد خود GEMA: layer 3 و prefetching از **یک** port بیرونی استفاده می‌کنند (`Address_L`/`Address_H`
+و `Read_L`/`Read_H`). `PredictionState` انتخاب می‌کند کدام یک به port برسد، و bit بالای address می‌گوید
+درخواست مال کدام مرحله است (`rtl/LISA.v` خط 249 تا 260). این بخش در FGEMA عوض نشده است.
+
+![prefetch](fig/LISA/fig_prefetch_switch.svg)
+
+### ۳-ج. خروجی‌های خبر (handshake)
 
 دو نوع سیگنال داریم:
 
 - **strobe:** سیگنالی که فقط **یک کلاک** `1` می‌شود، مثل زنگ در.
-- **level:** سیگنالی که تا وقتی کاری ادامه دارد `1` می‌ماند، مثل چراغ «اشغال».
+- **level:** سیگنالی که تا وقتی وضعیتی ادامه دارد `1` می‌ماند، مثل چراغ «اشغال».
 
 ![strobe](fig/LISA/fig_strobe.svg)
 
-حالا سه گروه خروجی حذف‌شده:
+خبرها strobe هستند. `Interrupt_Lk` یک level است.
 
-- **`Start_L0..L3`:** یک strobe است به معنی «layer k، شروع کن». `LISA_Controller` آن را به `LISA_Datapath`
-  می‌دهد. این سیم **داخل هسته هنوز هست** (`wire Start_L0;` در خط 179). فقط خروجیِ رو به testbench حذف شده
-  است.
-- **`End_L0..L3`:** یک strobe است به معنی «layer k تمام شد». مثال:
-  `End_L0 = Corrected_L0 | RangeViolation_L0`. یعنی layer 0 یا حدسش را اصلاح کرد، **یا** جواب بیرون از
-  محدوده بود. (تغییر 3)
-- **`Search_L/H_Lk`:** یک level است به معنی «در حال جست‌وجو». FGEMA به جای آن دو strobe دارد: `ip_start`
-  برای شروع و `ip_end` برای پایان. برای `mc_top` همین دو لحظه کافی است.
-
-#### ۲-ه. خروجی‌های خبر (handshake)
-
-24 خروجی جدید اضافه شده که هسته با آن‌ها به `mc_top` خبر می‌دهد. این خروجی‌ها سه دسته‌اند:
+9 خروجی جدید اضافه شده که هسته با آن‌ها به `MC_Top` خبر می‌دهد (تغییر 7):
 
 ![handshakes](fig/LISA/fig_handshakes.svg)
 
-**دسته‌ی ۱: کار می‌کنند (10 سیگنال)**
+- **`ip_start_L0`، `ip_start_L1` و `ip_start_L2`:** «layer k را می‌خواهم.» هر layer آن را در state `001`
+  می‌فرستد، یعنی یک state پیش از جای صبر. برای `MC_LayerArbiter` یعنی «من را در صف بگذار».
+- **`ip_end_L_Lk` و `ip_end_H_Lk`** (برای k برابر 0، 1 و 2): «lane L (یا H) من در layer k اصلاح شد.» این
+  خبر از `PredictionCorrection` می‌آید ([PredictionCorrection.v](PredictionCorrection.md)). `MC_LaneJoin`
+  صبر می‌کند تا خبر هر دو lane برسد؛ آن وقت به arbiter می‌گوید layer آزاد شد.
 
-- سیگنال‌های `ip_start_L0`، `ip_start_L1` و `ip_start_L2`: «می‌خواهم وارد layer k شوم.» اگر layer آزاد نباشد، arbiter
-  جواب می‌دهد `Interrupt_Lk = 1`.
-- سیگنال‌های `ip_end_L_Lk` و `ip_end_H_Lk` (برای k برابر 0، 1 و 2): «مسیر L (یا H) من در layer k تمام شد.» وقتی خبر هر دو مسیر
-  رسید، layer آزاد می‌شود.
-- `Pip1`: «وارد layer 1 شدم.» با این خبر `mc_start` اجازه می‌دهد هسته‌ی بعدی شروع کند. به این ترتیب
-  هسته‌ها پشت سر هم راه می‌افتند، نه همه با هم.
+`ip_start_L1` یک کار دوم هم دارد: `MC_Start` با آن هسته‌ی بعدی را راه می‌اندازد. به این ترتیب هسته‌ها پشت
+سر هم راه می‌افتند، نه همه با هم، و هم‌زمان به memory نمی‌خورند.
+
+![listeners](fig/LISA/fig_removed.svg)
 
 مثال کامل:
 
 1. هسته‌ی 1 می‌فرستد `ip_start_L0`: «layer 0 را می‌خواهم.»
-2. arbiter می‌بیند هسته‌ی 0 هنوز کار دارد، پس `Interrupt_L0 = 1` می‌دهد.
-3. هسته‌ی 0 می‌فرستد `ip_end_L_L0` و بعد `ip_end_H_L0`: «کار هر دو مسیر تمام شد.»
-4. layer 0 آزاد می‌شود. `Interrupt_L0` به `0` برمی‌گردد و هسته‌ی 1 شروع می‌کند.
+2. arbiter می‌بیند هسته‌ی 0 هنوز صاحب layer 0 است، پس به هسته‌ی 1 `Interrupt_L0 = 1` می‌دهد.
+3. هسته‌ی 0 می‌فرستد `ip_end_L_L0` و بعد `ip_end_H_L0`: «کار هر دو lane تمام شد.»
+4. layer 0 آزاد می‌شود. `Interrupt_L0` هسته‌ی 1 به `0` برمی‌گردد و هسته‌ی 1 ادامه می‌دهد.
 
-**دسته‌ی ۲: وصل‌اند ولی الان اثری ندارند (5 سیگنال)**
+اگر lane از راه «range violation» از layer بیرون برود، `ip_end` نمی‌فرستد. برای همین `MC_Top` با `Finish`
+هسته هم هر layerی را که هنوز دست آن هسته است آزاد می‌کند (`.Release (LaneRelease_L0 | Finish_v)` در
+`rtl/MC_Top.v` خط 677، و همین‌طور برای layer 1 و 2).
 
-- سیگنال‌های `ip_start_L3`، `ip_end_L_L3` و `ip_end_H_L3`: همان خبرهای بالا، برای layer 3.
-- `Switch_start`: «از E-RMI به prefetching می‌روم.»
-- `Switch_end`: «prefetching تمام شد.»
+layer 3 خبر ندارد، چون arbiter ندارد (بخش ۳-ب).
 
-این پنج سیگنال به arbiterی می‌روند که مربوط به DRAM است. با `TAGGED = 1` خروجی آن arbiter هیچ‌وقت به هسته
-نمی‌رسد (بخش ۲-ب). این سیگنال‌ها فقط برای حالت `TAGGED = 0` ساخته شده‌اند.
+## ۴. تغییرها یکی‌یکی
 
-**دسته‌ی ۳: فقط برای debug (9 سیگنال)**
+برای دیدن کد دقیق هر تغییر، روی «کد دقیق» بزنید تا باز شود.
 
-- `Pip2`: مثل `Pip1` ولی برای layer 3. جایی استفاده نمی‌شود.
-- سیگنال `Req`: کپی `Corrected` است (تغییر 5).
-- `Req_p`: یک سیگنال از واحد prefetching.
-- سیگنال‌های `ip_start_L_Lk` و `ip_start_H_Lk` (برای k برابر 0، 1 و 2): همیشه `0` هستند، چون تنها خطی که آن‌ها را `1` می‌کرد
-  comment شده است (`PredictionCorrection.v:308`).
+### تغییر 1: سرِ فایل
 
-در ساخت نهایی روی FPGA (implementation)، این 9 سیگنال با macro `MCGEMA_NO_DEBUG_PORTS` از خروجی‌های
-`mc_top` حذف می‌شوند.
+۷ خط توضیح (comment) در اول فایل اضافه شده است. هیچ کدی ندارد.
 
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 2 (خط 33 تا 251 در LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 1 (خط 1 تا 9 در LISA.v)</summary>
 
 ```verilog
-//===== MCGEMA CHANGE #2 START : MODIFIED vs GEMA (145 new line(s), replaces 72) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; layer memory interface promoted from internal wire to module port so the data structure can be shared between cores; stage start/end handshake reported to the management layer (mc_top); stage-switch handshake (E-RMI <-> prefetching) =====
-//       - GEMA had: 	  parameter ADW       = 66,
-//       - GEMA had: 	  parameter DW        = 42,
-//       - GEMA had: 	  parameter NBDW      = 5,
-//       - GEMA had: 	  parameter NBNC      = 8,
-//       - GEMA had: 	  parameter NBNR      = 32,
-//       - GEMA had:       parameter AIW_L0    = 9,
-//       - GEMA had: 	  parameter MW_L0     = 88,
-//       - GEMA had: 	  parameter BW_L0     = 11,
-//       - GEMA had: 	  parameter AIW_L1    = 13,
-//       - GEMA had: 	  parameter MW_L1     = 88,
-//       - GEMA had: 	  parameter BW_L1     = 61,
-//       - GEMA had:       parameter AIW_L2    = 17,
-//       - GEMA had: 	  parameter MW_L2     = 88,
-//       - GEMA had: 	  parameter BW_L2     = 67,
-//       - GEMA had: 	  parameter AIW_L3    = 8,
-//       - GEMA had: 	  parameter MIW       = 24,
-//       - GEMA had: 	  parameter MW_L3     = 88,
-//       - GEMA had: 	  parameter BW_L3     = 74)
-//       - GEMA had: 	 (input                   Clk,
-//       - GEMA had: 	  input                   Reset,
-//       - GEMA had: 	  input                   Start,
-//       - GEMA had: 	  input                   InputDataReady,
-//       - GEMA had: 	  input                   Ready_L,
-//       - GEMA had: 	  input                   Ready_H,
-//       - GEMA had: 	  input                   TIReady_L,
-//       - GEMA had: 	  input                   TIReady_H,
-//       - GEMA had: 	  input      [DW-1:0]     InputData,
-//       - GEMA had: 	  input      [MIW-1:0]    N,
-//       - GEMA had: 	  input      [NBNR-1:0]   NumOfReads,
-//       - GEMA had: 	  input      [NBNC-1:0]   NumOfChunks,
-//       - GEMA had: 	  input      [NBDW-1:0]   NInvalidBits,
-//       - GEMA had: 	  input      [ADW-1:0]    MemData_L,
-//       - GEMA had: 	  input      [ADW-1:0]    MemData_H,
-//       - GEMA had: 	  input      [MIW-1:0]    TransformedIndex_L,
-//       - GEMA had: 	  input      [MIW-1:0]    TransformedIndex_H,
-//       - GEMA had:       output     [MIW:0]      Address_L,
-//       - GEMA had: 	  output     [MIW:0]      Address_H,
-//       - GEMA had: 	  output     [MIW-1:0]    TIAddressReg_L,
-//       - GEMA had: 	  output     [MIW-1:0]    TIAddressReg_H,
-//       - GEMA had: 	  output     [NBNC-1:0]   ChunkCounter,
-//       - GEMA had: 	  output reg [MIW-1:0]    OutLow,
-//       - GEMA had: 	  output reg [MIW-1:0]    OutHigh,
-//       - GEMA had: 	  output                  InputDataReceived,
-//       - GEMA had: 	  output                  Read_L,
-//       - GEMA had: 	  output                  Read_H,
-//       - GEMA had: 	  output                  Burst_L,
-//       - GEMA had: 	  output                  Burst_H,
-//       - GEMA had: 	  output                  FirstWord_L,
-//       - GEMA had: 	  output                  FirstWord_H,
-//       - GEMA had: 	  output                  BurstEnd_L,
-//       - GEMA had: 	  output                  BurstEnd_H,
-//       - GEMA had: 	  output                  ReadTI_L,
-//       - GEMA had: 	  output                  ReadTI_H,
-//       - GEMA had: 	  output                  CorrectedChunk,
-//       - GEMA had: 	  output                  Finish,
-//       - GEMA had: 	  output                  True,
-//       - GEMA had: 	  output                  False,
-//       - GEMA had: 	  output                  Done,
-//       - GEMA had: 	output Start_L0,
-//       - GEMA had: 	output Start_L1,
-//       - GEMA had: 	output Start_L2,
-//       - GEMA had: 	output Start_L3,
-//       - GEMA had: 	output End_L0,
-//       - GEMA had: 	output End_L1,
-//       - GEMA had: 	output End_L2,
-//       - GEMA had: 	output End_L3,
-//       - GEMA had: 		  output Search_L_L0,
-//       - GEMA had: output Search_H_L0,
-//       - GEMA had: output Search_L_L1,
-//       - GEMA had: output Search_H_L1,
-//       - GEMA had: output Search_L_L2,
-//       - GEMA had: output Search_H_L2
-	parameter ADW       = 66,
-	parameter DW        = 42,
-	parameter NBDW      = 5,
-	parameter NBNC      = 8,
-	parameter NBNR      = 32,
-	parameter AIW_L0    = 9,
-	parameter MW_L0     = 88,
-	parameter BW_L0     = 11,
+//===== MCGEMA CHANGE #1 START : ADDED vs GEMA (7 line(s)) — file header =====
+// LISA.v -- GEMA core file as FGEMA uses it; reference: GEMA's original source.
+// Every line outside the numbered change markers is GEMA's own LISA.v
+// (MCGEMMA repo, hardware/rtl, 2022-2023) byte for byte, line endings normalized CRLF -> LF.
+// Every edit is inside a marker, numbered in file order; '- GEMA had:' lines quote the GEMA
+// lines an edit replaced or removed, so removing the new lines and un-commenting them gives
+// GEMA's file back exactly. Changes #2..#10 below.
+// The changes only reshape the interface (shared layer memories, stall and handshake ports).
+//===== MCGEMA CHANGE #1 END =====
+```
+
+</details>
+
+<div dir="rtl">
+
+### تغییرهای 2، 3 و 4: عرض `M` و `B`
+
+هر تغییر دو parameter اضافه می‌کند: `MW_out_Lk` و `BW_out_Lk`، درست بعد از parameterهای GEMA همان layer.
+معنی‌شان در بخش ۳-الف آمده است. `MC_Top` همین شش parameter را به هر `LISA` می‌دهد.
+
+`LISA` این شش parameter را به `LISA_Datapath` **نمی‌دهد**: نمونه‌ی `Datapath` (خط 285 تا 301) فقط
+parameterهای GEMA را می‌دهد. `LISA_Datapath` همان عددها را به‌عنوان پیش‌فرض خودش دارد. پس اگر روزی یکی از
+این عرض‌ها عوض شود، باید در هر دو فایل عوض شود.
+
+</div>
+
+<details>
+<summary dir="rtl">کد دقیق تغییر 2 (خط 41 تا 45 در LISA.v)</summary>
+
+```verilog
+//===== MCGEMA CHANGE #2 START : ADDED vs GEMA (3 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	parameter MW_out_L0 = 88,
 	parameter BW_out_L0 = 61,
 	//
-	parameter AIW_L1    = 13,
-	parameter MW_L1     = 88,
-	parameter BW_L1     = 61,
+//===== MCGEMA CHANGE #2 END =====
+```
+
+</details>
+
+<details>
+<summary dir="rtl">کد دقیق تغییر 3 (خط 49 تا 53 در LISA.v)</summary>
+
+```verilog
+//===== MCGEMA CHANGE #3 START : ADDED vs GEMA (3 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	parameter MW_out_L1 = 88,
 	parameter BW_out_L1 = 67,
 	//
-	parameter AIW_L2    = 17,
-	parameter MW_L2     = 88,
-	parameter BW_L2     = 67,
+//===== MCGEMA CHANGE #3 END =====
+```
+
+</details>
+
+<details>
+<summary dir="rtl">کد دقیق تغییر 4 (خط 57 تا 61 در LISA.v)</summary>
+
+```verilog
+//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (3 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	parameter MW_out_L2 = 88,
 	parameter BW_out_L2 = 74,
 	//
-	parameter AIW_L3    = 8,
-	parameter MIW       = 24,
-	parameter MW_L3     = 88,
-	parameter BW_L3     = 74,
-	parameter AIW       = 9,
-	parameter MW_out    = 88,
-	parameter BW_out    = 61)
-	(input                  Clk,
-	input                   Reset,
+//===== MCGEMA CHANGE #4 END =====
+```
+
+</details>
+
+<div dir="rtl">
+
+### تغییر 5: ورودی‌های صبر
+
+سه ورودی `Interrupt_L0`، `Interrupt_L1` و `Interrupt_L2`، بعد از `Reset` (بخش ۳-ب).
+
+</div>
+
+<details>
+<summary dir="rtl">کد دقیق تغییر 5 (خط 68 تا 72 در LISA.v)</summary>
+
+```verilog
+//===== MCGEMA CHANGE #5 START : ADDED vs GEMA (3 line(s)) — stall input from MC_Top: the core waits here while another core holds the shared layer =====
 	input					Interrupt_L0,
 	input					Interrupt_L1,
 	input					Interrupt_L2,
-	input					Interrupt_L3,
-	input					Interrupt_per,
-	input                   Start,
-	input                   InputDataReady,
-	input                   Ready_L,
-	input                   Ready_H,
-	input                   TIReady_L,
-	input                   TIReady_H,
-	input  [DW-1:0]     	InputData,
-	input  [MIW-1:0]    	N,
-	input  [NBNR-1:0]   	NumOfReads,
-	input  [NBNC-1:0]   	NumOfChunks,
-	input  [NBDW-1:0]   	NInvalidBits,
-	input  [ADW-1:0]    	MemData_L,
-	input  [ADW-1:0]    	MemData_H,
-	input  [MIW-1:0]    	TransformedIndex_L,
-	input  [MIW-1:0]    	TransformedIndex_H,
+//===== MCGEMA CHANGE #5 END =====
+```
+
+</details>
+
+<div dir="rtl">
+
+### تغییر 6: memory portها
+
+42 port برای memoryهای مشترک layer 0، 1 و 2؛ برای هر layer 14 تا (بخش ۳-الف). این portها بعد از
+`TransformedIndex_H` و پیش از `Address_L` آمده‌اند.
+
+</div>
+
+<details>
+<summary dir="rtl">کد دقیق تغییر 6 (خط 88 تا 135 در LISA.v)</summary>
+
+```verilog
+//===== MCGEMA CHANGE #6 START : ADDED vs GEMA (46 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	//
 	input  [ADW-1:0]        ArrayData_L_L0,
 	output [AIW_L0-1:0]     ArrayAddress_L_L0,
@@ -619,285 +514,75 @@ Search_L_L2   Search_H_L2
 	output                  ReadNextMB_L_L2,
 	output                  ReadNextMB_H_L2,
 	//
-	output     [MIW:0]      Address_L, 
-	output     [MIW:0]      Address_H,
-	output     [MIW-1:0]    TIAddressReg_L,
-	output     [MIW-1:0]    TIAddressReg_H,
-	output     [NBNC-1:0]   ChunkCounter, 
-	output reg [MIW-1:0]    OutLow, 
-	output reg [MIW-1:0]    OutHigh,
-	output                  InputDataReceived,
-	output                  Read_L,
-	output                  Read_H,
-	output                  Burst_L,
-	output                  Burst_H,
-	output                  FirstWord_L,
-	output                  FirstWord_H,
-	output                  BurstEnd_L,
-	output                  BurstEnd_H,
-	output                  ReadTI_L,
-	output                  ReadTI_H,
-	output                  CorrectedChunk,
-	output                  Finish, 
-	output                  True, 
-	output                  False,  
-	output                  Done, 
-	output				    Pip1,   
-	output				    Pip2,
-	output ip_start_L_L0,
+//===== MCGEMA CHANGE #6 END =====
+```
+
+</details>
+
+<div dir="rtl">
+
+### تغییر 7: خروجی‌های خبر
+
+9 خروجی `ip_end_*` و `ip_start_*` (بخش ۳-ج)، درست پیش از آخرین خروجی GEMA (`Done`).
+
+توضیح خط `START` این تغییر یک «stage-switch report» را هم نام می‌برد، ولی چنین portی در فایل نیست. فقط
+همین 9 خروجی هستند.
+
+</div>
+
+<details>
+<summary dir="rtl">کد دقیق تغییر 7 (خط 158 تا 168 در LISA.v)</summary>
+
+```verilog
+//===== MCGEMA CHANGE #7 START : ADDED vs GEMA (9 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in MC_Top; ip_end: one-clock pulse when this lane is corrected; MC_Top releases the layer when both lanes have sent it; stage-switch report (E-RMI <-> prefetching) to MC_Top, used by the layer 3 arbiter =====
 	output ip_end_L_L0,
-	output ip_start_H_L0,
 	output ip_end_H_L0,
-	output ip_start_L_L1,
 	output ip_end_L_L1,
-	output ip_start_H_L1,
 	output ip_end_H_L1,
-	output ip_start_L_L2,
 	output ip_end_L_L2,
-	output ip_start_H_L2,
 	output ip_end_H_L2,
 	output ip_start_L0,
 	output ip_start_L1,
 	output ip_start_L2,
-	output Req,
-	output Switch_start,
-	output Switch_end,
-	output Req_p,
-	output ip_start_L3,
-	output ip_end_L_L3,
-	output ip_end_H_L3
-//===== MCGEMA CHANGE #2 END =====
+//===== MCGEMA CHANGE #7 END =====
 ```
 
 </details>
 
 <div dir="rtl">
 
+### تغییرهای 8، 9 و 10: اتصال به `LISA_Datapath`
 
-### تغییر 3: حذف `End_L0..L3`
+`LISA` خودش با این سیم‌ها کاری نمی‌کند. فقط آن‌ها را به `LISA_Datapath` (اسم نمونه: `Datapath`) می‌دهد.
+هر port به سیمِ همنامش وصل است:
 
-GEMA این چهار strobe را می‌ساخت (بخش ۲-د):
+- **تغییر 8:** سه `Interrupt`.
+- **تغییر 9:** 42 memory port.
+- **تغییر 10:** 9 خروجی خبر.
 
-</div>
-
-```verilog
-wire End_L0, End_L1, End_L2, End_L3;
-assign End_L0 = Corrected_L0
-              | RangeViolation_L0;
-// the same for L1, L2, L3
-```
-
-<div dir="rtl">
-
-فقط testbench از آن‌ها استفاده می‌کرد، پس حذف شدند. حالا خبر پایان کار با `ip_end` داده می‌شود.
+`ReadChunkHandling`، `Prediction` و `LISA_Controller` هیچ اتصال تازه‌ای ندارند؛ نمونه‌هایشان در `LISA.v`
+عیناً همان GEMA است.
 
 </div>
 
 <details>
-<summary dir="rtl">کد دقیق تغییر 3 (خط 253 تا 263 در LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 8 (خط 305 تا 309 در LISA.v)</summary>
 
 ```verilog
-//===== MCGEMA CHANGE #3 : REMOVED vs GEMA (9 line(s)) — per-layer End_L0..L3 strobes removed with their ports; only GEMA's testbench layer profiler used them, the end of a stage is now reported by the ip_end handshake =====
-//       - GEMA had: 
-//       - GEMA had: wire End_L0;
-//       - GEMA had: wire End_L1;
-//       - GEMA had: wire End_L2;
-//       - GEMA had: wire End_L3;
-//       - GEMA had: assign End_L0 = Corrected_L0 | RangeViolation_L0;
-//       - GEMA had: assign End_L1 = Corrected_L1 | RangeViolation_L1;
-//       - GEMA had: assign End_L2 = Corrected_L2 | RangeViolation_L2;
-//       - GEMA had: assign End_L3 = Corrected_L3 | RangeViolation_L3;
-//===== MCGEMA CHANGE #3 END =====
-```
-
-</details>
-
-<div dir="rtl">
-
-
-### تغییر 4: تعریف دو سیم
-
-</div>
-
-```verilog
-wire ArrayReady_L;
-wire ArrayReady_H;
-```
-
-<div dir="rtl">
-
-GEMA این دو اسم را بدون تعریف به کار می‌برد؛ در این حالت Verilog خودش یک سیم 1 bit برایشان می‌سازد.
-FGEMA فقط آن‌ها را صریح تعریف کرده است. هیچ چیزی این دو سیم را نمی‌خواند، پس مدار عوض نمی‌شود.
-
-</div>
-
-<details>
-<summary dir="rtl">کد دقیق تغییر 4 (خط 336 تا 341 در LISA.v)</summary>
-
-```verilog
-//===== MCGEMA CHANGE #4 START : ADDED vs GEMA (4 line(s)) — IMP-IMPLICIT-01: declares nets that were already used without a declaration (1-bit wires, as inferred); no netlist change =====
-// IMP-IMPLICIT-01: see CHANGE #12 (controller instance). Declared before use, as Verilog-2001
-// requires and as every other net in this file already is.
-wire              ArrayReady_L;
-wire              ArrayReady_H;
-//===== MCGEMA CHANGE #4 END =====
-```
-
-</details>
-
-<div dir="rtl">
-
-
-### تغییر 5: سیگنال `Req`
-
-`Req` همان `Corrected` است که روی یک خروجی جدید گذاشته شده، فقط برای debug.
-
-</div>
-
-<details>
-<summary dir="rtl">کد دقیق تغییر 5 (خط 343 تا 345 در LISA.v)</summary>
-
-```verilog
-//===== MCGEMA CHANGE #5 START : ADDED vs GEMA (1 line(s)) — resource request toward the management layer (mc_top): Req follows Corrected =====
-assign Req               = Corrected;
-//===== MCGEMA CHANGE #5 END =====
-```
-
-</details>
-
-<div dir="rtl">
-
-
-### تغییر 6: اتصال‌های `LISA_Datapath`
-
-`LISA_Datapath` همان بخش E-RMI است، یعنی چهار layer. اتصال‌های جدیدش:
-
-- ورودی‌های صبر: `Interrupt_L0` تا `Interrupt_L3`
-- 42 memory port (بخش ۲-ج)
-- خبرها: `Pip1`، `Pip2`، `ip_start` و `ip_end`، به جای `Search_*` در GEMA
-
-یک اتصال هم که در GEMA comment بود، حالا وصل شده است:
-
-</div>
-
-```verilog
-// GEMA:  //.FirstWord_L (FirstWordR_L),
-// FGEMA:   .FirstWord_L (FirstWord_L),
-```
-
-<div dir="rtl">
-
-این اتصال اثری ندارد، چون نه `LISA_Datapath` و نه `Prediction` به این سیم مقداری نمی‌دهند. پس این سیم،
-مثل GEMA، همچنان بی‌مقدار می‌ماند.
-
-</div>
-
-<details>
-<summary dir="rtl">کد دقیق تغییر 6 (خط 389 تا 578 در LISA.v)</summary>
-
-```verilog
-//===== MCGEMA CHANGE #6 START : MODIFIED vs GEMA (126 new line(s), replaces 62) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; layer memory interface promoted from internal wire to module port so the data structure can be shared between cores; stage start/end handshake reported to the management layer (mc_top) =====
-//       - GEMA had: 	  .ADW       (ADW),
-//       - GEMA had: 	  .DW        (DW),
-//       - GEMA had:       .AIW_L0    (AIW_L0),
-//       - GEMA had: 	  .MW_L0     (MW_L0),
-//       - GEMA had: 	  .BW_L0     (BW_L0),
-//       - GEMA had: 	  .AIW_L1    (AIW_L1),
-//       - GEMA had: 	  .MW_L1     (MW_L1),
-//       - GEMA had: 	  .BW_L1     (BW_L1),
-//       - GEMA had:       .AIW_L2    (AIW_L2),
-//       - GEMA had: 	  .MW_L2     (MW_L2),
-//       - GEMA had: 	  .BW_L2     (BW_L2),
-//       - GEMA had: 	  .AIW_L3    (AIW_L3),
-//       - GEMA had: 	  .MIW       (MIW),
-//       - GEMA had: 	  .MW_L3     (MW_L3),
-//       - GEMA had: 	  .BW_L3     (BW_L3))
-//       - GEMA had: 	  Datapath
-//       - GEMA had: 	 (.Clk                (Clk),
-//       - GEMA had: 	  .Reset              (Reset),
-//       - GEMA had: 	  .Ready_L            (Ready_L),
-//       - GEMA had: 	  .Ready_H            (Ready_H),
-//       - GEMA had: 	  .HLDataSel          (HLDataSel),
-//       - GEMA had: 	  .ZeroInvalidNTs     (ZeroInvalidNTs),
-//       - GEMA had: 	  .Init               (Init),
-//       - GEMA had: 	  .Start_L0           (Start_L0),
-//       - GEMA had: 	  .Start_L1           (Start_L1),
-//       - GEMA had: 	  .Start_L2           (Start_L2),
-//       - GEMA had: 	  .Start_L3           (Start_L3),
-//       - GEMA had: 	  .LoadMB_L0          (LoadMB_L0),
-//       - GEMA had: 	  .LoadMB_L1          (LoadMB_L1),
-//       - GEMA had: 	  .LoadMB_L2          (LoadMB_L2),
-//       - GEMA had: 	  .LoadMB_L3          (LoadMB_L3),
-//       - GEMA had: 	  .InputData_L        (InputData_L),
-//       - GEMA had: 	  .InputData_H        (InputData_H),
-//       - GEMA had: 	  .MemData_L          (MemData_L),
-//       - GEMA had: 	  .MemData_H          (MemData_H),
-//       - GEMA had: 	  .Address_L          (AddressL),
-//       - GEMA had: 	  .Address_H          (AddressH),
-//       - GEMA had: 	  .Read_L             (ReadL),
-//       - GEMA had: 	  .Read_H             (ReadH),
-//       - GEMA had: 	  .Burst_L            (BurstR_L),
-//       - GEMA had: 	  .Burst_H            (BurstR_H),
-//       - GEMA had: 	  //.FirstWord_L        (FirstWordR_L),
-//       - GEMA had: 	  //.FirstWord_H        (FirstWordR_H),
-//       - GEMA had: 	  .BurstEnd_L         (BurstEndR_L),
-//       - GEMA had: 	  .BurstEnd_H         (BurstEndR_H),
-//       - GEMA had: 	  .RangeViolation_L0  (RangeViolation_L0),
-//       - GEMA had:       .RangeViolation_L1  (RangeViolation_L1),
-//       - GEMA had:       .RangeViolation_L2  (RangeViolation_L2),
-//       - GEMA had:       .RangeViolation_L3  (RangeViolation_L3),
-//       - GEMA had: 	  .Corrected_L0       (Corrected_L0),
-//       - GEMA had: 	  .Corrected_L1       (Corrected_L1),
-//       - GEMA had: 	  .Corrected_L2       (Corrected_L2),
-//       - GEMA had: 	  .Corrected_L3       (Corrected_L3),
-//       - GEMA had: 	  .CorrectedArrayData (CorrectedArrayData),
-//       - GEMA had: 	  .Next_Low           (Low),
-//       - GEMA had: 	  .Next_High          (High),
-//       - GEMA had: 	.Search_L_L0 (Search_L_L0),
-//       - GEMA had: 	.Search_H_L0 (Search_H_L0),
-//       - GEMA had: 	.Search_L_L1 (Search_L_L1),
-//       - GEMA had: 	.Search_H_L1 (Search_H_L1),
-//       - GEMA had: 	.Search_L_L2 (Search_L_L2),
-//       - GEMA had: 	.Search_H_L2 (Search_H_L2)
-	.ADW       (ADW),
-	.DW        (DW),
-	.AIW_L0    (AIW_L0),
-	.MW_L0     (MW_L0),
-	.BW_L0     (BW_L0),
-	.AIW_L1    (AIW_L1),
-	.MW_L1     (MW_L1),
-	.BW_L1     (BW_L1),
-	.AIW_L2    (AIW_L2),
-	.MW_L2     (MW_L2),
-	.BW_L2     (BW_L2),
-	.AIW_L3    (AIW_L3),
-	.MIW       (MIW),
-	.MW_L3     (MW_L3),
-	.BW_L3     (BW_L3))
-	Datapath
-	(.Clk               (Clk),
-	.Reset              (Reset),
+//===== MCGEMA CHANGE #8 START : ADDED vs GEMA (3 line(s)) — stall input from MC_Top: the core waits here while another core holds the shared layer =====
 	.Interrupt_L0       (Interrupt_L0),
 	.Interrupt_L1       (Interrupt_L1),
 	.Interrupt_L2       (Interrupt_L2),
-	.Interrupt_L3       (Interrupt_L3),
-	.Ready_L            (Ready_L),
-	.Ready_H            (Ready_H),
-	.HLDataSel          (HLDataSel),
-	.ZeroInvalidNTs     (ZeroInvalidNTs),
-	.Init               (Init),
-	.Start_L0           (Start_L0),
-	.Start_L1           (Start_L1),
-	.Start_L2           (Start_L2),
-	.Start_L3           (Start_L3),
-	.LoadMB_L0          (LoadMB_L0),
-	.LoadMB_L1          (LoadMB_L1),
-	.LoadMB_L2          (LoadMB_L2),
-	.LoadMB_L3          (LoadMB_L3),
-	.InputData_L        (InputData_L),
-	.InputData_H        (InputData_H),
-	.MemData_L          (MemData_L),
-	.MemData_H          (MemData_H),
+//===== MCGEMA CHANGE #8 END =====
+```
+
+</details>
+
+<details>
+<summary dir="rtl">کد دقیق تغییر 9 (خط 327 تا 374 در LISA.v)</summary>
+
+```verilog
+//===== MCGEMA CHANGE #9 START : ADDED vs GEMA (46 line(s)) — layer memory moved out to MC_Top so that all cores share one copy; its signals become ports =====
 	//
 	.ArrayData_L_L0 (ArrayData_L_L0),
 	.ArrayAddress_L_L0 (ArrayAddress_L_L0),
@@ -944,350 +629,25 @@ assign Req               = Corrected;
 	.ReadNextMB_L_L2 (ReadNextMB_L_L2),
 	.ReadNextMB_H_L2 (ReadNextMB_H_L2),
 	//
-	.Address_L          (AddressL),
-	.Address_H          (AddressH),
-	.Read_L             (ReadL),
-	.Read_H             (ReadH),
-	.Burst_L            (BurstR_L),
-	.Burst_H            (BurstR_H),
-	.FirstWord_L		(FirstWord_L),
-	.FirstWord_H		(FirstWord_H),
-	.BurstEnd_L         (BurstEndR_L),
-	.BurstEnd_H         (BurstEndR_H),
-	.RangeViolation_L0  (RangeViolation_L0),
-	.RangeViolation_L1  (RangeViolation_L1),
-	.RangeViolation_L2  (RangeViolation_L2),
-	.RangeViolation_L3  (RangeViolation_L3),
-	.Corrected_L0       (Corrected_L0),
-	.Corrected_L1       (Corrected_L1),
-	.Corrected_L2       (Corrected_L2),
-	.Corrected_L3       (Corrected_L3),
-	.CorrectedArrayData (CorrectedArrayData),
-	.Next_Low           (Low),
-	.Next_High          (High),
-	.Pip1				(Pip1),
-	.Pip2	       	    (Pip2),
-	.ip_start_L_L0 (ip_start_L_L0),
-	.ip_end_L_L0 (ip_end_L_L0),
-	.ip_start_H_L0 (ip_start_H_L0),
-	.ip_end_H_L0 (ip_end_H_L0),
-	.ip_start_L_L1 (ip_start_L_L1),
-	.ip_end_L_L1 (ip_end_L_L1),
-	.ip_start_H_L1 (ip_start_H_L1),
-	.ip_end_H_L1 (ip_end_H_L1),
-	.ip_start_L_L2 (ip_start_L_L2),
-	.ip_end_L_L2 (ip_end_L_L2),
-	.ip_start_H_L2 (ip_start_H_L2),
-	.ip_end_H_L2 (ip_end_H_L2),
-	.ip_start_L0 (ip_start_L0),
-	.ip_start_L1 (ip_start_L1),
-	.ip_start_L2 (ip_start_L2),
-	.ip_start_L3			 (ip_start_L3),
-	.ip_end_L_L3			 (ip_end_L_L3),
-	.ip_end_H_L3			 (ip_end_H_L3)
-//===== MCGEMA CHANGE #6 END =====
-```
-
-</details>
-
-<div dir="rtl">
-
-
-### تغییرهای 7، 9، 11 و 13: فقط فاصله‌گذاری
-
-همان کد GEMA است. فقط فاصله‌ها یا خط‌های خالی فرق دارد.
-
-</div>
-
-<details>
-<summary dir="rtl">کد دقیق تغییر 7 (خط 583 تا 596 در LISA.v)</summary>
-
-```verilog
-//===== MCGEMA CHANGE #7 START : MODIFIED vs GEMA (6 new line(s), replaces 6) — whitespace only: same code as GEMA, different spacing or blank lines =====
-//       - GEMA had: 	  .NBDW (NBDW),
-//       - GEMA had: 	  .NBNC (NBNC),
-//       - GEMA had: 	  .NBNR (NBNR),
-//       - GEMA had: 	  .ADW  (ADW),
-//       - GEMA had: 	  .MIW  (MIW)
-//       - GEMA had: 	  )
-	.NBDW (NBDW),
-	.NBNC (NBNC),
-	.NBNR (NBNR),
-	.ADW  (ADW),
-	.MIW  (MIW)
-	)
-//===== MCGEMA CHANGE #7 END =====
-```
-
-</details>
-
-<div dir="rtl">
-
-</div>
-
-<details>
-<summary dir="rtl">کد دقیق تغییر 9 (خط 675 تا 684 در LISA.v)</summary>
-
-```verilog
-//===== MCGEMA CHANGE #9 START : MODIFIED vs GEMA (4 new line(s), replaces 4) — whitespace only: same code as GEMA, different spacing or blank lines =====
-//       - GEMA had: 	  .NBNC (NBNC),
-//       - GEMA had: 	  .ADW  (ADW),
-//       - GEMA had: 	  .NBDW (NBDW),
-//       - GEMA had: 	  .MIW  (MIW))
-	.NBNC (NBNC),
-	.ADW  (ADW),
-	.NBDW (NBDW),
-	.MIW  (MIW))
 //===== MCGEMA CHANGE #9 END =====
 ```
 
 </details>
 
-<div dir="rtl">
-
-</div>
-
 <details>
-<summary dir="rtl">کد دقیق تغییر 11 (خط 773 تا 775 در LISA.v)</summary>
+<summary dir="rtl">کد دقیق تغییر 10 (خط 395 تا 405 در LISA.v)</summary>
 
 ```verilog
-//===== MCGEMA CHANGE #11 : REMOVED vs GEMA (1 line(s)) — whitespace only: same code as GEMA, different spacing or blank lines =====
-//       - GEMA had: 	 
-//===== MCGEMA CHANGE #11 END =====
-```
-
-</details>
-
-<div dir="rtl">
-
-</div>
-
-<details>
-<summary dir="rtl">کد دقیق تغییر 13 (خط 832 تا 834 در LISA.v)</summary>
-
-```verilog
-//===== MCGEMA CHANGE #13 : REMOVED vs GEMA (1 line(s)) — whitespace only: same code as GEMA, different spacing or blank lines =====
-//       - GEMA had: 
-//===== MCGEMA CHANGE #13 END =====
-```
-
-</details>
-
-<div dir="rtl">
-
-
-### تغییر 8: اتصال‌های `ReadChunkHandling`
-
-`ReadChunkHandling` مدیر یک read است: تکه‌ها را یکی‌یکی می‌گیرد و تصمیم می‌گیرد بعد چه کند. دو اتصال
-جدید دارد:
-
-</div>
-
-```verilog
-// new wait input:
-.Interrupt_per (Interrupt_per),
-// new news output:
-.Switch_start  (Switch_start)
-```
-
-<div dir="rtl">
-
-</div>
-
-<details>
-<summary dir="rtl">کد دقیق تغییر 8 (خط 598 تا 671 در LISA.v)</summary>
-
-```verilog
-//===== MCGEMA CHANGE #8 START : MODIFIED vs GEMA (37 new line(s), replaces 35) — stall input from the management layer (mc_top): core waits here until the shared layer resource is granted; stage-switch handshake (E-RMI <-> prefetching) =====
-//       - GEMA had: 	  (.Clk                   (Clk),
-//       - GEMA had: 	   .Reset                 (Reset),
-//       - GEMA had: 	   .Start                 (Start),
-//       - GEMA had: 	   .InputDataReady        (InputDataReady),
-//       - GEMA had: 	   .Corrected             (Corrected),
-//       - GEMA had: 	   .MemoryRangeViolation  (RangeViolation),
-//       - GEMA had: 	   .PredictionDone        (PredictionDone),
-//       - GEMA had: 	   .N                     (N),
-//       - GEMA had: 	   .NumOfReads            (NumOfReads),
-//       - GEMA had: 	   .NumOfChunks           (NumOfChunks),
-//       - GEMA had: 	   .NInvalidBits          (NInvalidBits),
-//       - GEMA had: 	   .InputData             (InputData),
-//       - GEMA had: 	   .Low                   (Low),
-//       - GEMA had: 	   .High                  (High),
-//       - GEMA had: 	   .CorrectedArrayData    (CorrectedArrayData),
-//       - GEMA had: 	   .NumOfRemainedChunks   (NumOfRemainedChunks),
-//       - GEMA had: 	   .TIAddress_L           (TIAddress_L),
-//       - GEMA had: 	   .TIAddress_H           (TIAddress_H),
-//       - GEMA had: 	   .OutLow                (Low_R),
-//       - GEMA had: 	   .OutHigh               (High_R),
-//       - GEMA had: 	   .InputData_L           (InputData_L),
-//       - GEMA had: 	   .InputData_H           (InputData_H),
-//       - GEMA had: 	   .ChunkCounter          (ChunkCounter),
-//       - GEMA had: 	   .LoadOut               (LoadOut_R),
-//       - GEMA had: 	   .StartProcess          (StartProcess),
-//       - GEMA had: 	   .StartDataFetching     (StartDataFetching),
-//       - GEMA had: 	   .InputDataReceived     (InputDataReceived_R),
-//       - GEMA had: 	   .PredictionState       (PredictionState),
-//       - GEMA had: 	   .Finish                (Finish_R),
-//       - GEMA had: 	   .True                  (True_R),
-//       - GEMA had: 	   .False                 (False_R),
-//       - GEMA had: 	   .Done                  (Done),
-//       - GEMA had: 	   .ZeroInvalidNTs        (ZeroInvalidNTs),
-//       - GEMA had: 	   .HLDataSel             (HLDataSel)
-//       - GEMA had: 	   );
-	(.Clk                   (Clk),
-	.Reset                 (Reset),
-	.Start                 (Start),
-	.Interrupt_per		   (Interrupt_per),
-	.InputDataReady        (InputDataReady),
-	.Corrected             (Corrected),
-	.MemoryRangeViolation  (RangeViolation),
-	.PredictionDone        (PredictionDone),
-	.N                     (N),
-	.NumOfReads            (NumOfReads),
-	.NumOfChunks           (NumOfChunks),
-	.NInvalidBits          (NInvalidBits),
-	.InputData             (InputData),
-	.Low                   (Low),
-	.High                  (High),
-	.CorrectedArrayData    (CorrectedArrayData),
-	.NumOfRemainedChunks   (NumOfRemainedChunks),
-	.TIAddress_L           (TIAddress_L),
-	.TIAddress_H           (TIAddress_H),
-	.OutLow                (Low_R),
-	.OutHigh               (High_R),
-	.InputData_L           (InputData_L),
-	.InputData_H           (InputData_H),
-	.ChunkCounter          (ChunkCounter),
-	.LoadOut               (LoadOut_R),
-	.StartProcess          (StartProcess),
-	.StartDataFetching     (StartDataFetching),
-	.InputDataReceived     (InputDataReceived_R),
-	.PredictionState       (PredictionState),
-	.Finish                (Finish_R),
-	.True                  (True_R),
-	.False                 (False_R),
-	.Done                  (Done),
-	.ZeroInvalidNTs        (ZeroInvalidNTs),
-	.HLDataSel             (HLDataSel),
-	.Switch_start          (Switch_start)
-	);
-//===== MCGEMA CHANGE #8 END =====
-```
-
-</details>
-
-<div dir="rtl">
-
-
-### تغییر 10: اتصال‌های `Prediction`
-
-`Prediction` همان مرحله‌ی prefetching است. اتصال‌های جدیدش:
-
-</div>
-
-```verilog
-// was commented out in GEMA
-// (no effect, see change 6):
-.FirstWord_L (FirstWord_L),
-// new news output:
-.Switch_end  (Switch_end),
-// new debug output:
-.Req_p       (Req_p)
-```
-
-<div dir="rtl">
-
-</div>
-
-<details>
-<summary dir="rtl">کد دقیق تغییر 10 (خط 686 تا 771 در LISA.v)</summary>
-
-```verilog
-//===== MCGEMA CHANGE #10 START : MODIFIED vs GEMA (43 new line(s), replaces 41) — stage-switch handshake (E-RMI <-> prefetching); resource request raised toward the management layer (mc_top) =====
-//       - GEMA had: 	 (.Clk                   (Clk),
-//       - GEMA had: 	  .Reset                 (Reset),
-//       - GEMA had: 	  .InputDataReady        (InputDataReady),
-//       - GEMA had: 	  .StartDataFetching     (StartDataFetching),
-//       - GEMA had: 	  .TIReady_L             (TIReady_L),
-//       - GEMA had: 	  .TIReady_H             (TIReady_H),
-//       - GEMA had: 	  .PDSDataReady_L        (Ready_L),
-//       - GEMA had: 	  .PDSDataReady_H        (Ready_H),
-//       - GEMA had: 	  .InputData             (InputData),
-//       - GEMA had: 	  .NumOfRemainedChunks   (NumOfRemainedChunks),
-//       - GEMA had: 	  .TIAddress_L           (TIAddress_L),
-//       - GEMA had: 	  .TIAddress_H           (TIAddress_H),
-//       - GEMA had: 	  .TransformedIndex_L    (TransformedIndex_L),
-//       - GEMA had: 	  .TransformedIndex_H    (TransformedIndex_H),
-//       - GEMA had: 	  .PredictionData_L      (MemData_L),
-//       - GEMA had: 	  .PredictionData_H      (MemData_H),
-//       - GEMA had: 	  .TransformedIndexCnt_L (PredictionAddress_L),
-//       - GEMA had: 	  .TransformedIndexCnt_H (PredictionAddress_H),
-//       - GEMA had: 	  .TIAddressReg_L        (TIAddressReg_L),
-//       - GEMA had: 	  .TIAddressReg_H        (TIAddressReg_H),
-//       - GEMA had: 	  .ReadTI_L              (ReadTI_L),
-//       - GEMA had: 	  .ReadTI_H              (ReadTI_H),
-//       - GEMA had: 	  .ReadP_L               (ReadP_L),
-//       - GEMA had: 	  .ReadP_H               (ReadP_H),
-//       - GEMA had: 	  .Burst_L               (BurstP_L),
-//       - GEMA had: 	  .Burst_H               (BurstP_H),
-//       - GEMA had: 	  //.FirstWord_L           (FirstWordP_L),
-//       - GEMA had: 	  //.FirstWord_H           (FirstWordP_H),
-//       - GEMA had: 	  .BurstEnd_L            (BurstEndP_L),
-//       - GEMA had: 	  .BurstEnd_H            (BurstEndP_H),
-//       - GEMA had: 	  .OutLow                (Low_P),
-//       - GEMA had: 	  .OutHigh               (High_P),
-//       - GEMA had: 	  .InputDataReceived     (InputDataReceived_P),
-//       - GEMA had: 	  .MemDataReceived_L     (MemDataReceived_L),
-//       - GEMA had: 	  .MemDataReceived_H     (MemDataReceived_H),
-//       - GEMA had: 	  .LoadOut               (LoadOut_P),
-//       - GEMA had: 	  .PredictionDone        (PredictionDone),
-//       - GEMA had: 	  .True                  (True_P),
-//       - GEMA had: 	  .False                 (False_P),
-//       - GEMA had: 	  .Finish                (Finish_P)
-//       - GEMA had: 	 );
-	(.Clk                   (Clk),
-	.Reset                 (Reset),
-	.InputDataReady        (InputDataReady),
-	.StartDataFetching     (StartDataFetching),
-	.TIReady_L             (TIReady_L),
-	.TIReady_H             (TIReady_H),
-	.PDSDataReady_L        (Ready_L),
-	.PDSDataReady_H        (Ready_H),
-	.InputData             (InputData),
-	.NumOfRemainedChunks   (NumOfRemainedChunks),
-	.TIAddress_L           (TIAddress_L),
-	.TIAddress_H           (TIAddress_H),
-	.TransformedIndex_L    (TransformedIndex_L),
-	.TransformedIndex_H    (TransformedIndex_H),
-	.PredictionData_L      (MemData_L),
-	.PredictionData_H      (MemData_H),
-	.TransformedIndexCnt_L (PredictionAddress_L),
-	.TransformedIndexCnt_H (PredictionAddress_H),
-	.TIAddressReg_L        (TIAddressReg_L),
-	.TIAddressReg_H        (TIAddressReg_H),
-	.ReadTI_L              (ReadTI_L),
-	.ReadTI_H              (ReadTI_H),
-	.ReadP_L               (ReadP_L),
-	.ReadP_H               (ReadP_H),
-	.Burst_L               (BurstP_L),
-	.Burst_H               (BurstP_H),
-	.FirstWord_L		   (FirstWord_L),
-	.FirstWord_H		   (FirstWord_H),
-	.BurstEnd_L            (BurstEndP_L),
-	.BurstEnd_H            (BurstEndP_H),
-	.OutLow                (Low_P),
-	.OutHigh               (High_P),
-	.InputDataReceived     (InputDataReceived_P),
-	.MemDataReceived_L     (MemDataReceived_L),
-	.MemDataReceived_H     (MemDataReceived_H),
-	.LoadOut               (LoadOut_P),
-	.PredictionDone        (PredictionDone),
-	.True                  (True_P),
-	.False                 (False_P),
-	.Finish                (Finish_P),
-	.Switch_end            (Switch_end),
-	.Req_p				   (Req_p)
-	);
+//===== MCGEMA CHANGE #10 START : ADDED vs GEMA (9 line(s)) — ip_start_Lk: one-clock pulse when layer k starts a chunk; it is the request to the layer-k arbiter in MC_Top; ip_end: one-clock pulse when this lane is corrected; MC_Top releases the layer when both lanes have sent it =====
+	.ip_end_L_L0 (ip_end_L_L0),
+	.ip_end_H_L0 (ip_end_H_L0),
+	.ip_end_L_L1 (ip_end_L_L1),
+	.ip_end_H_L1 (ip_end_H_L1),
+	.ip_end_L_L2 (ip_end_L_L2),
+	.ip_end_H_L2 (ip_end_H_L2),
+	.ip_start_L0 (ip_start_L0),
+	.ip_start_L1 (ip_start_L1),
+	.ip_start_L2 (ip_start_L2),
 //===== MCGEMA CHANGE #10 END =====
 ```
 
@@ -1295,95 +655,25 @@ assign Req               = Corrected;
 
 <div dir="rtl">
 
+## ۵. بررسی دوباره (برای علاقه‌مندان)
 
-### تغییر 12: اتصال‌های `LISA_Controller`
-
-</div>
-
-```verilog
-.ArrayReady_L (ArrayReady_L),
-.ArrayReady_H (ArrayReady_H),
-```
-
-<div dir="rtl">
-
-خروجی‌های کنترلر حالا به همان سیم‌هایی وصل‌اند که در تغییر 4 تعریف شدند. باقی این تغییر فقط فاصله‌گذاری است.
-
-</div>
-
-<details>
-<summary dir="rtl">کد دقیق تغییر 12 (خط 777 تا 830 در LISA.v)</summary>
-
-```verilog
-//===== MCGEMA CHANGE #12 START : MODIFIED vs GEMA (30 new line(s), replaces 22) — controller instance: its ArrayReady_L/H outputs now go to declared nets (IMP-IMPLICIT-01, nothing reads them), plus indentation =====
-//       - GEMA had: 	 (.Clk               (Clk),
-//       - GEMA had: 	  .Reset             (Reset),
-//       - GEMA had: 	  .Start             (StartProcess),
-//       - GEMA had: 	  .RangeViolation_L0 (RangeViolation_L0),
-//       - GEMA had:       .RangeViolation_L1 (RangeViolation_L1),
-//       - GEMA had:       .RangeViolation_L2 (RangeViolation_L2),
-//       - GEMA had:       .RangeViolation_L3 (RangeViolation_L3),
-//       - GEMA had: 	  .Corrected_L0      (Corrected_L0),
-//       - GEMA had:       .Corrected_L1      (Corrected_L1),
-//       - GEMA had:       .Corrected_L2      (Corrected_L2),
-//       - GEMA had:       .Corrected_L3      (Corrected_L3),
-//       - GEMA had: 	  .Init              (Init),
-//       - GEMA had: 	  .Start_L0          (Start_L0),
-//       - GEMA had: 	  .Start_L1          (Start_L1),
-//       - GEMA had: 	  .Start_L2          (Start_L2),
-//       - GEMA had: 	  .Start_L3          (Start_L3),
-//       - GEMA had: 	  .LoadMB_L0         (LoadMB_L0),
-//       - GEMA had: 	  .LoadMB_L1         (LoadMB_L1),
-//       - GEMA had: 	  .LoadMB_L2         (LoadMB_L2),
-//       - GEMA had: 	  .LoadMB_L3         (LoadMB_L3),
-//       - GEMA had: 	  .RangeViolation    (RangeViolation),
-//       - GEMA had: 	  .Corrected         (Corrected)
-	(.Clk               (Clk),
-	.Reset             (Reset),
-	.Start             (StartProcess),
-	.RangeViolation_L0 (RangeViolation_L0),
-	.RangeViolation_L1 (RangeViolation_L1),
-	.RangeViolation_L2 (RangeViolation_L2),
-	.RangeViolation_L3 (RangeViolation_L3),
-	.Corrected_L0      (Corrected_L0),
-	.Corrected_L1      (Corrected_L1),
-	.Corrected_L2      (Corrected_L2),
-	.Corrected_L3      (Corrected_L3),
-	// IMP-IMPLICIT-01 (CHANGE #4 declares these): both are OUTPUTS of
-	// LISA_Controller that nothing in LISA reads. LISA_Datapath has its own
-	// ArrayReady_L, driven by MemoryController -- a DIFFERENT net with the
-	// same name one level down. Leaving these undeclared made a dangling
-	// output look like an ordinary connection; the declaration says plainly
-	// that the controller drives them and no one listens.
-	.ArrayReady_L	   (ArrayReady_L),
-	.ArrayReady_H	   (ArrayReady_H),
-	.Init              (Init),
-	.Start_L0          (Start_L0),
-	.Start_L1          (Start_L1),
-	.Start_L2          (Start_L2),
-	.Start_L3          (Start_L3),
-	.LoadMB_L0         (LoadMB_L0),
-	.LoadMB_L1         (LoadMB_L1),
-	.LoadMB_L2         (LoadMB_L2),
-	.LoadMB_L3         (LoadMB_L3),
-	.RangeViolation    (RangeViolation),
-	.Corrected         (Corrected)
-//===== MCGEMA CHANGE #12 END =====
-```
-
-</details>
-
-<div dir="rtl">
-
-
-## ۴. بررسی دوباره (برای علاقه‌مندان)
-
-با این سه دستور می‌توانید فقط کدِ تغییرکرده را ببینید:
+این دستور همه‌ی بلوک‌های علامت‌خورده را از فایل FGEMA پاک می‌کند و نتیجه را با فایل GEMA (بدون CR) مقایسه
+می‌کند. خروجی خالی یعنی دو فایل یکسان‌اند:
 
 </div>
 
 ```bash
-tr -d '\r' < <GEMA folder>/LISA.v > gema.v
-grep -vE '^//===== MCGEMA CHANGE|^//       - GEMA had:' rtl/LISA.v > fgema.v
-diff -w -B gema.v fgema.v
+sed '/MCGEMA CHANGE #[0-9]* START/,/MCGEMA CHANGE #[0-9]* END/d' rtl/LISA.v \
+  | diff - <(tr -d '\r' < GEMA_Core/LISA.v)
 ```
+
+<div dir="rtl">
+
+## ۶. خلاصه
+
+- `LISA.v` فقط port اضافه کرده است: 6 parameter، 3 ورودی صبر، 42 memory port و 9 خروجی خبر.
+- همه‌ی این سیم‌ها بی‌تغییر به `LISA_Datapath` می‌روند و از آنجا به `Layer0`، `Layer1` و `Layer2`.
+- layer 3 و prefetching سیم تازه‌ای ندارند؛ DRAM در `MC_Top` با `MC_PortPool` و `MC_Port` تقسیم می‌شود.
+- محاسبه‌ی GEMA همان است: با `NC = 4`، L = 1024 و 500 read، هر 500 جواب برابر GEMA بود.
+
+</div>

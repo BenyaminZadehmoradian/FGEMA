@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" viewBox="0 0 600 300" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="300" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333333"/></marker></defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">MemRangeDetrmination: five states</text>
+
+  <g font-size="16" text-anchor="middle">
+    <rect x="10"  y="70" width="104" height="80" rx="8" fill="#eeeeee" stroke="#555"/>
+    <text x="62" y="98" font-weight="bold" font-size="18">000</text><text x="62" y="120">wait</text><text x="62" y="140">LoadP</text>
+    <rect x="130" y="70" width="104" height="80" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="182" y="98" font-weight="bold" font-size="18">001</text><text x="182" y="120">P +/- R3</text><text x="182" y="140">LoadLH</text>
+    <rect x="250" y="70" width="104" height="80" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="302" y="98" font-weight="bold" font-size="18">010</text><text x="302" y="120">edges</text><text x="302" y="140">LoadLHB</text>
+    <rect x="370" y="70" width="104" height="80" rx="8" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="422" y="98" font-weight="bold" font-size="18">011</text><text x="422" y="120">pick half</text><text x="422" y="140">LoadOut</text>
+    <rect x="490" y="70" width="104" height="80" rx="8" fill="#c8e6c9" stroke="#2e7d32"/>
+    <text x="542" y="98" font-weight="bold" font-size="18">100</text><text x="542" y="120">done</text><text x="542" y="140">RangeReady</text>
+  </g>
+  <g stroke="#333333" stroke-width="2.5" fill="none">
+    <line x1="114" y1="110" x2="126" y2="110" marker-end="url(#a)"/>
+    <line x1="234" y1="110" x2="246" y2="110" marker-end="url(#a)"/>
+    <line x1="354" y1="110" x2="366" y2="110" marker-end="url(#a)"/>
+    <line x1="474" y1="110" x2="486" y2="110" marker-end="url(#a)"/>
+    <polyline points="542,150 542,190 62,190 62,154" marker-end="url(#a)"/>
+  </g>
+  <g font-size="16" fill="#555">
+    <text x="62" y="58" text-anchor="middle">DetermineRange</text>
+    <text x="300" y="214" text-anchor="middle">back to 000</text>
+    <text x="300" y="256" text-anchor="middle">no branches: RangeReady comes four clocks after DetermineRange</text>
+  </g>
+</svg>

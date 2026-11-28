@@ -1,27 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="560" viewBox="0 0 600 560" font-family="Helvetica, Arial, sans-serif">
-  <rect width="600" height="560" fill="#ffffff"/>
-  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">24 new "news" outputs</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="440" fill="#ffffff"/>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">9 new "news" outputs (layers 0, 1, 2)</text>
 
-  <rect x="20" y="55" width="560" height="190" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
-  <text x="40" y="88" font-size="20" font-weight="bold" fill="#2e7d32">1. Used (10)</text>
+  <rect x="20" y="55" width="560" height="150" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="40" y="88" font-size="20" font-weight="bold" fill="#2e7d32">1. start (3)</text>
   <g font-size="17">
-    <text x="40" y="125">ip_start_L0..L2</text><text x="300" y="125" fill="#555">"I want layer k"</text>
-    <text x="40" y="160">ip_end_L/H_L0..L2</text><text x="300" y="160" fill="#555">"I am done in layer k"</text>
-    <text x="40" y="195">Pip1</text><text x="300" y="195" fill="#555">"next core may start"</text>
+    <text x="40" y="125">ip_start_L0, ip_start_L1, ip_start_L2</text>
+    <text x="40" y="155" fill="#555">"I want layer k" -&gt; Arbiter_Lk</text>
+    <text x="40" y="185" fill="#555">ip_start_L1 also -&gt; MC_Start (next core may start)</text>
   </g>
 
-  <rect x="20" y="260" width="560" height="135" rx="10" fill="#fff4e5" stroke="#e08a00" stroke-width="2"/>
-  <text x="40" y="293" font-size="20" font-weight="bold" fill="#b06000">2. Wired, no effect now (5)</text>
+  <rect x="20" y="220" width="560" height="120" rx="10" fill="#fff4e5" stroke="#e08a00" stroke-width="2"/>
+  <text x="40" y="253" font-size="20" font-weight="bold" fill="#b06000">2. end (6)</text>
   <g font-size="17">
-    <text x="40" y="328">ip_start_L3, ip_end_L/H_L3</text>
-    <text x="40" y="360">Switch_start, Switch_end</text>
-    <text x="300" y="380" fill="#555">only for TAGGED = 0</text>
+    <text x="40" y="290">ip_end_L_Lk, ip_end_H_Lk   (k = 0, 1, 2)</text>
+    <text x="40" y="320" fill="#555">"lane L (or H) is done in layer k" -&gt; Join_Lk</text>
   </g>
 
-  <rect x="20" y="410" width="560" height="130" rx="10" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
-  <text x="40" y="443" font-size="20" font-weight="bold" fill="#555">3. Debug only (9)</text>
-  <g font-size="17">
-    <text x="40" y="478">Pip2, Req, Req_p</text>
-    <text x="40" y="512">ip_start_L/H_L0..L2</text><text x="300" y="512" fill="#555">always 0</text>
-  </g>
+  <rect x="20" y="355" width="560" height="65" rx="10" fill="#f3f3f3" stroke="#999" stroke-width="2"/>
+  <text x="40" y="395" font-size="17" fill="#555">layer 3: no news, no wait (not shared)</text>
 </svg>

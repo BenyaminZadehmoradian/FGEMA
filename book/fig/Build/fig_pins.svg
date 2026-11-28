@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="470" viewBox="0 0 600 470" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="470" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">MC_Pins: MC_Top on 466 package pins</text>
+
+  <rect x="150" y="55" width="300" height="370" fill="#f5f5f5" stroke="#555" stroke-width="2"/>
+  <text x="300" y="80" text-anchor="middle" font-size="18" font-weight="bold">MC_Pins (no logic)</text>
+  <rect x="190" y="95" width="220" height="250" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+  <text x="300" y="125" text-anchor="middle" font-size="19" font-weight="bold">MC_Top "Top"</text>
+  <text x="300" y="155" text-anchor="middle" font-size="16">NC=4, POOL=1, FEEDW=1</text>
+  <text x="300" y="200" text-anchor="middle" font-size="16">cores[0..3].core</text>
+
+  <g font-size="16">
+    <rect x="175" y="360" width="250" height="52" fill="#fff3e0" stroke="#e65100"/>
+    <text x="300" y="381" text-anchor="middle">N = 9999999 (constant)</text>
+    <text x="300" y="402" text-anchor="middle">BufferEnded = 0</text>
+  </g>
+
+  <g font-size="16">
+    <text x="10" y="120">config</text>
+    <text x="10" y="170">fill (reads)</text>
+    <text x="10" y="220">DRAM data</text>
+    <text x="10" y="270">TI data</text>
+    <text x="10" y="320">ResultReady</text>
+    <text x="465" y="120">CfgReady, Error</text>
+    <text x="465" y="170">results</text>
+    <text x="465" y="220">DRAM address</text>
+    <text x="465" y="270">TI address</text>
+    <text x="465" y="320">burst signals</text>
+  </g>
+  <g stroke="#333" stroke-width="2.5">
+    <line x1="110" y1="115" x2="187" y2="115" marker-end="url(#a)"/>
+    <line x1="110" y1="165" x2="187" y2="165" marker-end="url(#a)"/>
+    <line x1="110" y1="215" x2="187" y2="215" marker-end="url(#a)"/>
+    <line x1="110" y1="265" x2="187" y2="265" marker-end="url(#a)"/>
+    <line x1="110" y1="315" x2="187" y2="315" marker-end="url(#a)"/>
+    <line x1="410" y1="115" x2="460" y2="115" marker-end="url(#a)"/>
+    <line x1="410" y1="165" x2="460" y2="165" marker-end="url(#a)"/>
+    <line x1="410" y1="215" x2="460" y2="215" marker-end="url(#a)"/>
+    <line x1="410" y1="265" x2="460" y2="265" marker-end="url(#a)"/>
+    <line x1="410" y1="315" x2="460" y2="315" marker-end="url(#a)"/>
+  </g>
+  <g font-size="17" font-weight="bold">
+    <text x="20" y="455">277 input pins</text>
+    <text x="400" y="455">189 output pins</text>
+  </g>
+</svg>

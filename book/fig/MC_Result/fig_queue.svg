@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="420" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <text x="300" y="30" text-anchor="middle" font-size="22" font-weight="bold">MC_Queue: one clock edge</text>
+  <text x="300" y="56" text-anchor="middle" font-size="16" fill="#555">Dequeue core 0 and Enqueue core 2 together</text>
+
+  <text x="30" y="105" font-size="18" font-weight="bold">before</text>
+  <g font-size="17">
+    <rect x="130" y="80" width="130" height="44" fill="#ffcdd2" stroke="#c62828"/><text x="195" y="108" text-anchor="middle">1: core 0</text>
+    <rect x="270" y="80" width="130" height="44" fill="#e8f0fe" stroke="#3367d6"/><text x="335" y="108" text-anchor="middle">2: core 1</text>
+    <rect x="410" y="80" width="130" height="44" fill="#f5f5f5" stroke="#999" stroke-dasharray="6,4"/><text x="475" y="108" text-anchor="middle" fill="#999">empty</text>
+  </g>
+  <text x="195" y="150" text-anchor="middle" font-size="15" fill="#c62828">leaves</text>
+
+  <line x1="300" y1="165" x2="300" y2="215" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="315" y="196" font-size="16" fill="#555">posedge Clk</text>
+
+  <text x="30" y="265" font-size="18" font-weight="bold">after</text>
+  <g font-size="17">
+    <rect x="130" y="240" width="130" height="44" fill="#e8f0fe" stroke="#3367d6"/><text x="195" y="268" text-anchor="middle">1: core 1</text>
+    <rect x="270" y="240" width="130" height="44" fill="#c8e6c9" stroke="#2e7d32"/><text x="335" y="268" text-anchor="middle">2: core 2</text>
+    <rect x="410" y="240" width="130" height="44" fill="#f5f5f5" stroke="#999" stroke-dasharray="6,4"/><text x="475" y="268" text-anchor="middle" fill="#999">empty</text>
+  </g>
+  <g font-size="16">
+    <text x="30" y="330">core 1: 2 - (1 leaving ahead) = 1</text>
+    <text x="30" y="358">core 2: Remain + Rank + 1 = 1 + 0 + 1 = 2</text>
+    <text x="30" y="396" fill="#555">Head = position 1, Waiting = the rest</text>
+  </g>
+</svg>

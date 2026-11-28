@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="400" fill="#ffffff"/>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">First chunk: hiding invalid nucleotides</text>
+  <text x="300" y="60" text-anchor="middle" font-size="17" fill="#555">example: NInvalidBits = 2 (2 nucleotides = 4 bits)</text>
+
+  <g font-size="18" font-family="Courier New, monospace" font-weight="bold">
+    <text x="30" y="118" font-family="Helvetica, Arial, sans-serif" font-weight="normal">chunk:</text>
+    <rect x="150" y="92" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="180" y="118" text-anchor="middle">..</text>
+    <rect x="210" y="92" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="240" y="118" text-anchor="middle">10</text>
+    <rect x="270" y="92" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="300" y="118" text-anchor="middle">01</text>
+    <rect x="330" y="92" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="360" y="118" text-anchor="middle">11</text>
+    <rect x="390" y="92" width="60" height="38" fill="#fde0dc" stroke="#c62828"/><text x="420" y="118" text-anchor="middle">??</text>
+    <rect x="450" y="92" width="60" height="38" fill="#fde0dc" stroke="#c62828"/><text x="480" y="118" text-anchor="middle">??</text>
+
+    <text x="30" y="218" font-family="Helvetica, Arial, sans-serif" font-weight="normal">L copy:</text>
+    <rect x="150" y="192" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="180" y="218" text-anchor="middle">..</text>
+    <rect x="210" y="192" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="240" y="218" text-anchor="middle">10</text>
+    <rect x="270" y="192" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="300" y="218" text-anchor="middle">01</text>
+    <rect x="330" y="192" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="360" y="218" text-anchor="middle">11</text>
+    <rect x="390" y="192" width="60" height="38" fill="#fff3cd" stroke="#b28704"/><text x="420" y="218" text-anchor="middle">00</text>
+    <rect x="450" y="192" width="60" height="38" fill="#fff3cd" stroke="#b28704"/><text x="480" y="218" text-anchor="middle">00</text>
+
+    <text x="30" y="298" font-family="Helvetica, Arial, sans-serif" font-weight="normal">H copy:</text>
+    <rect x="150" y="272" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="180" y="298" text-anchor="middle">..</text>
+    <rect x="210" y="272" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="240" y="298" text-anchor="middle">10</text>
+    <rect x="270" y="272" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="300" y="298" text-anchor="middle">01</text>
+    <rect x="330" y="272" width="60" height="38" fill="#e8f0fe" stroke="#3367d6"/><text x="360" y="298" text-anchor="middle">11</text>
+    <rect x="390" y="272" width="60" height="38" fill="#fff3cd" stroke="#b28704"/><text x="420" y="298" text-anchor="middle">11</text>
+    <rect x="450" y="272" width="60" height="38" fill="#fff3cd" stroke="#b28704"/><text x="480" y="298" text-anchor="middle">11</text>
+  </g>
+  <text x="450" y="160" text-anchor="middle" font-size="16" fill="#c62828">lowest 4 bits: invalid</text>
+  <g font-size="17">
+    <text x="300" y="350" text-anchor="middle">L copy: smallest possible value (MaskedInput_L)</text>
+    <text x="300" y="378" text-anchor="middle">H copy: largest possible value (MaskedInput_H)</text>
+  </g>
+</svg>

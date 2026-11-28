@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="360" fill="#ffffff"/>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">MC_LaneJoin: release when BOTH lanes end</text>
+  <!-- clocks 4..9 : x = 130 + (c-4)*75 -->
+  <g stroke="#e5e5e5">
+    <line x1="130" y1="55" x2="130" y2="320"/><line x1="205" y1="55" x2="205" y2="320"/><line x1="280" y1="55" x2="280" y2="320"/>
+    <line x1="355" y1="55" x2="355" y2="320"/><line x1="430" y1="55" x2="430" y2="320"/><line x1="505" y1="55" x2="505" y2="320"/><line x1="580" y1="55" x2="580" y2="320"/>
+  </g>
+  <g font-size="16" text-anchor="middle" fill="#555">
+    <text x="167" y="72">4</text><text x="242" y="72">5</text><text x="317" y="72">6</text><text x="392" y="72">7</text><text x="467" y="72">8</text><text x="542" y="72">9</text>
+  </g>
+  <text x="20" y="72" font-size="16" fill="#555">clock</text>
+
+  <g font-size="17" font-weight="bold">
+    <text x="20" y="118">End_L</text>
+    <text x="20" y="173">End_H</text>
+    <text x="20" y="228">Seen_L</text>
+    <text x="20" y="283">Both</text>
+  </g>
+  <g fill="none" stroke-width="3">
+    <polyline points="130,120 205,120 205,95 280,95 280,120 580,120" stroke="#3367d6"/>
+    <polyline points="130,175 430,175 430,150 505,150 505,175 580,175" stroke="#3367d6"/>
+    <polyline points="130,230 280,230 280,205 505,205 505,230 580,230" stroke="#7b1fa2"/>
+    <polyline points="130,285 430,285 430,260 505,260 505,285 580,285" stroke="#2e7d32"/>
+  </g>
+  <text x="300" y="345" text-anchor="middle" font-size="17">Both rises on the clock that completes the pair (clock 8)</text>
+</svg>

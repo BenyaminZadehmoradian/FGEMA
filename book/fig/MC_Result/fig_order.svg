@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="400" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <text x="300" y="30" text-anchor="middle" font-size="22" font-weight="bold">Results leave in finish order</text>
+  <text x="300" y="56" text-anchor="middle" font-size="16" fill="#555">time goes to the right</text>
+
+  <g font-size="18" font-weight="bold">
+    <text x="20" y="108">core 0</text><text x="20" y="168">core 1</text><text x="20" y="228">core 2</text>
+  </g>
+  <g font-size="16">
+    <rect x="110" y="86"  width="330" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="275" y="109" text-anchor="middle">read A (long)</text>
+    <rect x="110" y="146" width="230" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="225" y="169" text-anchor="middle">read B</text>
+    <rect x="110" y="206" width="120" height="34" fill="#e8f0fe" stroke="#3367d6"/><text x="170" y="229" text-anchor="middle">read C</text>
+  </g>
+  <g fill="#c62828" font-size="15" font-weight="bold">
+    <circle cx="440" cy="103" r="7"/><text x="452" y="108">Finish 3rd</text>
+    <circle cx="340" cy="163" r="7"/><text x="352" y="168">Finish 2nd</text>
+    <circle cx="230" cy="223" r="7"/><text x="242" y="228">Finish 1st</text>
+  </g>
+
+  <rect x="110" y="290" width="380" height="60" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="300" y="315" text-anchor="middle" font-size="18" font-weight="bold">MC_Result output</text>
+  <text x="300" y="340" text-anchor="middle" font-size="17">C (core 2), then B (core 1), then A (core 0)</text>
+  <line x1="300" y1="252" x2="300" y2="286" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="300" y="385" text-anchor="middle" font-size="16" fill="#555">CoreId says whose result it is</text>
+</svg>

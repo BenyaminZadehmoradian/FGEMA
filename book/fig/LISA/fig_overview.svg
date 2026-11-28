@@ -12,7 +12,7 @@
 
   <line x1="20" y1="222" x2="580" y2="222" stroke="#ccc" stroke-dasharray="6,5"/>
 
-  <text x="300" y="262" text-anchor="middle" font-size="22" font-weight="bold">FGEMA: 4 cores + mc_top</text>
+  <text x="300" y="262" text-anchor="middle" font-size="22" font-weight="bold">FGEMA: 4 cores + MC_Top</text>
   <g font-size="19" text-anchor="middle">
     <rect x="30"  y="282" width="120" height="60" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="90"  y="319">core 0</text>
     <rect x="170" y="282" width="120" height="60" rx="8" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/><text x="230" y="319">core 1</text>
@@ -26,7 +26,7 @@
     <line x1="510" y1="342" x2="510" y2="388" marker-end="url(#a)"/>
   </g>
   <rect x="30" y="392" width="540" height="110" rx="10" fill="#f3f3f3" stroke="#777" stroke-width="2"/>
-  <text x="50" y="422" font-size="19" font-weight="bold">mc_top (the manager)</text>
+  <text x="50" y="422" font-size="19" font-weight="bold">MC_Top (the manager)</text>
   <rect x="50" y="437" width="230" height="50" rx="4" fill="#fff4e5" stroke="#e08a00"/>
   <text x="165" y="469" text-anchor="middle" font-size="18">shared mem (1 copy)</text>
   <rect x="300" y="437" width="250" height="50" rx="4" fill="#ffffff" stroke="#555"/>

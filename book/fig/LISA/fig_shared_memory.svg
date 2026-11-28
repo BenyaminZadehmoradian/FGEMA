@@ -35,5 +35,5 @@
   <line x1="300" y1="446" x2="300" y2="472" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
   <rect x="190" y="476" width="220" height="56" rx="8" fill="#fff4e5" stroke="#e08a00" stroke-width="2"/>
   <text x="300" y="510" text-anchor="middle" font-size="18" font-weight="bold">mem (1 copy)</text>
-  <text x="430" y="510" font-size="16" fill="#555">in mc_top</text>
+  <text x="430" y="510" font-size="16" fill="#555">in MC_Top</text>
 </svg>

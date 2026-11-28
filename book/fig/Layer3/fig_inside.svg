@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="520" viewBox="0 0 600 520" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="520" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker></defs>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">Layer3: inside one core</text>
+
+  <rect x="20" y="55" width="560" height="300" rx="10" fill="#fafafa" stroke="#777" stroke-width="2"/>
+  <text x="36" y="80" font-size="18" font-weight="bold">Layer3</text>
+  <g font-size="17">
+    <rect x="40" y="95" width="220" height="56" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+    <text x="150" y="120" text-anchor="middle">guess = M·x + B</text>
+    <text x="150" y="142" text-anchor="middle" font-size="16">(L and H)</text>
+    <rect x="320" y="95" width="240" height="56" fill="#e8f0fe" stroke="#3367d6" stroke-width="2"/>
+    <text x="440" y="129" text-anchor="middle">state machine</text>
+
+    <rect x="40" y="175" width="240" height="70" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+    <text x="160" y="203" text-anchor="middle">PredictionCorrection_L3</text>
+    <text x="160" y="228" text-anchor="middle">lane L</text>
+    <rect x="320" y="175" width="240" height="70" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+    <text x="440" y="203" text-anchor="middle">PredictionCorrection_L3</text>
+    <text x="440" y="228" text-anchor="middle">lane H</text>
+
+    <rect x="40" y="270" width="240" height="66" fill="#ffffff" stroke="#3367d6" stroke-width="2"/>
+    <text x="160" y="298" text-anchor="middle">Layer3_Array_L</text>
+    <text x="160" y="322" text-anchor="middle" font-size="16">256 words of 66 bit</text>
+    <rect x="320" y="270" width="240" height="66" fill="#ffffff" stroke="#3367d6" stroke-width="2"/>
+    <text x="440" y="298" text-anchor="middle">Layer3_Array_H</text>
+    <text x="440" y="322" text-anchor="middle" font-size="16">256 words of 66 bit</text>
+  </g>
+
+  <rect x="120" y="385" width="360" height="50" rx="10" fill="#fff8e1" stroke="#f9a825" stroke-width="2"/>
+  <text x="300" y="417" text-anchor="middle" font-size="18">MemoryController (LISA_Datapath)</text>
+  <rect x="120" y="455" width="360" height="50" rx="10" fill="#fce4ec" stroke="#ad1457" stroke-width="2"/>
+  <text x="300" y="487" text-anchor="middle" font-size="18">DRAM (shared, via MC_Top)</text>
+
+  <g stroke="#555" stroke-width="2">
+    <line x1="230" y1="433" x2="200" y2="340" marker-end="url(#a)"/>
+    <line x1="370" y1="433" x2="400" y2="340" marker-end="url(#a)"/>
+    <line x1="300" y1="455" x2="300" y2="439" marker-end="url(#a)"/>
+  </g>
+  <text x="20" y="372" font-size="16" fill="#555">words from DRAM are written into the arrays</text>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="520" viewBox="0 0 600 520" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="520" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+  <text x="300" y="30" text-anchor="middle" font-size="22" font-weight="bold">Inside Prediction</text>
+
+  <g font-size="16" text-anchor="middle">
+    <text x="160" y="62">from ReadChunkHandling:</text>
+    <text x="160" y="82">StartDataFetching, TIAddress</text>
+    <text x="445" y="62">chunks of the read:</text>
+    <text x="445" y="82">InputData, InputDataReady</text>
+  </g>
+  <g stroke="#333" stroke-width="2.5">
+    <line x1="160" y1="90" x2="160" y2="117" marker-end="url(#a)"/>
+    <line x1="445" y1="90" x2="445" y2="117" marker-end="url(#a)"/>
+  </g>
+
+  <rect x="20" y="120" width="560" height="270" rx="10" fill="#fafafa" stroke="#333" stroke-width="2"/>
+  <text x="300" y="146" text-anchor="middle" font-size="18" font-weight="bold">Prediction</text>
+
+  <rect x="190" y="160" width="220" height="50" rx="8" fill="#fff3cd" stroke="#b28704"/>
+  <text x="300" y="191" text-anchor="middle" font-size="17">control (P_State)</text>
+
+  <g font-size="17" text-anchor="middle">
+    <rect x="40"  y="235" width="230" height="60" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="155" y="270">PredictionBlock_L</text>
+    <rect x="330" y="235" width="230" height="60" rx="8" fill="#e8f0fe" stroke="#3367d6"/><text x="445" y="270">PredictionBlock_H</text>
+    <rect x="40"  y="315" width="230" height="56" rx="8" fill="#c8e6c9" stroke="#2e7d32"/><text x="155" y="338">Low</text><text x="155" y="360" font-size="16">TrueReg_L, FalseReg_L</text>
+    <rect x="330" y="315" width="230" height="56" rx="8" fill="#c8e6c9" stroke="#2e7d32"/><text x="445" y="338">High</text><text x="445" y="360" font-size="16">TrueReg_H, FalseReg_H</text>
+  </g>
+  <g stroke="#333" stroke-width="2.5">
+    <line x1="230" y1="210" x2="180" y2="232" marker-end="url(#a)"/>
+    <line x1="370" y1="210" x2="420" y2="232" marker-end="url(#a)"/>
+  </g>
+
+  <g stroke="#3367d6" stroke-width="2.5">
+    <line x1="100" y1="392" x2="100" y2="440" marker-end="url(#a)"/>
+    <line x1="500" y1="392" x2="500" y2="440" marker-end="url(#a)"/>
+  </g>
+  <g font-size="16" text-anchor="middle" fill="#3367d6">
+    <text x="100" y="462">memory reads L</text>
+    <text x="100" y="482">ReadTI_L, ReadP_L</text>
+    <text x="500" y="462">memory reads H</text>
+    <text x="500" y="482">ReadTI_H, ReadP_H</text>
+  </g>
+  <g stroke="#2e7d32" stroke-width="2.5">
+    <line x1="300" y1="392" x2="300" y2="440" marker-end="url(#a)"/>
+  </g>
+  <g font-size="16" text-anchor="middle" fill="#2e7d32">
+    <text x="300" y="462">OutLow, OutHigh</text>
+    <text x="300" y="482">True / False, Finish</text>
+    <text x="300" y="502">PredictionDone</text>
+  </g>
+</svg>

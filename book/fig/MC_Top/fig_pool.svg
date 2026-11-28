@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="430" viewBox="0 0 600 430" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="430" fill="#ffffff"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker></defs>
+  <text x="300" y="30" text-anchor="middle" font-size="22" font-weight="bold">Genome memory with POOL = 1, NC = 4</text>
+  <g font-size="17" text-anchor="middle">
+    <rect x="20" y="60"  width="150" height="40" fill="#e8f0fe" stroke="#3367d6"/><text x="95" y="86">core 0: L, H</text>
+    <rect x="20" y="115" width="150" height="40" fill="#e8f0fe" stroke="#3367d6"/><text x="95" y="141">core 1: L, H</text>
+    <rect x="20" y="200" width="150" height="40" fill="#e8f0fe" stroke="#3367d6"/><text x="95" y="226">core 2: L, H</text>
+    <rect x="20" y="255" width="150" height="40" fill="#e8f0fe" stroke="#3367d6"/><text x="95" y="281">core 3: L, H</text>
+
+    <rect x="240" y="60" width="140" height="235" fill="#f3e5f5" stroke="#6a1b9a"/><text x="310" y="170">MC_PortPool</text>
+    <text x="310" y="194" font-size="15" fill="#555">MERGE: same word</text><text x="310" y="212" font-size="15" fill="#555">for L and H once</text>
+
+    <rect x="430" y="85" width="155" height="60" fill="#eeeeee" stroke="#555"/><text x="507" y="110">channel A</text><text x="507" y="132" font-size="15">Genome*_L pins</text>
+    <rect x="430" y="210" width="155" height="60" fill="#eeeeee" stroke="#555"/><text x="507" y="235">channel B</text><text x="507" y="257" font-size="15">Genome*_H pins</text>
+  </g>
+  <g stroke="#444" stroke-width="2" fill="none">
+    <line x1="170" y1="80"  x2="238" y2="100" marker-end="url(#a)"/>
+    <line x1="170" y1="135" x2="238" y2="115" marker-end="url(#a)"/>
+    <line x1="170" y1="220" x2="238" y2="235" marker-end="url(#a)"/>
+    <line x1="170" y1="275" x2="238" y2="250" marker-end="url(#a)"/>
+    <line x1="380" y1="110" x2="428" y2="113" marker-end="url(#a)"/>
+    <line x1="380" y1="242" x2="428" y2="240" marker-end="url(#a)"/>
+  </g>
+  <g font-size="16">
+    <text x="20" y="335" font-weight="bold">TI (index) memory: no pool</text>
+    <text x="20" y="360">Port_TI_L: the L lanes of all cores, TIAddress_L</text>
+    <text x="20" y="385">Port_TI_H: the H lanes of all cores, TIAddress_H</text>
+    <text x="20" y="415" fill="#555">POOL = 2: a request may go to the other channel too</text>
+  </g>
+</svg>

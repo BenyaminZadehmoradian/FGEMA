@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380" font-family="Helvetica, Arial, sans-serif">
+  <rect width="600" height="380" fill="#ffffff"/>
+  <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="bold">One read of 1024 nt in 49 chunks</text>
+  <text x="300" y="58" text-anchor="middle" font-size="16" fill="#555">49 x 21 = 1029, so 1029 - 1024 = 5 nt are invalid</text>
+
+  <g font-size="16">
+    <rect x="30" y="90" width="110" height="60" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+    <text x="85" y="115" text-anchor="middle" font-weight="bold">chunk 0</text>
+    <text x="85" y="138" text-anchor="middle">16 nt + 5 zero</text>
+    <rect x="140" y="90" width="90" height="60" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="185" y="115" text-anchor="middle" font-weight="bold">chunk 1</text>
+    <text x="185" y="138" text-anchor="middle">21 nt</text>
+    <rect x="230" y="90" width="90" height="60" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="275" y="115" text-anchor="middle" font-weight="bold">chunk 2</text>
+    <text x="275" y="138" text-anchor="middle">21 nt</text>
+    <rect x="320" y="90" width="150" height="60" fill="#ffffff" stroke="#3367d6" stroke-dasharray="5,4"/>
+    <text x="395" y="126" text-anchor="middle">...</text>
+    <rect x="470" y="90" width="100" height="60" fill="#e8f0fe" stroke="#3367d6"/>
+    <text x="520" y="115" text-anchor="middle" font-weight="bold">chunk 48</text>
+    <text x="520" y="138" text-anchor="middle">21 nt</text>
+  </g>
+  <g font-size="16">
+    <text x="30" y="190">bits in Reads[i] (2 bits per nt, 2048 bits):</text>
+    <text x="50" y="220">chunk 0  = { Reads[i][31:0], 10 zero bits }</text>
+    <text x="50" y="248">chunk 1  = Reads[i][73:32]</text>
+    <text x="50" y="276">chunk ch = Reads[i][ch*42+31 -: 42]</text>
+    <text x="50" y="304">chunk 48 = Reads[i][2047:2006]</text>
+  </g>
+  <text x="300" y="350" text-anchor="middle" font-size="17" font-weight="bold">16 + 48 x 21 = 1024 nt</text>
+</svg>
