@@ -6,3 +6,6 @@ paper/bclean/
 paper/.omc/
 paper/receipts/
 paper/review-receipts/
+.omc/
+receipts/
+review-receipts/
