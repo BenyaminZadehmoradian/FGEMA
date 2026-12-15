@@ -14,9 +14,8 @@
 //                 finish order. That is the same problem as a layer's ownership
 //                 order, so it is the same module: a thin shell around MC_Queue
 //                 that latches each core's Payload when it finishes and hands the
-//                 payloads out from the head. Both widths (places and CoreId)
-//                 come from N, so a 4th place or a 4th core id cannot wrap to 0
-//                 (0 means "not queued" / "no result").
+//                 payloads out from the head. The place width comes from N, so a
+//                 4th place cannot wrap to 0 (0 means "not queued").
 //
 //                 Ready/valid at the output: the head is HELD until Ready is high;
 //                 the queue only dequeues on a transfer (Valid & Ready). A stalled
@@ -24,12 +23,16 @@
 //                 queued" must be ENFORCED: Queued[i] says core i's result is
 //                 still waiting here, and the top withholds the next read from a
 //                 core while it is set.
+//                 Study review_fgema_finish variant e (2026-12-05): Taken[i] is
+//                 also an output: core i's result leaves on this clock, so the
+//                 top may hand core i its next read on the same clock instead of
+//                 one clock later (it cannot finish again before it is gone).
 //
 // Dependencies:   MC_Queue
 //
 // Revision:
 // Revision 0.01 - File Created
-// Additional Comments: IDW = core id width for 1..N, 0 meaning none; PW = IDW.
+// Additional Comments: IDW = width of 1..N, 0 meaning none; PW = IDW (place width).
 //
 //////////////////////////////////////////////////////////////////////////////////
 module MC_Result
@@ -41,18 +44,16 @@ module MC_Result
 	  input                 Reset,
 	  input      [N-1:0]    Finish,
 	  input      [N*RW-1:0] Payload,
-	  output     [IDW-1:0]  CoreId,
 	  output     [RW-1:0]   Result,
 	  output                Valid,
 	  input                 Ready,
-	  output     [N-1:0]    Queued
+	  output     [N-1:0]    Queued,
+	  output     [N-1:0]    Taken
     );
 
 wire [N-1:0]     Head;
 wire [N*PW-1:0]  Place;
 wire             Empty;
-wire [N-1:0]     Taken;
-wire [N*IDW-1:0] CoreIdChain;
 wire [N*RW-1:0]  ResultChain;
 
 // A core joins when it finishes and leaves the moment its result is TAKEN.
@@ -74,7 +75,6 @@ genvar gi;
 
 generate
 	for (gi = 0; gi < N; gi = gi + 1) begin : Cores
-		localparam [IDW-1:0] CoreNumber = gi + 1;   // ids are 1..N, 0 means none
 		reg [RW-1:0] Hold;
 
 		// still waiting: any core with a place, the head included
@@ -94,17 +94,14 @@ generate
 
 		// emit the head; the lowest-numbered head wins (Head is one-hot)
 		if (gi == N-1) begin : Last
-			assign CoreIdChain[gi*IDW +: IDW] = (Head[gi]) ? CoreNumber : {IDW{1'b0}};
 			assign ResultChain[gi*RW +: RW]   = (Head[gi]) ? Hold       : {RW{1'b0}};
 		end
 		else begin : Next
-			assign CoreIdChain[gi*IDW +: IDW] = (Head[gi]) ? CoreNumber : CoreIdChain[(gi+1)*IDW +: IDW];
 			assign ResultChain[gi*RW +: RW]   = (Head[gi]) ? Hold       : ResultChain[(gi+1)*RW +: RW];
 		end
 	end
 endgenerate
 
-assign CoreId = CoreIdChain[IDW-1:0];
 assign Result = ResultChain[RW-1:0];
 assign Valid  = ~Empty;
 

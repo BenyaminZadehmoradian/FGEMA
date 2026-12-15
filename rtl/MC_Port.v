@@ -37,10 +37,6 @@
 //                 or owns; they are not eligible here and a strobe of theirs
 //                 latched here earlier is cancelled, so one request is served
 //                 by exactly one channel.
-//                 AnswerAddress is the address of the request being answered
-//                 (read-only, nothing inside depends on it). MemAddress is not
-//                 that: on an edge that pops an answer and fires a new strobe
-//                 it already carries the new request's address.
 //
 // Dependencies:   MC_Mux
 //
@@ -60,20 +56,19 @@ module MC_Port
 	  input      [N-1:0]    ReqRead,
 	  input      [N-1:0]    ReqBurst,
 	  input      [N-1:0]    ReqBurstEnd,
-	  input      [N-1:0]    ReqFirstWord,
 	  output     [N-1:0]    ReqReady,
 	  output     [N*DW-1:0] ReqData,
 	  output     [AW-1:0]   MemAddress,
 	  output                MemRead,
 	  output                MemBurst,
 	  output                MemBurstEnd,
-	  output                MemFirstWord,
 	  input                 MemReady,
 	  input      [DW-1:0]   MemData,
 	  output     [N-1:0]    Deferred,
 	  input      [N-1:0]    PeerGrant,
 	  output     [N-1:0]    Grant,
-	  output     [AW-1:0]   AnswerAddress
+	  output     [N-1:0]    Waiting,           // latched, not yet issued (registered)
+	  output                CanIssue           // the port can issue a strobe this edge
     );
 
 localparam [N-1:0] FIRST = {{N{1'b0}},1'b1};
@@ -83,7 +78,6 @@ reg  [N-1:0]    Issued;            // ... and it has been sent to the memory
 reg  [N*AW-1:0] LatchedAddress;
 reg  [N-1:0]    LatchedBurst;
 reg  [N-1:0]    LatchedBurstEnd;
-reg  [N-1:0]    LatchedFirstWord;
 reg  [N*DW-1:0] HeldData;
 reg             InFlight;
 reg  [N-1:0]    Head;              // one-hot: the requester in flight (requester 0 when idle)
@@ -111,10 +105,8 @@ wire [AW-1:0]   GrantReqAddress;
 wire [AW-1:0]   GrantLatchedAddress;
 wire            GrantReqBurst;
 wire            GrantReqBurstEnd;
-wire            GrantReqFirstWord;
 wire            GrantLatchedBurst;
 wire            GrantLatchedBurstEnd;
-wire            GrantLatchedFirstWord;
 wire [AW-1:0]   HeadAddress;
 
 // the requester whose answer pops this edge is free to issue this edge
@@ -123,6 +115,8 @@ assign Freeing  = Head & {N{Pop}};
 assign Busy     = Pending & ~Freeing;
 assign Want     = (ReqRead & ~Busy) | (Pending & ~Issued & ~Freeing);
 assign Room     = ~InFlight | MemReady;
+assign Waiting  = Pending & ~Issued;
+assign CanIssue = Room;
 assign Excluded = (EXCLUDE != 0) ? PeerGrant : {N{1'b0}};
 assign Eligible = Want & {N{Room}} & ~Excluded;
 
@@ -160,20 +154,16 @@ MC_Mux #(.N(N), .W(AW)) GrantReqAddressMux     (.Select(Grant), .DataIn(ReqAddre
 MC_Mux #(.N(N), .W(AW)) GrantLatchedAddressMux (.Select(Grant), .DataIn(LatchedAddress),   .DataOut(GrantLatchedAddress));
 MC_Mux #(.N(N), .W(1))  GrantReqBurstMux       (.Select(Grant), .DataIn(ReqBurst),         .DataOut(GrantReqBurst));
 MC_Mux #(.N(N), .W(1))  GrantReqBurstEndMux    (.Select(Grant), .DataIn(ReqBurstEnd),      .DataOut(GrantReqBurstEnd));
-MC_Mux #(.N(N), .W(1))  GrantReqFirstWordMux   (.Select(Grant), .DataIn(ReqFirstWord),     .DataOut(GrantReqFirstWord));
 MC_Mux #(.N(N), .W(1))  GrantLatchedBurstMux   (.Select(Grant), .DataIn(LatchedBurst),     .DataOut(GrantLatchedBurst));
 MC_Mux #(.N(N), .W(1))  GrantLatchedBurstEndMux(.Select(Grant), .DataIn(LatchedBurstEnd),  .DataOut(GrantLatchedBurstEnd));
-MC_Mux #(.N(N), .W(1))  GrantLatchedFirstWordMux(.Select(Grant), .DataIn(LatchedFirstWord), .DataOut(GrantLatchedFirstWord));
 MC_Mux #(.N(N), .W(AW)) HeadAddressMux         (.Select(Head),  .DataIn(LatchedAddress),   .DataOut(HeadAddress));
 
 // the address stays on the port for the whole transaction: between strobes
 // it is the latched address of the request in flight
-assign AnswerAddress = HeadAddress;
 assign MemRead       = Fire;
 assign MemAddress    = Fire ? (Replay ? GrantLatchedAddress : GrantReqAddress) : HeadAddress;
 assign MemBurst      = Replay ? GrantLatchedBurst     : GrantReqBurst;
 assign MemBurstEnd   = Replay ? GrantLatchedBurstEnd  : GrantReqBurstEnd;
-assign MemFirstWord  = Replay ? GrantLatchedFirstWord : GrantReqFirstWord;
 
 // the answer goes to the requester in flight
 assign ReqReady      = Freeing;
@@ -258,19 +248,16 @@ generate
 			LatchedAddress[gi*AW +: AW] <= {AW{1'b0}};
 			LatchedBurst[gi]            <= 1'b0;
 			LatchedBurstEnd[gi]         <= 1'b0;
-			LatchedFirstWord[gi]        <= 1'b0;
 		end
 		else if(Load[gi]) begin
 			LatchedAddress[gi*AW +: AW] <= ReqAddress[gi*AW +: AW];
 			LatchedBurst[gi]            <= ReqBurst[gi];
 			LatchedBurstEnd[gi]         <= ReqBurstEnd[gi];
-			LatchedFirstWord[gi]        <= ReqFirstWord[gi];
 		end
 		else begin
 			LatchedAddress[gi*AW +: AW] <= LatchedAddress[gi*AW +: AW];
 			LatchedBurst[gi]            <= LatchedBurst[gi];
 			LatchedBurstEnd[gi]         <= LatchedBurstEnd[gi];
-			LatchedFirstWord[gi]        <= LatchedFirstWord[gi];
 		end
 
 		end

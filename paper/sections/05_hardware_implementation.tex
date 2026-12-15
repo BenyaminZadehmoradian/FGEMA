@@ -1,92 +1,107 @@
 \section{MCGEMA Hardware Implementation}
 \label{sec:hardware-implementation}
 
-In this section, we describe the FPGA implementation of the MCGEMA architecture, shown in Figure~\ref{fig:arch} for four cores. It consists of the GEMA cores, one shared copy of the on-chip model memories (the DS component), and a management layer: a read buffer per core with a write scheduler, a staggered start unit, a result collector, the per-layer arbiters of the shared memories, and the memory side (a channel pool for the two DRAM channels and a tagged port for each of the two transformed-index (IIT) interfaces). The external memory interface is exactly GEMA's: two DRAM channels (L and H) for the IP-BWT and CPO data, and two IIT interfaces, with the same signals and timing as in GEMA's testbench. The complete RTL, the testbench, the implementation scripts, and a description of every module are publicly available \cite{fgema2026repo}.
+\old{In this section, we describe an FPGA-based architecture for MCGEMA, as shown in Figure~8. The architecture consists of four main components. The first component, DS, contains the necessary data for mapping, strategically stored in the FPGA on-chip memory to enhance performance. The data structures stored in DS are shared among the cores. The second component, WR, is employed to manage read and write requests between the cores and the host, overseeing data input and output operations. The third component, CoresController, coordinates the entire mapping process within the multi-core system, scheduling core accesses to the shared resources. The fourth component, Cores, includes three GEMA cores (\textit{i.e.}, core1, core2, and core3) dedicated to read mapping. Each component is described in detail in the following subsections.}
 
+\oldfig{Figure 8 (``The overview of the MCGEMA architecture'', three cores, DS / WR / CoresController blocks). Replaced by Figure~\ref{fig:arch}.}
+
+\new{In this section, we describe the FPGA implementation of the revised architecture, shown in Figure~\ref{fig:arch} for four cores. It consists of the GEMA cores, one shared copy of the on-chip model memories (the DS component), and a management layer: a read buffer per core with a write scheduler, a staggered start unit, a result collector, the per-layer arbiters of the shared memories, and the memory side (a channel pool for the two DRAM channels and a tagged port for each of the two transformed-index (IIT) interfaces). The external memory interface is exactly GEMA's: two DRAM channels (L and H) for the IP-BWT and CPO data, and two IIT interfaces, with the same signals and timing as in GEMA's testbench. The complete RTL, the testbench, the implementation scripts, and a description of every module are available in the FGEMA repository \cite{fgema2026repo}.}
+
+\new{
 \begin{figure}[htbp]
   \centering
-  \altfig{fgema_architecture}{fgema_architecture_c}
-  \caption{The architecture of MCGEMA with four cores. Blue: GEMA cores (computation as in GEMA; interface adapted for the shared memories). Dashed: management layer. The two DRAM channels and the two IIT interfaces are GEMA's own and unchanged; all cores share them through the channel pool and the IIT ports.}
+  \includegraphics[width=\linewidth]{fgema_architecture.pdf}
+  \caption{The architecture of the revised four-core accelerator. Blue: GEMA cores (computation as in GEMA; interface adapted for the shared memories). Dashed: management layer. The two DRAM channels and the two IIT interfaces are GEMA's own and unchanged; all cores share them through the channel pool and the IIT ports.}
   \label{fig:arch}
 \end{figure}
-\alttext{fgema_architecture_num_text}
+}
 
 \subsection{DS Component}
 
-As previously mentioned, the GEMA-based read mapper reduces data movement by storing certain data structures required for the read mapping in the E-RMI block within on-chip memory. This data includes model parameters and information necessary for correcting the prediction errors at each layer. In the proposed multi-core architecture, the DS component represents the FPGA Block RAMs used to store this essential data.  Given that the models employed in different layers of the E-RMI block are linear, the stored model parameters consist of the slopes and intercepts of these linear models. The proposed multi-core architecture enables sharing these data structures among the cores through the per-layer arbiters described below.
+As previously mentioned, the GEMA-based read mapper reduces data movement by storing certain data structures required for the read mapping in the E-RMI block within on-chip memory. This data includes model parameters and information necessary for correcting the prediction errors at each layer. In the proposed multi-core architecture, the DS component represents the FPGA Block RAMs used to store this essential data. \old{The architecture of the DS component is shown in Figure~9.} Given that the models employed in different layers of the E-RMI block are linear, the stored model parameters consist of the slopes and intercepts of these linear models. The proposed multi-core architecture enables sharing these data structures among the cores through careful scheduling of their mapping processes.
 
-Table~\ref{tab:ds} lists the memories. The E-RMI has 1, 341, 6,659 and 69,826 linear models in layers 0 to 3. Each layer stage reads its own prediction-error table (the sampled IP-BWT used to correct the prediction) and the slopes ($M$) and intercepts ($B$) of the models of the next layer, so the memories are grouped by the stage that reads them: group L2, for example, holds the error table of layer 2 and the coefficients of layer 3. All are dual-port read-only block RAMs (port A for the Low lane, port B for the High lane) built with the Xilinx Block Memory Generator from GEMA's own settings and initialisation files. Together they hold 2.08\,MB in 471 block RAMs, which is almost all of GEMA's block RAM (389 RAMB36 and 86 RAMB18, i.e., 432 BRAM tiles counting two RAMB18 as one tile). The error table of the last layer (the IP-BWT itself) is too large for the chip and is read from DRAM; each core keeps a small 256-entry buffer for it. The DS component is the same as in GEMA; what changes is that it exists once for all cores.
+\oldfig{Figure 9 (``The architecture of the DS component''). Removed as suggested by Reviewer~3; its content is given in Table~\ref{tab:ds}.}
 
+\new{Table~\ref{tab:ds} lists the memories. The E-RMI has 1, 341, 6,659 and 69,826 linear models in layers 0 to 3. Each layer stage reads its own prediction-error table (the sampled IP-BWT used to correct the prediction) and the slopes ($M$) and intercepts ($B$) of the models of the next layer, so the memories are grouped by the stage that reads them: group L2, for example, holds the error table of layer 2 and the coefficients of layer 3. All are dual-port read-only block RAMs (port A for the Low lane, port B for the High lane) built with the Xilinx Block Memory Generator from GEMA's own settings and initialisation files. Together they hold 2.08\,MB in 471 block RAMs, which is almost all of GEMA's block RAM (389 RAMB36 and 86 RAMB18, i.e., 432 BRAM tiles counting two RAMB18 as one tile). The error table of the last layer (the IP-BWT itself) is too large for the chip and is read from DRAM; each core keeps a small 256-entry buffer for it. The DS component is the same as in GEMA; what changes is that it exists once for all cores.}
+
+\new{
 \begin{table}[htbp]
   \centering
   \caption{The memories of the DS component (one shared copy).}
   \label{tab:ds}
-  \footnotesize
-  \renewcommand{\arraystretch}{1.5}
-  \begin{tabular}{|c|l|r r r r|}
-    \hline
-    \multicolumn{2}{|l|}{Memory} & Depth & Width (bits) & Size (KB) & BRAM \\
-    \hline
-    \multirow{3}{*}{\rotatebox[origin=c]{90}{\shortstack{Group\\L0}}} & L0 error table      & 341    & 66 & 2.7   & 2 \\ \cline{2-6}
-                        & L1 slopes ($M$)     & 341    & 88 & 3.7   & 3 \\ \cline{2-6}
-                        & L1 intercepts ($B$) & 341    & 61 & 2.5   & 1 \\ \hline
-    \multirow{3}{*}{\rotatebox[origin=c]{90}{\shortstack{Group\\L1}}} & L1 error table      & 6,659  & 66 & 53.6  & 14 \\ \cline{2-6}
-                        & L2 slopes ($M$)     & 6,659  & 88 & 71.5  & 21 \\ \cline{2-6}
-                        & L2 intercepts ($B$) & 6,659  & 67 & 54.5  & 7 \\ \hline
-    \multirow{3}{*}{\rotatebox[origin=c]{90}{\shortstack{Group\\L2}}} & L2 error table      & 69,826 & 66 & 562.6 & 138 \\ \cline{2-6}
-                        & L3 slopes ($M$)     & 69,826 & 88 & 750.1 & 207 \\ \cline{2-6}
-                        & L3 intercepts ($B$) & 69,826 & 74 & 630.8 & 78 \\ \hline
-    \multicolumn{4}{|l|}{Total (shared by all cores)} & 2,132 & 471 \\ \hline
-    \multicolumn{4}{|l|}{Per core: L3 error-table buffers (2 $\times$ 256 $\times$ 66 bits)} & 4.1 & 2 \\
-    \hline
+  \small
+  \begin{tabular}{l l r r r r}
+    \toprule
+    Group & Content & Depth & Width (bits) & Size (KB) & BRAM \\
+    \midrule
+    \multirow{3}{*}{L0} & L0 error table   & 341    & 66 & 2.7   & 2 \\
+                        & L1 slopes ($M$)   & 341    & 88 & 3.7   & 3 \\
+                        & L1 intercepts ($B$) & 341  & 61 & 2.5   & 1 \\
+    \midrule
+    \multirow{3}{*}{L1} & L1 error table   & 6,659  & 66 & 53.6  & 14 \\
+                        & L2 slopes ($M$)   & 6,659  & 88 & 71.5  & 21 \\
+                        & L2 intercepts ($B$) & 6,659 & 67 & 54.5 & 7 \\
+    \midrule
+    \multirow{3}{*}{L2} & L2 error table   & 69,826 & 66 & 562.6 & 138 \\
+                        & L3 slopes ($M$)   & 69,826 & 88 & 750.1 & 207 \\
+                        & L3 intercepts ($B$) & 69,826 & 74 & 630.8 & 78 \\
+    \midrule
+    \multicolumn{4}{l}{Total (shared by all cores)} & 2,132 & 471 \\
+    \multicolumn{4}{l}{Per core: L3 error-table buffers (2 $\times$ 256 $\times$ 66)} & 4.1 & 2 \\
+    \bottomrule
   \end{tabular}
 \end{table}
+}
 
-\subsection{Read Input}
+\subsection{WR block}
 
-\ifaltfigs
-\textbf{Read buffers and write scheduler.} While a core maps the read in one slot, the next read is written into the other slot, so a core never waits for its input after the first read; because a buffer always holds the whole read, the core never misses data.
-\else
-\textbf{Read buffers and write scheduler.} Each core has its own read buffer with two slots. Each slot holds a complete read (up to 200 chunks, i.e., 4,200 nucleotides) together with its read number. The host writes the chunks of a read through a valid/ready interface; a write scheduler steers each read to a buffer that has a free slot, in round-robin order, and moves on only after the last chunk of the read. While a core maps the read in one slot, the next read is written into the other slot, so a core never waits for its input after the first read. When the core finishes a read, the slot is released and the core continues with the other slot. Because a buffer always holds the whole read, the core never misses data. The length of a read is checked once against the buffer capacity, and a read that does not fit is reported as an error instead of being processed silently.
-\fi
+\old{The WR block, which consists of three distinct buffers and a controller, is drawn in Figure~10. Each buffer is dedicated for storing data required by one core, while the controller manages the write and read operations for these buffers. The controller is designed to handle three main tasks. The first task involves receiving reads from the host and splitting them into chunks of $K$-length. This provides efficient data management and processing, as each core requires inputs of $K$-length sequences. The second task is that the controller writes these K-length chunks into consecutive rows within each buffer using a cyclic buffer allocation pattern. After a chunk is written to one buffer, the writing process switches to the next buffer in sequence. This approach guarantees balanced and timely data availability across all the cores, enabling parallel processing without bottlenecks. Once the first chunk is written into a buffer, it becomes immediately accessible to the corresponding core whenever requested. The third task involves managing data read and write operations and prioritizing data requests from different cores. If a core sends an overwrite signal (\textit{e.g.}, \textit{Buffer\#\_OverWrite}) due to a detected mapping mismatch, meaning that the data stored in the buffer does not correspond to the expected position or sequence needed for processing, the controller invalidates the affected buffer and initiates a fresh read request from the host. This mechanism prevents the use of incorrectly aligned data, ensuring that the cores always work with valid and correctly mapped inputs.}
 
+\oldfig{Figure 10 (``The architecture of the WR block''). Replaced by the description below and Figure~\ref{fig:buffer}.}
+
+\new{\textbf{Read buffers and write scheduler.} Each core has its own read buffer with two slots. Each slot holds a complete read (up to 200 chunks, i.e., 4,200 nucleotides) together with its read number. The host writes the chunks of a read through a valid/ready interface; a write scheduler steers each read to a buffer that has a free slot, in round-robin order, and moves on only after the last chunk of the read. While a core maps the read in one slot, the next read is written into the other slot, so a core never waits for its input after the first read. When the core finishes a read, the slot is released and the core continues with the other slot. Because a buffer always holds the whole read, the core never misses data, and the overwrite mechanism of the submitted design (which reacted to a data miss by refilling the buffer, as Reviewer~3 noted) is not needed. The length of a read is checked once against the buffer capacity, and a read that does not fit is reported as an error instead of being processed silently.}
+
+\new{
 \begin{figure}[htbp]
   \centering
-  \altfig{mc_buffer}{mc_buffer_c}
+  \includegraphics[width=0.95\linewidth]{fig03_mc_buffer.pdf}
   \caption{The read buffer of one core: two slots that each hold a whole read, with write, read and release control.}
   \label{fig:buffer}
 \end{figure}
-\alttext{mc_buffer_num_text}
+}
 
-\subsection{Control and Memory Side}
+\subsection{CoresController Module}
 
-\ifaltfigs
-\textbf{Layer arbiters, staggered start and result collector.} The control of the shared resources is distributed: the layer arbiters are described with Figure~\ref{fig:shared-layers}, and the staggered start unit starts the cores one after the other only so that they do not issue their first memory requests in the same cycle; after the first read, each core continues on its own.
-\else
-\textbf{Layer arbiters, staggered start and result collector.} The control of the shared resources is distributed. Each layer group has an arbiter that keeps the requesting cores in order of arrival in a small place-register queue; the core at the head owns the layer, the others are stalled, and a lane join releases the layer when both lanes of the owner have finished it (Figure~\ref{fig:shared-layers}). If a lane leaves a layer through a range violation, it does not report the end of the layer; such a read always ends with the core's \textit{Finish} signal, which therefore also releases any layer the core still holds. The staggered start unit starts core 0 when its buffer holds a read and every further core when the previous one starts layer~1 (its \textit{Pip1} pulse), i.e., has left layer~0, so that the cores do not issue their first memory requests in the same cycle; after the first read, each core continues on its own. The result collector stores each core's result when the core finishes and sends the results to the host in finish order over a valid/ready interface, each with its read number, so the host can match results to reads.
-\fi
+\old{The CoresController block, shown in Figure~11, consists of three main parts: a Prioritize Block, a Turn buffer for storing the order of cores waiting for new data, and an ACC buffer for managing access priorities to memory resources across different layers. When the controller receives core state signals (\textit{i.e.}, \textit{C\#\_State}) from the cores, it places them in the Turn queue in the order of their arrival. At each scheduling step, the core at the front of the Turn queue is given priority to receive new data. Similarly, the ACC queue determines which cores can access the requested memory resources for a specific layer, with the core at the front of the ACC queue receiving priority access. If a mapping mismatch occurs - meaning the data currently mapped to a core's buffer does not align with the data or position that the core expects for its processing task - the CoresController receives a mismatch signal (\textit{i.e.}, \textit{Core\#\_Mismatch}) from that core. In response, the Prioritize Block issues an overwrite signal (\textit{i.e.}, \textit{Buffer\#\_OverWrite}) to the WR block, prompting it to refresh the affected buffer with the correct data.}
 
-\ifaltfigs \else
-\textbf{Memory side.} The two DRAM channels are driven by the channel pool (Mechanism~3 in Section~\ref{sec:proposed-architecture}), shown in Figure~\ref{fig:pool}: it merges the identical requests of a core's two lanes and passes the requests to a tagged port per channel. A tagged port takes the requests of its requesters in round-robin order, latches a request that cannot be served in its cycle and replays it later, and returns each answer, in order, to the requester that issued it. The two IIT interfaces each have a tagged port shared by the four cores. The ports issue exactly the strobes GEMA's memory expects (one strobe per word, one Ready per word, bursts of eight words); no buffering or other component is placed between the accelerator and the memory.
-\fi
+\oldfig{Figure 11 (``The architecture of the CoresController block''). Replaced by Figure~\ref{fig:shared-layers} (Section~\ref{sec:proposed-architecture}) and the description below.}
 
+\new{\textbf{Layer arbiters, staggered start and result collector.} The control of the shared resources is distributed. Each layer group has an arbiter that keeps the requesting cores in order of arrival in a small place-register queue; the core at the head owns the layer, the others are stalled, and a lane join releases the layer when both lanes of the owner have finished it (Figure~\ref{fig:shared-layers}). If a lane leaves a layer through a range violation, it does not report the end of the layer; such a read always ends with the core's \textit{Finish} signal, which therefore also releases any layer the core still holds. The staggered start unit starts core 0 when its buffer holds a read and every further core when the previous one reaches its first layer, so that the cores do not issue their first memory requests in the same cycle; after the first read, each core continues on its own. The result collector stores each core's result when the core finishes and sends the results to the host in finish order over a valid/ready interface, each with its read number, so the host can match results to reads.}
+
+\new{\textbf{Memory side.} The two DRAM channels are driven by the channel pool (Mechanism~3 in Section~\ref{sec:proposed-architecture}), shown in Figure~\ref{fig:pool}: it merges the identical requests of a core's two lanes and passes the requests to a tagged port per channel. A tagged port takes the requests of its requesters in round-robin order, latches a request that cannot be served in its cycle and replays it later, and returns each answer, in order, to the requester that issued it. The two IIT interfaces each have a tagged port shared by the four cores. The ports issue exactly the strobes GEMA's memory expects (one strobe per word, one Ready per word, bursts of eight words); no buffering or other component is placed between the accelerator and the memory.}
+
+\new{
 \begin{figure}[htbp]
   \centering
-  \altfig{portpool}{portpool_num}
+  \includegraphics[width=\linewidth]{fig10_mc_portpool.pdf}
   \caption{The channel pool of DRAM channels 1 and 2: both lanes of a core use one channel, and a Low/High pair that asks for the same word in the same cycle is sent as one request.}
   \label{fig:pool}
 \end{figure}
-\alttext{portpool_num_text}
+}
 
 \subsection{Core}
 
-Each core is GEMA's core \cite{sharei2024gema}, with the E-RMI block and the prefetching block, and computes exactly what GEMA computes: for every read set of Section~\ref{sec:results}, the found/not-found decision of every read and the Low and High indexes of every found read are identical to GEMA's. \ifaltfigs Only the interface of the core is changed, as shown in purple in Figure~\ref{fig:core} and explained below.\else{} Only the interface of the core is changed, as shown in purple in Figure~\ref{fig:core}: (i)~the memories of layers 0--2 are moved out of the core and reached through ports, so that one copy can be shared; (ii)~each layer has a stall input that holds its state machine until the layer is granted; (iii)~the core reports the start and end of each layer and of the switch to the prefetching block; and (iv)~the read-chunk controller waits in one additional state before starting the prefetching block.\fi{} Against GEMA's original source, 12 of the 16 core files change, in 113 marked places (15 of them only whitespace); every change is marked in the code together with the GEMA lines it replaces, so that removing the markers restores GEMA's source exactly \cite{fgema2026repo}.
+\old{In our proposed architecture for MCGEMA, each core employs a design like the one described in \mbox{\cite{sharei2024gema}}. This architecture consists of two main processing blocks of the E-RMI and the prefetching units (Figure~12). The blocks collaborate to map the input read sequences, following the guidelines outlined in Subsection~II-A. Each core has access to the shared on-chip and off-chip memory resources to retrieve the required data once access is granted. Additionally, we have incorporated a Monitor block into the internal architecture of each core. The monitor block manages data requests and coordinates between the different layers and the prefetch block of each core in the system by following the three stages of the process. It sends the \textit{C1,2,3\_State} signal to the CoresController to place the core in the Turn and Acc queues.}
 
+\oldfig{Figure 12 (``The architecture of each core''). Replaced by Figure~\ref{fig:core}.}
+
+\new{Each core is GEMA's core \cite{sharei2024gema}, with the E-RMI block and the prefetching block, and computes exactly what GEMA computes: for every read set of Section~\ref{sec:results}, the found/not-found decision of every read and the Low and High indexes of every found read are identical to GEMA's. Only the interface of the core is changed, as shown in orange in Figure~\ref{fig:core}: (i)~the memories of layers 0--2 are moved out of the core and reached through ports, so that one copy can be shared; (ii)~each layer has a stall input that holds its state machine until the layer is granted; (iii)~the core reports the start and end of each layer and of the switch to the prefetching block; and (iv)~the read-chunk controller waits in one additional state before starting the prefetching block. Against GEMA's original source, 12 of the 16 core files change, in 113 marked places (15 of them only whitespace); every change is marked in the code together with the GEMA lines it replaces, so that removing the markers restores GEMA's source exactly \cite{fgema2026repo}.}
+
+\new{
 \begin{figure}[htbp]
   \centering
-  \altfig{gema_core}{gema_core_c}
-  \caption{The GEMA core \cite{sharei2024gema} in MCGEMA. Black: GEMA as published; purple: interface changed for sharing (marked in the RTL); dashed purple: memories moved out of the core.}
+  \includegraphics[width=\linewidth]{fig12_gema_core.pdf}
+  \caption{The GEMA core in the revised architecture, drawn like Fig.~14 of \cite{sharei2024gema}. Black: GEMA as published; orange: interface changed for sharing (marked in the RTL); dashed orange: memories moved out of the core.}
   \label{fig:core}
 \end{figure}
-\alttext{gema_core_num_text}
-
+}

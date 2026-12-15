@@ -37,27 +37,22 @@ READS = 500
 # impl_metrics.json when it exists; until then the earlier pinned builds are used:
 # hardware/evidence/artifacts-WORK-PINS-01/impl/g1p_n3_s*, g1p_n4_s*, g1p_s* (NC=6), seeds 1..4.
 IMPL_NC = '/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER-01/impl_nc2'
-# the full sweep of WORK-PAPER-01 (placement regions, PERIOD targets, MAP/PAR options, seeds;
-# hardware/.work/paper-runs/full_sweep_jobs.txt): IMPL_FP/nc<N>_<arm>_s<S>/impl_metrics.json
-IMPL_FP = '/home/benyamin/Desktop/MCGEMMA/hardware/evidence/artifacts-WORK-PAPER-01/impl_fp'
 FMAX_OLD = {3: {1: 92.251, 2: 100.040, 3: 94.233, 4: 90.449},
             4: {1: 99.010, 2: 98.619, 3: 100.000, 4: 98.892},
             6: {1: 90.179, 2: 91.920, 3: 84.660, 4: 95.611}}
 
 
 def fmax_seeds(n):
-    """{build: (Fmax, met)} for n cores over every WORK-PAPER-01 build, else FMAX_OLD.
-    met = the build met its PERIOD target; PAR stops there, so its Fmax is a lower bound."""
+    """{seed: Fmax} for n cores: the WORK-PAPER-01 sweep if any build of it exists, else FMAX_OLD."""
     out = {}
-    for d in (glob.glob(os.path.join(IMPL_NC, 'nc%d_s*' % n)) +
-              glob.glob(os.path.join(IMPL_FP, 'nc%d_*' % n))):
+    for d in glob.glob(os.path.join(IMPL_NC, 'nc%d_s*' % n)):
         try:
-            t = json.load(open(os.path.join(d, 'impl_metrics.json')))['timing']
+            f = json.load(open(os.path.join(d, 'impl_metrics.json')))['timing']['max_freq_mhz']
         except Exception:
             continue
-        if t['max_freq_mhz']:
-            out[os.path.relpath(d, os.path.dirname(IMPL_NC))] = (float(t['max_freq_mhz']), bool(t['timing_met']))
-    return out or {'s%d' % s: (f, False) for s, f in FMAX_OLD.get(n, {}).items()}
+        if f:
+            out[int(d.rsplit('_s', 1)[1])] = float(f)
+    return out or FMAX_OLD.get(n, {})
 
 
 PAT = re.compile(r'\s*(?:(\d+)\s+)?Low = (\d+)\s+High = (\d+)\s+False = (\d+)\s+True = (\d+)')
@@ -162,16 +157,14 @@ for L in (21, 250, 1024):
         clk, s, b = m
         g_cyc = by[(L, 2)]['gema_cycles']
         fs = fmax_seeds(N)
-        best = max(fs, key=lambda k: fs[k][0]) if fs else None
-        fm = fs[best][0] if best else None
+        fm = list(fs.values())
         nc_rows.append(dict(L=L, NC=N, cycles=clk, speedup=g_cyc / clk,
                             ch1_busy=b[0] / clk, ch2_busy=b[1] / clk, busy_max=max(b[0], b[1]) / clk,
                             dram_requests=s[0] + s[1], iit_requests=s[2] + s[3],
-                            fmax_seeds=len(fs),
-                            fmax_best=fm,
-                            fmax_best_seed=best,
-                            fmax_lower_bound=fs[best][1] if best else None,
-                            time_us_best=clk / fm if fm else None))
+                            fmax_seeds=len(fm),
+                            fmax_best=max(fm) if fm else None,
+                            fmax_best_seed=max(fs, key=fs.get) if fs else None,
+                            time_us_best=clk / max(fm) if fm else None))
 with open(os.path.join(ROOT, 'data', 'ncsweep.csv'), 'w', newline='') as fh:
     w = csv.DictWriter(fh, fieldnames=list(nc_rows[0].keys()))
     w.writeheader()
@@ -204,14 +197,28 @@ def f3(x):
 
 # Table: average clock cycles per NT (layout of GEMA+ Table 3: rotated group labels)
 LS = (21, 32, 42, 95, 250, 756, 1024, 1071, 2048, 4096, 4116)
-ROT = '\\multirow{3}{*}{\\rotatebox[origin=c]{90}{\\shortstack{%s}}}'
+ROT = '\\multirow{3}{*}{\\rotatebox[origin=c]{90}{\\scriptsize\\textbf{\\shortstack{%s}}}}'
 t = []
-for key, name in (('fgema_cpnt', 'MCGEMA\\\\(4 cores)'), ('gema_cpnt', 'GEMA\\\\\\cite{sharei2024gema}$^{*}$')):
+# look of the MCGEMA TRETS Table 2: GEMA first, bold labels, thick group/label lines
+for key, name in (('gema_cpnt', 'GEMA \\cite{sharei2024gema}$^{*}$'), ('fgema_cpnt', 'MCGEMA\\\\(4 cores)')):
     for k, E in enumerate((2, 10, 50)):
         lead = (ROT % name) + ' & ' + (ROT % 'Error\\\\Percentage') if k == 0 else ' & '
-        t.append('%s & %d\\%% & %s \\\\ %s' % (lead, E, ' & '.join(f3(by[(L, E)][key]) for L in LS),
-                                         '\\cline{3-14}' if k < 2 else '\\hline'))
-open(os.path.join(ROOT, 'tables', 'tab_cpnt_rows.tex'), 'w').write('\n'.join(t) + '\n')
+        t.append('%s & \\textbf{%d\\%%} & %s \\\\ %s' % (lead, E, ' & '.join(f3(by[(L, E)][key]) for L in LS),
+                                         '\\Xcline{3-3}{1.3pt}\\cline{4-14}' if k < 2 else '\\Xhline{1.3pt}'))
+# revision: the submitted three-core rows stay, struck out (values of the submitted Table 2),
+# between GEMA and the new rows; the new rows are marked \new
+OLD = {2: [2.798, 3.472, 1.965, 1.465, 0.547, 0.358, 0.340],
+       10: [2.794, 3.478, 1.930, 1.458, 0.536, 0.348, 0.330],
+       50: [2.748, 3.423, 1.839, 1.402, 0.486, 0.298, 0.282]}
+oldt = []
+for k, E in enumerate((2, 10, 50)):
+    lead = (ROT % '\\old{MCGEMA}\\\\\\old{(3 cores)}') + ' & ' + (ROT % 'Error\\\\Percentage') if k == 0 else ' & '
+    vals = ['\\old{%s}' % f3(v) for v in OLD[E]] + ['--'] * (len(LS) - len(OLD[E]))
+    oldt.append('%s & \\old{\\textbf{%d\\%%}} & %s \\\\ %s' % (lead, E, ' & '.join(vals),
+                '\\Xcline{3-3}{1.3pt}\\cline{4-14}' if k < 2 else '\\Xhline{1.3pt}'))
+open(os.path.join(ROOT, 'tables', 'tab_cpnt_rows.tex'), 'w').write('\n'.join(t) + '\n')   # clean version
+t = t[:3] + oldt + [re.sub(r'(?<=& )([0-9.]+)(?= )', lambda mm: '\\new{%s}' % mm.group(1), x) for x in t[3:]]
+open(os.path.join(ROOT, 'tables', 'tab_cpnt_rows_rev.tex'), 'w').write('\n'.join(t) + '\n')   # marked version
 
 # Table: speedup per length and error (rotated error label, as above)
 t = []
@@ -220,7 +227,7 @@ for k, E in enumerate((2, 10, 50)):
     t.append('%s & %d\\%% & %s \\\\ %s' % (lead, E, ' & '.join('%.2f' % by[(L, E)]['speedup'] for L in LS),
                                      '\\cline{2-13}' if k < 2 else '\\hline'))
 avg = [statistics.mean(by[(L, E)]['speedup'] for E in (2, 10, 50)) for L in LS]
-t.append('\\multicolumn{2}{|l|}{Average} & %s \\\\' % ' & '.join('%.2f' % a for a in avg))
+t.append('\\multicolumn{2}{l|}{Average} & %s \\\\' % ' & '.join('%.2f' % a for a in avg))
 open(os.path.join(ROOT, 'tables', 'tab_speedup_rows.tex'), 'w').write('\n'.join(t) + '\n')
 
 # Table: core-count sweep (L=1024 and L=21, 2% error)
@@ -229,7 +236,7 @@ for N in range(1, 9):
     r1 = [r for r in nc_rows if r['L'] == 1024 and r['NC'] == N][0]
     r2 = [r for r in nc_rows if r['L'] == 21 and r['NC'] == N][0]
     r3 = [r for r in nc_rows if r['L'] == 250 and r['NC'] == N][0]
-    fm = (('$\\geq$' if r1['fmax_lower_bound'] else '') + '%.1f' % r1['fmax_best']) if r1['fmax_best'] else '--'
+    fm = ('%.1f' % r1['fmax_best']) if r1['fmax_best'] else '--'
     tm = ('%.0f' % r1['time_us_best']) if r1['time_us_best'] else '--'
     t.append('%d & %s & %.2f & %.0f\\%% & %s & %.2f & %.0f\\%% & %s & %.2f & %.0f\\%% & %s & %s \\\\' % (
         N, '{:,}'.format(r2['cycles']), r2['speedup'], 100 * r2['busy_max'],
@@ -253,7 +260,7 @@ cmds = {
     'CycOneCoreTwentyOne': '{:,}'.format([r for r in nc_rows if r['L'] == 21 and r['NC'] == 1][0]['cycles']),
     'CycOneCoreTenTwentyFour': '{:,}'.format([r for r in nc_rows if r['L'] == 1024 and r['NC'] == 1][0]['cycles']),
     'BusyEightTenTwentyFour': '%.0f' % (100 * [r for r in nc_rows if r['L'] == 1024 and r['NC'] == 8][0]['busy_max']),
-    **{'FmaxBest' + w: (('$\\geq$' if r['fmax_lower_bound'] else '') + '%.1f' % r['fmax_best']) for w, n in (('One', 1), ('Two', 2), ('Three', 3), ('Four', 4), ('Five', 5), ('Six', 6), ('Seven', 7), ('Eight', 8))
+    **{'FmaxBest' + w: ('%.1f' % r['fmax_best']) for w, n in (('One', 1), ('Two', 2), ('Three', 3), ('Four', 4), ('Five', 5), ('Six', 6), ('Seven', 7), ('Eight', 8))
        for r in nc_rows if r['L'] == 1024 and r['NC'] == n and r['fmax_best']},
     **{'TimeBest' + w: ('%.0f' % r['time_us_best']) for w, n in (('One', 1), ('Two', 2), ('Three', 3), ('Four', 4), ('Five', 5), ('Six', 6), ('Seven', 7), ('Eight', 8))
        for r in nc_rows if r['L'] == 1024 and r['NC'] == n and r['time_us_best']},
@@ -268,10 +275,10 @@ print('points', len(rows), 'mismatches', mism, [(r['L'], r['E'], r['mismatch_rea
 print('speedup range %.2f-%.2f, mean(main) %s, L21 %.2f, L1024 %.2f' % (min(allspd), max(allspd), cmds['SpdMeanMain'], s21, s1024))
 
 # ---------------------------------------------------------------- comparison table rows (ours)
-RL = (36, 42, 95, 100, 101, 105, 151, 168, 756)
+RL = (36, 42, 95, 100, 101, 105, 151, 168, 756, 1071, 4116)
 with open(os.path.join(ROOT, 'tables', 'tab_sota_ours.tex'), 'w') as fh:
     fh.write('%% generated by scripts/make_data.py -- throughput at 100 MHz, 500 reads per set\n')
     for key, name in (('fgema_mbps', 'NEWMC'), ('gema_mbps', 'GEMAMEAS')):
         for E in (2, 50):
             fh.write('\\newcommand{\\%s%s}{%s}\n' % (name, 'Two' if E == 2 else 'Fifty',
-                     ' & '.join('%.2f' % by[(L, E)][key] for L in RL)))
+                     ' & '.join('\\new{%.2f}' % by[(L, E)][key] for L in RL)))

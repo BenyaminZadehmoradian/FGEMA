@@ -1,13 +1,9 @@
 % Throughput (Mbp/s at 100 MHz) of GEMA and MCGEMA vs read length, 2% error; data/speedup_e2.csv
-% Lengths as evenly spaced categories; * = multiple of K = 21 (see speedup_vs_length.tex).
 \begin{tikzpicture}
-\begin{axis}[gemastyle, cycle list name=gemacycle,
-  symbolic x coords={21,32,42,95,250,756,1024,1071,2048,4096,4116}, xtick=data,
-  xticklabels={21$^{*}$,32,42$^{*}$,95,250,756$^{*}$,1024,1071$^{*}$,2048,4096,4116$^{*}$},
-  enlarge x limits=0.05,
-  xlabel={Read length (NT)}, ylabel={Throughput (Mbp/s)}, ymin=0,
-  scaled y ticks=false, yticklabel style={/pgf/number format/1000 sep={{,}}}]
+\begin{semilogxaxis}[gemastyle, cycle list name=gemacycle,
+  xlabel={Read length (NT)}, ylabel={Throughput (Mbp/s)},
+  xtick={21,42,95,250,756,1024}, xticklabels={21,42,95,250,756,1024}, ymin=0]
 \addplot table [x=L, y=gema_mbps]  {data/speedup_e2.csv};  \addlegendentry{GEMA}
 \addplot table [x=L, y=fgema_mbps] {data/speedup_e2.csv};  \addlegendentry{MCGEMA (4 cores)}
-\end{axis}
+\end{semilogxaxis}
 \end{tikzpicture}

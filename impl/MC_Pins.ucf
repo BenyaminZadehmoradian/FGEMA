@@ -1,3 +1,5 @@
+# MC_Pins.ucf (fgema-doc) pins + clock, with the per-channel placement regions of review_fmaxnc ucf/nc4_ch.ucf (instance paths renamed core/ -> Top/)
+# review_fgema_combo/fmax (2026-12-05): IOSTANDARD lines regenerated for the current MC_Top port names; clock, PERIOD and regions unchanged.
 # MC_Pins.ucf -- the exact constraint file of the reported 100 MHz FGEMA build
 # (NC=4, MAP seed 3): one 10 ns clock period, the clock on a clock-capable pin,
 # LVCMOS18 on every pin (no other pin placement: there is no board), and two
@@ -7,47 +9,45 @@ NET "Clk" TNM_NET = "TN_Clk";
 TIMESPEC TS_Clk = PERIOD "TN_Clk" 10.0 ns HIGH 50 %;
 NET "Clk" LOC = "AD23";   # IO_L12P_T1_MRCC_12
 NET "Clk" IOSTANDARD = LVCMOS18;
+# IOSTANDARD for every MC_Pins port (review_fgema_combo/fmax: current MC_Top port names)
 NET "Reset" IOSTANDARD = LVCMOS18;
 NET "NumOfReads<*>" IOSTANDARD = LVCMOS18;
 NET "NumOfChunks<*>" IOSTANDARD = LVCMOS18;
 NET "NInvalidBits<*>" IOSTANDARD = LVCMOS18;
+NET "N<*>" IOSTANDARD = LVCMOS18;
+NET "InputDataReady" IOSTANDARD = LVCMOS18;
+NET "InputData<*>" IOSTANDARD = LVCMOS18;
+NET "InputDataReceived" IOSTANDARD = LVCMOS18;
 NET "CfgValid" IOSTANDARD = LVCMOS18;
 NET "CfgReady" IOSTANDARD = LVCMOS18;
 NET "ConfigError" IOSTANDARD = LVCMOS18;
-NET "ErrorAck" IOSTANDARD = LVCMOS18;
-NET "FillValid" IOSTANDARD = LVCMOS18;
-NET "FillData<*>" IOSTANDARD = LVCMOS18;
-NET "FillReady" IOSTANDARD = LVCMOS18;
-NET "ResultCore<*>" IOSTANDARD = LVCMOS18;
-NET "ResultChunks<*>" IOSTANDARD = LVCMOS18;
-NET "ResultLow<*>" IOSTANDARD = LVCMOS18;
-NET "ResultHigh<*>" IOSTANDARD = LVCMOS18;
-NET "ResultTrue" IOSTANDARD = LVCMOS18;
-NET "ResultFalse" IOSTANDARD = LVCMOS18;
+NET "ChunkCounter<*>" IOSTANDARD = LVCMOS18;
+NET "OutLow<*>" IOSTANDARD = LVCMOS18;
+NET "OutHigh<*>" IOSTANDARD = LVCMOS18;
+NET "True" IOSTANDARD = LVCMOS18;
+NET "False" IOSTANDARD = LVCMOS18;
 NET "ResultValid" IOSTANDARD = LVCMOS18;
 NET "ResultReady" IOSTANDARD = LVCMOS18;
 NET "ResultId<*>" IOSTANDARD = LVCMOS18;
 NET "Burst_L" IOSTANDARD = LVCMOS18;
 NET "BurstEnd_L" IOSTANDARD = LVCMOS18;
-NET "FirstWord_L" IOSTANDARD = LVCMOS18;
 NET "Burst_H" IOSTANDARD = LVCMOS18;
 NET "BurstEnd_H" IOSTANDARD = LVCMOS18;
-NET "FirstWord_H" IOSTANDARD = LVCMOS18;
-NET "GenomeAddress_L<*>" IOSTANDARD = LVCMOS18;
-NET "GenomeRead_L" IOSTANDARD = LVCMOS18;
-NET "GenomeData_L<*>" IOSTANDARD = LVCMOS18;
-NET "GenomeReady_L" IOSTANDARD = LVCMOS18;
-NET "GenomeAddress_H<*>" IOSTANDARD = LVCMOS18;
-NET "GenomeRead_H" IOSTANDARD = LVCMOS18;
-NET "GenomeData_H<*>" IOSTANDARD = LVCMOS18;
-NET "GenomeReady_H" IOSTANDARD = LVCMOS18;
-NET "TIAddress_L<*>" IOSTANDARD = LVCMOS18;
-NET "TIRead_L" IOSTANDARD = LVCMOS18;
-NET "TIData_L<*>" IOSTANDARD = LVCMOS18;
+NET "Address_L<*>" IOSTANDARD = LVCMOS18;
+NET "Read_L" IOSTANDARD = LVCMOS18;
+NET "MemData_L<*>" IOSTANDARD = LVCMOS18;
+NET "Ready_L" IOSTANDARD = LVCMOS18;
+NET "Address_H<*>" IOSTANDARD = LVCMOS18;
+NET "Read_H" IOSTANDARD = LVCMOS18;
+NET "MemData_H<*>" IOSTANDARD = LVCMOS18;
+NET "Ready_H" IOSTANDARD = LVCMOS18;
+NET "TIAddressReg_L<*>" IOSTANDARD = LVCMOS18;
+NET "ReadTI_L" IOSTANDARD = LVCMOS18;
+NET "TransformedIndex_L<*>" IOSTANDARD = LVCMOS18;
 NET "TIReady_L" IOSTANDARD = LVCMOS18;
-NET "TIAddress_H<*>" IOSTANDARD = LVCMOS18;
-NET "TIRead_H" IOSTANDARD = LVCMOS18;
-NET "TIData_H<*>" IOSTANDARD = LVCMOS18;
+NET "TIAddressReg_H<*>" IOSTANDARD = LVCMOS18;
+NET "ReadTI_H" IOSTANDARD = LVCMOS18;
+NET "TransformedIndex_H<*>" IOSTANDARD = LVCMOS18;
 NET "TIReady_H" IOSTANDARD = LVCMOS18;
 
 INST "Top/cores[0].core" AREA_GROUP = "AG_slot0";
@@ -62,3 +62,5 @@ AREA_GROUP "AG_slot1" RANGE = SLICE_X36Y175:SLICE_X161Y349;
 AREA_GROUP "AG_slot1" RANGE = DSP48_X0Y70:DSP48_X10Y139;
 AREA_GROUP "AG_slot1" RANGE = RAMB36_X0Y35:RAMB36_X9Y69;
 AREA_GROUP "AG_slot1" RANGE = RAMB18_X0Y70:RAMB18_X9Y139;
+# MC_Top Done output (GEMA name) on a pin, as in the reported runs
+NET "Done" IOSTANDARD = LVCMOS18;

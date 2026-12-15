@@ -24,7 +24,17 @@
 //                 Invariant: WriteSlot != ReadSlot => slot ReadSlot is complete.
 //                 Ready = complete[ReadSlot], WriteReady = !complete[WriteSlot].
 //
-//                 Ready means a COMPLETE read; nothing partial is handed over.
+//                 Study review_fgema_onechunk variant c (2026-12-05): CUT-THROUGH.
+//                 A chunk is handed over as soon as it is in (ReadPointer <
+//                 ReadCount); the core does not wait for the whole read. Ready =
+//                 the read slot has at least one chunk. A core can leave a read
+//                 (Finish) before its last chunks have arrived; that release sets
+//                 Discard: the slot keeps counting the late chunks (never shown
+//                 to the core) and is freed on the read's last beat, so they are
+//                 not taken for the next read. ReadId is stamped on every beat
+//                 (WriteId is constant within a read), so it is valid before the
+//                 read is complete.
+//                 (Old rule, variant a:) Ready means a COMPLETE read; nothing partial is handed over.
 //                 Only ReleaseRead frees a slot (GEMA leaves a read early on
 //                 NotFound, MemoryRangeViolation and Zero, so "last chunk read"
 //                 is not "read finished"; freeing on the last chunk let the next
@@ -38,7 +48,7 @@
 //                 (CfgValid & CfgReady), and the verdict is latched. Zero length
 //                 (would read as complete at once) and length > DEPTH (no entry
 //                 for the tail; measured wrong results / stalls) are rejected:
-//                 CfgError + CfgErrorCode (1 zero, 2 too long), WriteReady held
+//                 CfgError, WriteReady held
 //                 low. A length is taken only while the buffer is quiescent
 //                 (both counts zero), so it never changes under the pointers.
 //
@@ -87,8 +97,7 @@ module MC_Buffer
 	  output                    Ready,
 	  input                     CfgValid,
 	  output                    CfgReady,
-	  output reg                CfgError,
-	  output reg [1:0]          CfgErrorCode
+	  output reg                CfgError
     );
 
 localparam CFG_OK        = 2'b00;
@@ -109,6 +118,7 @@ reg                ReadSlot;
 reg [AW-1:0]       ReadPointer;
 reg [CW-1:0]       CfgChunks;
 reg                CfgDone;
+reg                Discard;
 
 wire               CfgZero;
 wire               CfgOver;
@@ -125,7 +135,8 @@ wire [AW-1:0]      Remaining;
 wire               LastBeat;
 wire [AW-1:0]      NumTake;
 wire               Fill;
-wire               ReleaseW;
+wire               PartRel;
+wire               Avail;
 wire               Drain;
 wire [FEEDW*DW-1:0] ReadRow;
 wire [AW-1:0]      ReadLane;
@@ -152,21 +163,22 @@ assign Remaining = Need - WriteCount;
 assign LastBeat  = (Remaining <= FEEDW);
 assign NumTake   = LastBeat ? Remaining : FEEDW;
 
-// a release with nothing complete (WriteSlot == ReadSlot) also hits the slot
-// being filled and wins over the write, so no stray chunk is left behind
-assign ReleaseW = ReleaseRead && (WriteSlot == ReadSlot);
-assign Fill     = Take && !ReleaseW;
-assign Drain    = ReadComplete && ReadEnable && (ReadPointer < Need);
+// a release of a read whose chunks are still arriving (then WriteSlot == ReadSlot)
+assign PartRel  = ReleaseRead && !ReadComplete;
+assign Fill     = Take;
+// a chunk is shown as soon as it is in, never from a slot being discarded
+assign Avail    = CfgDone && !Discard && (ReadPointer < ReadCount);
+assign Drain    = Avail && ReadEnable;
 
 assign WriteReady = CfgDone & ~WriteComplete;
 assign WriteLast  = Take && LastBeat;
-assign Ready      = ReadComplete;
-assign ReadValid  = ReadComplete && (ReadPointer < Need);
+assign Ready      = CfgDone && !Discard && (ReadCount != {AW{1'b0}});
+assign ReadValid  = Avail;
 assign ReadRow    = ReadSlot ? SlotMem1[ReadPointer >> FL] : SlotMem0[ReadPointer >> FL];
 assign ReadLane   = ReadPointer & (FEEDW - 1);
 assign ReadData   = ReadRow[ReadLane*DW +: DW];
 assign ReadId     = ReadSlot ? SlotId1 : SlotId0;
-assign Done       = ReadComplete && ReadEnable && (ReadPointer == Need - 1'b1);
+assign Done       = Avail && ReadEnable && (ReadPointer == Need - 1'b1);
 
 // ---- configuration ----
 always @ (posedge Clk, posedge Reset) begin
@@ -188,17 +200,6 @@ else if(CfgAccept)
 	CfgError <= (CfgVerdict != CFG_OK);
 else
 	CfgError <= CfgError;
-
-end
-
-always @ (posedge Clk, posedge Reset) begin
-
-if(Reset)
-	CfgErrorCode <= CFG_OK;
-else if(CfgAccept)
-	CfgErrorCode <= CfgVerdict;
-else
-	CfgErrorCode <= CfgErrorCode;
 
 end
 
@@ -233,7 +234,7 @@ always @ (posedge Clk, posedge Reset) begin
 
 if(Reset)
 	SlotId0 <= {IDW{1'b0}};
-else if(Fill && LastBeat && !WriteSlot)
+else if(Fill && !WriteSlot)
 	SlotId0 <= WriteId;
 else
 	SlotId0 <= SlotId0;
@@ -244,7 +245,7 @@ always @ (posedge Clk, posedge Reset) begin
 
 if(Reset)
 	SlotId1 <= {IDW{1'b0}};
-else if(Fill && LastBeat && WriteSlot)
+else if(Fill && WriteSlot)
 	SlotId1 <= WriteId;
 else
 	SlotId1 <= SlotId1;
@@ -256,7 +257,9 @@ always @ (posedge Clk, posedge Reset) begin
 
 if(Reset)
 	Count0 <= {AW{1'b0}};
-else if(ReleaseRead && !ReadSlot)
+else if(ReleaseRead && ReadComplete && !ReadSlot)
+	Count0 <= {AW{1'b0}};
+else if(Fill && !WriteSlot && LastBeat && (Discard || PartRel))
 	Count0 <= {AW{1'b0}};
 else if(Fill && !WriteSlot)
 	Count0 <= WriteCount + NumTake;
@@ -269,7 +272,9 @@ always @ (posedge Clk, posedge Reset) begin
 
 if(Reset)
 	Count1 <= {AW{1'b0}};
-else if(ReleaseRead && ReadSlot)
+else if(ReleaseRead && ReadComplete && ReadSlot)
+	Count1 <= {AW{1'b0}};
+else if(Fill && WriteSlot && LastBeat && (Discard || PartRel))
 	Count1 <= {AW{1'b0}};
 else if(Fill && WriteSlot)
 	Count1 <= WriteCount + NumTake;
@@ -278,12 +283,26 @@ else
 
 end
 
+// ---- discard: the core left a read before all its chunks arrived ----
+always @ (posedge Clk, posedge Reset) begin
+
+if(Reset)
+	Discard <= 1'b0;
+else if(Fill && LastBeat)
+	Discard <= 1'b0;
+else if(PartRel)
+	Discard <= 1'b1;
+else
+	Discard <= Discard;
+
+end
+
 // ---- slot pointers ----
 always @ (posedge Clk, posedge Reset) begin
 
 if(Reset)
 	WriteSlot <= 1'b0;
-else if(Fill && LastBeat)
+else if(Fill && LastBeat && !Discard && !PartRel)
 	WriteSlot <= ~WriteSlot;
 else
 	WriteSlot <= WriteSlot;

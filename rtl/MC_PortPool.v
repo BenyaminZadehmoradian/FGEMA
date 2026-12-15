@@ -29,32 +29,28 @@
 //                 The merged word is held after Ready (GEMA writes MemData into
 //                 a BRAM after the edge): on the landing edge the live word,
 //                 then MergeData until the high lane's next own Ready.
-//                 ANSCHK: 1 = the merged answer is recognised by comparing the
-//                 answered address with the one held; 0 = trust the port's
-//                 per-requester Ready (sound: one request in flight per
-//                 requester; removes a wide mux and compare from the longest
-//                 path).
-//                 REQREG: 1 = one register stage on the request side (address,
-//                 strobe, Burst, BurstEnd of both lanes); answers are not
-//                 delayed. Protocol-safe because a core never strobes again
-//                 before its Ready. Measured +9.4% cycles at NC=8, kept off.
-//                 XDISPATCH: 1 = cross-channel dispatch. Each requester keeps
-//                 its home channel (home first) and is offered to the other
-//                 channel one cycle later from a register only if home did not
-//                 grant it (steal late). Exclusive: channel A arbitrates first,
-//                 channel B (EXCLUDE) avoids A's grant and what A owns, A
-//                 avoids what B owns, and a latched copy in the losing port is
-//                 cancelled, so a request reaches DRAM exactly once. Owned:
+//                 The merged answer is recognised by the low lane's Ready alone
+//                 (sound: one request in flight per requester).
+//                 XDISPATCH: 1 = cross-channel dispatch. A free strobe goes to
+//                 its home channel, or straight to the other one when home
+//                 cannot issue on this edge and the other can; if the channel
+//                 it went to does not grant it, it is offered to the other
+//                 channel one cycle later from a register (steal late).
+//                 Exclusive: channel B (EXCLUDE) avoids what A owns and every
+//                 requester A could grant on this edge (from registered state
+//                 only, so B does not wait for A's arbitration), A avoids what
+//                 B owns, and a latched copy in the losing port is cancelled,
+//                 so a request reaches DRAM exactly once. Owned:
 //                 set on a grant, cleared on its answer. Affinity: after a
 //                 grant with BurstEnd = 0 the following Burst = 1 words go only
 //                 to that channel until a BurstEnd = 1 word is granted; a high
 //                 lane folded into the low lane inherits its channel. The
 //                 answer comes from the channel that served it and is held
 //                 from that channel (FromB) until the next one.
-//                 LOOKAHEAD: 1 = the L/H compare no longer feeds the grant: an
-//                 unfolded high-lane strobe is offered one cycle later from a
-//                 register (+1 cycle per unmerged high-lane request; merged
-//                 pairs cost nothing).
+//                 Removed 2026-11-29 (NC=3/4/5, L=101..4096, no gain anywhere):
+//                 the answer-address compare ANSCHK (no clock effect), the
+//                 request register REQREG (+3,311..+12,998 clocks) and the
+//                 registered high-lane offer LOOKAHEAD (+56..+1,435 clocks).
 //
 // Dependencies:   MC_Port, MC_Mux
 //
@@ -67,10 +63,7 @@ module MC_PortPool
 	#(parameter N         = 4,
 	  parameter AW        = 25,
 	  parameter DW        = 66,
-	  parameter ANSCHK    = 1,
-	  parameter REQREG    = 0,
-	  parameter XDISPATCH = 0,
-	  parameter LOOKAHEAD = 0)
+	  parameter XDISPATCH = 0)
 	 (input                 Clk,
 	  input                 Reset,
 	  input      [N*AW-1:0] Address_L,
@@ -89,30 +82,18 @@ module MC_PortPool
 	  output                Read_A,
 	  output                Burst_A,
 	  output                BurstEnd_A,
-	  output                FirstWord_A,
 	  input                 Ready_A,
 	  input      [DW-1:0]   Data_A,
 	  output     [AW-1:0]   Address_B,
 	  output                Read_B,
 	  output                Burst_B,
 	  output                BurstEnd_B,
-	  output                FirstWord_B,
 	  input                 Ready_B,
 	  input      [DW-1:0]   Data_B,
 	  output     [N-1:0]    Merged
     );
 
 localparam R = 2*N;                // requesters per channel port (2g = low lane, 2g+1 = high lane)
-
-// the request side as the pool sees it (registered when REQREG = 1)
-wire [N*AW-1:0] PoolAddress_L;
-wire [N-1:0]    PoolRead_L;
-wire [N-1:0]    PoolBurst_L;
-wire [N-1:0]    PoolBurstEnd_L;
-wire [N*AW-1:0] PoolAddress_H;
-wire [N-1:0]    PoolRead_H;
-wire [N-1:0]    PoolBurst_H;
-wire [N-1:0]    PoolBurstEnd_H;
 
 // per-requester request vectors as each channel port sees them
 wire [R*AW-1:0] ReqAddress_A;
@@ -129,78 +110,14 @@ wire [R*DW-1:0] ReqData_A;
 wire [R*DW-1:0] ReqData_B;
 wire [R-1:0]    Grant_A;
 wire [R-1:0]    Grant_B;
-wire [AW-1:0]   AnswerAddress_A;
-wire [AW-1:0]   AnswerAddress_B;
 // XDISPATCH: which requester has a request in flight on which channel
 wire [R-1:0]    Owned_A;
 wire [R-1:0]    Owned_B;
-
-generate
-	if (REQREG != 0) begin : RequestRegister
-
-		reg [N*AW-1:0] Address_L_Q;
-		reg [N-1:0]    Read_L_Q;
-		reg [N-1:0]    Burst_L_Q;
-		reg [N-1:0]    BurstEnd_L_Q;
-		reg [N*AW-1:0] Address_H_Q;
-		reg [N-1:0]    Read_H_Q;
-		reg [N-1:0]    Burst_H_Q;
-		reg [N-1:0]    BurstEnd_H_Q;
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset) begin
-			Address_L_Q  <= {(N*AW){1'b0}};
-			Read_L_Q     <= {N{1'b0}};
-			Burst_L_Q    <= {N{1'b0}};
-			BurstEnd_L_Q <= {N{1'b0}};
-		end
-		else begin
-			Address_L_Q  <= Address_L;
-			Read_L_Q     <= Read_L;
-			Burst_L_Q    <= Burst_L;
-			BurstEnd_L_Q <= BurstEnd_L;
-		end
-
-		end
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset) begin
-			Address_H_Q  <= {(N*AW){1'b0}};
-			Read_H_Q     <= {N{1'b0}};
-			Burst_H_Q    <= {N{1'b0}};
-			BurstEnd_H_Q <= {N{1'b0}};
-		end
-		else begin
-			Address_H_Q  <= Address_H;
-			Read_H_Q     <= Read_H;
-			Burst_H_Q    <= Burst_H;
-			BurstEnd_H_Q <= BurstEnd_H;
-		end
-
-		end
-
-		assign PoolAddress_L  = Address_L_Q;
-		assign PoolRead_L     = Read_L_Q;
-		assign PoolBurst_L    = Burst_L_Q;
-		assign PoolBurstEnd_L = BurstEnd_L_Q;
-		assign PoolAddress_H  = Address_H_Q;
-		assign PoolRead_H     = Read_H_Q;
-		assign PoolBurst_H    = Burst_H_Q;
-		assign PoolBurstEnd_H = BurstEnd_H_Q;
-	end
-	else begin : NoRequestRegister
-		assign PoolAddress_L  = Address_L;
-		assign PoolRead_L     = Read_L;
-		assign PoolBurst_L    = Burst_L;
-		assign PoolBurstEnd_L = BurstEnd_L;
-		assign PoolAddress_H  = Address_H;
-		assign PoolRead_H     = Read_H;
-		assign PoolBurst_H    = Burst_H;
-		assign PoolBurstEnd_H = BurstEnd_H;
-	end
-endgenerate
+// what channel A could grant this edge, from registers only
+wire [R-1:0]    StealOffer_A;       // the late copies offered to channel A (registered)
+wire [R-1:0]    Waiting_A;          // latched in channel A, not yet issued
+wire            CanIssue_A;
+wire            CanIssue_B;
 
 genvar gi;
 generate
@@ -210,12 +127,10 @@ generate
 		localparam integer RH    = 2*gi + 1;    // high lane requester
 		localparam integer SPLIT = (N + 1) / 2; // first core on channel B
 		localparam integer ONA   = (gi < SPLIT) ? 1 : 0;
-		localparam integer CHK   = (ANSCHK != 0) ? 1 : 0;
 
 		reg           FromB_L;          // the lane's last answer came from channel B
 		reg           FromB_H;
 		reg           MergePending;     // the high lane is folded into the low lane's request
-		reg  [AW-1:0] MergeAddress;
 		reg           MergeValid;       // MergeData holds the high lane's word
 		reg  [DW-1:0] MergeData;
 
@@ -224,19 +139,14 @@ generate
 		wire          LaneReady_H;
 		wire [DW-1:0] LaneData_L;
 		wire [DW-1:0] LaneData_H;
-		wire [AW-1:0] AnswerAddress;
 		wire          MergeDone;        // the merged answer lands this edge
 		wire          Accept;
 		wire          Offer_H;
-		wire          OfferRead_H;      // the high lane's request as the ports see it
-		wire [AW-1:0] OfferAddress_H;
-		wire          OfferBurst_H;
-		wire          OfferBurstEnd_H;
 
-		assign Same = PoolRead_L[gi] & PoolRead_H[gi]
-		            & (PoolAddress_L[gi*AW +: AW] == PoolAddress_H[gi*AW +: AW])
-		            & (PoolBurst_L[gi]    == PoolBurst_H[gi])
-		            & (PoolBurstEnd_L[gi] == PoolBurstEnd_H[gi]);
+		assign Same = Read_L[gi] & Read_H[gi]
+		            & (Address_L[gi*AW +: AW] == Address_H[gi*AW +: AW])
+		            & (Burst_L[gi]    == Burst_H[gi])
+		            & (BurstEnd_L[gi] == BurstEnd_H[gi]);
 
 		// where this core's answers come from (XDISPATCH: either channel, never both)
 		assign LaneReady_L = (XDISPATCH != 0) ? (ReqReady_A[RL] | ReqReady_B[RL])
@@ -253,15 +163,13 @@ generate
 		                    : ReqReady_B[RH] ? ReqData_B[RH*DW +: DW]
 		                    : FromB_H        ? ReqData_B[RH*DW +: DW] : ReqData_A[RH*DW +: DW])
 		                   : (ONA ? ReqData_A[RH*DW +: DW] : ReqData_B[RH*DW +: DW]);
-		assign AnswerAddress = (XDISPATCH != 0) ? (ReqReady_B[RL] ? AnswerAddress_B : AnswerAddress_A)
-		                     : (ONA ? AnswerAddress_A : AnswerAddress_B);
 
-		assign MergeDone = MergePending & LaneReady_L & ((CHK == 0) | (AnswerAddress == MergeAddress));
+		assign MergeDone = MergePending & LaneReady_L;
 		// BACK-TO-BACK MERGES: a new pair is accepted on the edge the last one completes
 		assign Accept    = Same & (~MergePending | MergeDone);
 		// the high lane is withheld while its word is fetched for it, but not on
 		// the edge that fetch completes
-		assign Offer_H   = PoolRead_H[gi] & ~(Accept | (MergePending & ~MergeDone));
+		assign Offer_H   = Read_H[gi] & ~(Accept | (MergePending & ~MergeDone));
 
 		always @ (posedge Clk, posedge Reset) begin
 
@@ -305,17 +213,6 @@ generate
 		always @ (posedge Clk, posedge Reset) begin
 
 		if(Reset)
-			MergeAddress <= {AW{1'b0}};
-		else if(Accept)
-			MergeAddress <= PoolAddress_L[gi*AW +: AW];
-		else
-			MergeAddress <= MergeAddress;
-
-		end
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
 			MergeValid <= 1'b0;
 		else if(MergeDone)
 			MergeValid <= 1'b1;
@@ -337,56 +234,6 @@ generate
 
 		end
 
-		if (LOOKAHEAD != 0) begin : LookAhead
-
-			// the fold decision only loads registers; an unfolded high-lane
-			// strobe is offered one cycle later from here
-			reg          LookRead_H;
-			reg [AW-1:0] LookAddress_H;
-			reg          LookBurst_H;
-			reg          LookBurstEnd_H;
-
-			always @ (posedge Clk, posedge Reset) begin
-
-			if(Reset)
-				LookRead_H <= 1'b0;
-			else
-				LookRead_H <= Offer_H;
-
-			end
-
-			always @ (posedge Clk, posedge Reset) begin
-
-			if(Reset) begin
-				LookAddress_H  <= {AW{1'b0}};
-				LookBurst_H    <= 1'b0;
-				LookBurstEnd_H <= 1'b0;
-			end
-			else if(PoolRead_H[gi]) begin
-				LookAddress_H  <= PoolAddress_H[gi*AW +: AW];
-				LookBurst_H    <= PoolBurst_H[gi];
-				LookBurstEnd_H <= PoolBurstEnd_H[gi];
-			end
-			else begin
-				LookAddress_H  <= LookAddress_H;
-				LookBurst_H    <= LookBurst_H;
-				LookBurstEnd_H <= LookBurstEnd_H;
-			end
-
-			end
-
-			assign OfferRead_H     = LookRead_H;
-			assign OfferAddress_H  = LookAddress_H;
-			assign OfferBurst_H    = LookBurst_H;
-			assign OfferBurstEnd_H = LookBurstEnd_H;
-		end
-		else begin : NoLookAhead
-			assign OfferRead_H     = Offer_H;
-			assign OfferAddress_H  = PoolAddress_H[gi*AW +: AW];
-			assign OfferBurst_H    = PoolBurst_H[gi];
-			assign OfferBurstEnd_H = PoolBurstEnd_H[gi];
-		end
-
 		if (XDISPATCH != 0) begin : CrossDispatch
 
 			reg          OwnA_L;            // in flight on channel A / B
@@ -397,7 +244,7 @@ generate
 			reg          GroupOnB_L;        // ... on channel B (else A)
 			reg          GroupOpen_H;
 			reg          GroupOnB_H;
-			reg          StealRead_L;       // the late copy offered to the non-home channel
+			reg          StealRead_L;       // the late copy offered to the other channel
 			reg [AW-1:0] StealAddress_L;
 			reg          StealBurst_L;
 			reg          StealBurstEnd_L;
@@ -413,8 +260,8 @@ generate
 			wire         Inherit_H;
 			wire         Bound_L;
 			wire         Bound_H;
-			wire         HomeGrant_L;
-			wire         HomeGrant_H;
+			wire         SentGrant_L;
+			wire         SentGrant_H;
 			wire         ToA_L;
 			wire         ToB_L;
 			wire         ToA_H;
@@ -423,6 +270,10 @@ generate
 			wire         StealToB_L;
 			wire         StealToA_H;
 			wire         StealToB_H;
+			wire         SendA_L;           // where the live strobe goes (1 = channel A)
+			wire         SendA_H;
+			reg          StealOnA_L;        // the late copy goes to the channel the strobe did not
+			reg          StealOnA_H;
 
 			assign GrantA_L    = Grant_A[RL];
 			assign GrantB_L    = Grant_B[RL];
@@ -432,18 +283,47 @@ generate
 			// the high lane's group continues on that channel
 			assign Inherit_H   = (Accept | (MergePending & ~MergeDone)) & (GrantA_L | GrantB_L);
 			// a Burst = 1 word of an open group may go only where its group is
-			assign Bound_L     = PoolBurst_L[gi] & GroupOpen_L;
-			assign Bound_H     = OfferBurst_H    & GroupOpen_H;
-			assign HomeGrant_L = ONA ? GrantA_L : GrantB_L;
-			assign HomeGrant_H = ONA ? GrantA_H : GrantB_H;
-			assign ToA_L       = Bound_L ? ~GroupOnB_L : (ONA != 0);
-			assign ToB_L       = Bound_L ?  GroupOnB_L : (ONA == 0);
-			assign ToA_H       = Bound_H ? ~GroupOnB_H : (ONA != 0);
-			assign ToB_H       = Bound_H ?  GroupOnB_H : (ONA == 0);
-			assign StealToA_L  = StealRead_L & (ONA == 0);
-			assign StealToB_L  = StealRead_L & (ONA != 0);
-			assign StealToA_H  = StealRead_H & (ONA == 0);
-			assign StealToB_H  = StealRead_H & (ONA != 0);
+			assign Bound_L     = Burst_L[gi] & GroupOpen_L;
+			assign Bound_H     = Burst_H[gi]    & GroupOpen_H;
+			// a free strobe goes to its home channel, or straight to the other one when
+			// home cannot issue on this edge and the other can (study review_fgema_poolbal,
+			// 2026-12-02: -0.4 .. -1.8 % clocks at NC=3/4/5, L=1024)
+			assign SendA_L     = Bound_L ? ~GroupOnB_L
+			                   : (ONA != 0) ? ~(~CanIssue_A & CanIssue_B) : (CanIssue_A & ~CanIssue_B);
+			assign SendA_H     = Bound_H ? ~GroupOnB_H
+			                   : (ONA != 0) ? ~(~CanIssue_A & CanIssue_B) : (CanIssue_A & ~CanIssue_B);
+			assign SentGrant_L = SendA_L ? GrantA_L : GrantB_L;
+			assign SentGrant_H = SendA_H ? GrantA_H : GrantB_H;
+			assign ToA_L       =  SendA_L;
+			assign ToB_L       = ~SendA_L;
+			assign ToA_H       =  SendA_H;
+			assign ToB_H       = ~SendA_H;
+			assign StealToA_L  = StealRead_L &  StealOnA_L;
+			assign StealToB_L  = StealRead_L & ~StealOnA_L;
+			assign StealToA_H  = StealRead_H &  StealOnA_H;
+			assign StealToB_H  = StealRead_H & ~StealOnA_H;
+
+			always @ (posedge Clk, posedge Reset) begin
+
+			if(Reset)
+				StealOnA_L <= 1'b0;
+			else if(Read_L[gi])
+				StealOnA_L <= ~SendA_L;
+			else
+				StealOnA_L <= StealOnA_L;
+
+			end
+
+			always @ (posedge Clk, posedge Reset) begin
+
+			if(Reset)
+				StealOnA_H <= 1'b0;
+			else if(Offer_H)
+				StealOnA_H <= ~SendA_H;
+			else
+				StealOnA_H <= StealOnA_H;
+
+			end
 
 			always @ (posedge Clk, posedge Reset) begin
 
@@ -543,14 +423,14 @@ generate
 
 			end
 
-			// steal offer: a free (not group-bound) strobe that its home
-			// channel did not grant on its own edge
+			// steal offer: a free (not group-bound) strobe that the channel it
+			// went to did not grant on its own edge
 			always @ (posedge Clk, posedge Reset) begin
 
 			if(Reset)
 				StealRead_L <= 1'b0;
 			else
-				StealRead_L <= PoolRead_L[gi] & ~Bound_L & ~HomeGrant_L;
+				StealRead_L <= Read_L[gi] & ~Bound_L & ~SentGrant_L;
 
 			end
 
@@ -559,7 +439,7 @@ generate
 			if(Reset)
 				StealRead_H <= 1'b0;
 			else
-				StealRead_H <= OfferRead_H & ~Bound_H & ~HomeGrant_H;
+				StealRead_H <= Offer_H & ~Bound_H & ~SentGrant_H;
 
 			end
 
@@ -570,10 +450,10 @@ generate
 				StealBurst_L    <= 1'b0;
 				StealBurstEnd_L <= 1'b0;
 			end
-			else if(PoolRead_L[gi]) begin
-				StealAddress_L  <= PoolAddress_L[gi*AW +: AW];
-				StealBurst_L    <= PoolBurst_L[gi];
-				StealBurstEnd_L <= PoolBurstEnd_L[gi];
+			else if(Read_L[gi]) begin
+				StealAddress_L  <= Address_L[gi*AW +: AW];
+				StealBurst_L    <= Burst_L[gi];
+				StealBurstEnd_L <= BurstEnd_L[gi];
 			end
 			else begin
 				StealAddress_L  <= StealAddress_L;
@@ -590,10 +470,10 @@ generate
 				StealBurst_H    <= 1'b0;
 				StealBurstEnd_H <= 1'b0;
 			end
-			else if(OfferRead_H) begin
-				StealAddress_H  <= OfferAddress_H;
-				StealBurst_H    <= OfferBurst_H;
-				StealBurstEnd_H <= OfferBurstEnd_H;
+			else if(Offer_H) begin
+				StealAddress_H  <= Address_H[gi*AW +: AW];
+				StealBurst_H    <= Burst_H[gi];
+				StealBurstEnd_H <= BurstEnd_H[gi];
 			end
 			else begin
 				StealAddress_H  <= StealAddress_H;
@@ -607,47 +487,51 @@ generate
 			assign Owned_B[RL] = OwnB_L;
 			assign Owned_A[RH] = OwnA_H;
 			assign Owned_B[RH] = OwnB_H;
+			assign StealOffer_A[RL] = StealToA_L;
+			assign StealOffer_A[RH] = StealToA_H;
 
 			// live strobe: to its group's channel if bound, otherwise home;
 			// the late copy: to the non-home channel
-			assign ReqRead_A[RL] = (PoolRead_L[gi] & ToA_L) | StealToA_L;
-			assign ReqRead_B[RL] = (PoolRead_L[gi] & ToB_L) | StealToB_L;
-			assign ReqRead_A[RH] = (OfferRead_H    & ToA_H) | StealToA_H;
-			assign ReqRead_B[RH] = (OfferRead_H    & ToB_H) | StealToB_H;
-			assign ReqAddress_A[RL*AW +: AW] = StealToA_L ? StealAddress_L : PoolAddress_L[gi*AW +: AW];
-			assign ReqAddress_B[RL*AW +: AW] = StealToB_L ? StealAddress_L : PoolAddress_L[gi*AW +: AW];
-			assign ReqAddress_A[RH*AW +: AW] = StealToA_H ? StealAddress_H : OfferAddress_H;
-			assign ReqAddress_B[RH*AW +: AW] = StealToB_H ? StealAddress_H : OfferAddress_H;
-			assign ReqBurst_A[RL]    = StealToA_L ? StealBurst_L    : PoolBurst_L[gi];
-			assign ReqBurst_B[RL]    = StealToB_L ? StealBurst_L    : PoolBurst_L[gi];
-			assign ReqBurst_A[RH]    = StealToA_H ? StealBurst_H    : OfferBurst_H;
-			assign ReqBurst_B[RH]    = StealToB_H ? StealBurst_H    : OfferBurst_H;
-			assign ReqBurstEnd_A[RL] = StealToA_L ? StealBurstEnd_L : PoolBurstEnd_L[gi];
-			assign ReqBurstEnd_B[RL] = StealToB_L ? StealBurstEnd_L : PoolBurstEnd_L[gi];
-			assign ReqBurstEnd_A[RH] = StealToA_H ? StealBurstEnd_H : OfferBurstEnd_H;
-			assign ReqBurstEnd_B[RH] = StealToB_H ? StealBurstEnd_H : OfferBurstEnd_H;
+			assign ReqRead_A[RL] = (Read_L[gi] & ToA_L) | StealToA_L;
+			assign ReqRead_B[RL] = (Read_L[gi] & ToB_L) | StealToB_L;
+			assign ReqRead_A[RH] = (Offer_H    & ToA_H) | StealToA_H;
+			assign ReqRead_B[RH] = (Offer_H    & ToB_H) | StealToB_H;
+			assign ReqAddress_A[RL*AW +: AW] = StealToA_L ? StealAddress_L : Address_L[gi*AW +: AW];
+			assign ReqAddress_B[RL*AW +: AW] = StealToB_L ? StealAddress_L : Address_L[gi*AW +: AW];
+			assign ReqAddress_A[RH*AW +: AW] = StealToA_H ? StealAddress_H : Address_H[gi*AW +: AW];
+			assign ReqAddress_B[RH*AW +: AW] = StealToB_H ? StealAddress_H : Address_H[gi*AW +: AW];
+			assign ReqBurst_A[RL]    = StealToA_L ? StealBurst_L    : Burst_L[gi];
+			assign ReqBurst_B[RL]    = StealToB_L ? StealBurst_L    : Burst_L[gi];
+			assign ReqBurst_A[RH]    = StealToA_H ? StealBurst_H    : Burst_H[gi];
+			assign ReqBurst_B[RH]    = StealToB_H ? StealBurst_H    : Burst_H[gi];
+			assign ReqBurstEnd_A[RL] = StealToA_L ? StealBurstEnd_L : BurstEnd_L[gi];
+			assign ReqBurstEnd_B[RL] = StealToB_L ? StealBurstEnd_L : BurstEnd_L[gi];
+			assign ReqBurstEnd_A[RH] = StealToA_H ? StealBurstEnd_H : BurstEnd_H[gi];
+			assign ReqBurstEnd_B[RH] = StealToB_H ? StealBurstEnd_H : BurstEnd_H[gi];
 		end
 		else begin : StaticSplit
 			assign Owned_A[RL] = 1'b0;
 			assign Owned_B[RL] = 1'b0;
 			assign Owned_A[RH] = 1'b0;
 			assign Owned_B[RH] = 1'b0;
-			assign ReqRead_A[RL] = ONA ? PoolRead_L[gi] : 1'b0;
-			assign ReqRead_B[RL] = ONA ? 1'b0 : PoolRead_L[gi];
-			assign ReqRead_A[RH] = ONA ? OfferRead_H : 1'b0;
-			assign ReqRead_B[RH] = ONA ? 1'b0 : OfferRead_H;
-			assign ReqAddress_A[RL*AW +: AW] = PoolAddress_L[gi*AW +: AW];
-			assign ReqAddress_B[RL*AW +: AW] = PoolAddress_L[gi*AW +: AW];
-			assign ReqAddress_A[RH*AW +: AW] = OfferAddress_H;
-			assign ReqAddress_B[RH*AW +: AW] = OfferAddress_H;
-			assign ReqBurst_A[RL]    = PoolBurst_L[gi];
-			assign ReqBurst_B[RL]    = PoolBurst_L[gi];
-			assign ReqBurst_A[RH]    = OfferBurst_H;
-			assign ReqBurst_B[RH]    = OfferBurst_H;
-			assign ReqBurstEnd_A[RL] = PoolBurstEnd_L[gi];
-			assign ReqBurstEnd_B[RL] = PoolBurstEnd_L[gi];
-			assign ReqBurstEnd_A[RH] = OfferBurstEnd_H;
-			assign ReqBurstEnd_B[RH] = OfferBurstEnd_H;
+			assign StealOffer_A[RL] = 1'b0;
+			assign StealOffer_A[RH] = 1'b0;
+			assign ReqRead_A[RL] = ONA ? Read_L[gi] : 1'b0;
+			assign ReqRead_B[RL] = ONA ? 1'b0 : Read_L[gi];
+			assign ReqRead_A[RH] = ONA ? Offer_H : 1'b0;
+			assign ReqRead_B[RH] = ONA ? 1'b0 : Offer_H;
+			assign ReqAddress_A[RL*AW +: AW] = Address_L[gi*AW +: AW];
+			assign ReqAddress_B[RL*AW +: AW] = Address_L[gi*AW +: AW];
+			assign ReqAddress_A[RH*AW +: AW] = Address_H[gi*AW +: AW];
+			assign ReqAddress_B[RH*AW +: AW] = Address_H[gi*AW +: AW];
+			assign ReqBurst_A[RL]    = Burst_L[gi];
+			assign ReqBurst_B[RL]    = Burst_L[gi];
+			assign ReqBurst_A[RH]    = Burst_H[gi];
+			assign ReqBurst_B[RH]    = Burst_H[gi];
+			assign ReqBurstEnd_A[RL] = BurstEnd_L[gi];
+			assign ReqBurstEnd_B[RL] = BurstEnd_L[gi];
+			assign ReqBurstEnd_A[RH] = BurstEnd_H[gi];
+			assign ReqBurstEnd_B[RH] = BurstEnd_H[gi];
 		end
 
 		assign Ready_L[gi]           = LaneReady_L;
@@ -671,22 +555,29 @@ MC_Port #(.N(R), .AW(AW), .DW(DW), .EXCLUDE(XDISPATCH)) ChannelA
 	 .ReqRead(ReqRead_A),
 	 .ReqBurst(ReqBurst_A),
 	 .ReqBurstEnd(ReqBurstEnd_A),
-	 .ReqFirstWord({R{1'b0}}),
 	 .ReqReady(ReqReady_A),
 	 .ReqData(ReqData_A),
 	 .MemAddress(Address_A),
 	 .MemRead(Read_A),
 	 .MemBurst(Burst_A),
 	 .MemBurstEnd(BurstEnd_A),
-	 .MemFirstWord(FirstWord_A),
 	 .MemReady(Ready_A),
 	 .MemData(Data_A),
 	 .Deferred(),
 	 .PeerGrant((XDISPATCH != 0) ? Owned_B : {R{1'b0}}),
 	 .Grant(Grant_A),
-	 .AnswerAddress(AnswerAddress_A));
+	 .Waiting(Waiting_A),
+	 .CanIssue(CanIssue_A));
 
-// channel B avoids channel A's grant this edge and whatever channel A owns
+// channel B avoids whatever channel A owns and, instead of channel A's grant on
+// this edge (that waited for A's whole arbitration: the critical path at
+// POOL=2, 2026-12-01, study review_fgema_reqreg), B avoids every requester A COULD grant this
+// edge: A can issue and holds a latched copy of it, or its late copy is offered
+// to A. A strobe live at A is never pending at B (one request per requester),
+// so this covers every grant of A. B then never takes what A might; at worst a
+// steal waits one clock, when A could issue but chose another requester.
+wire [R-1:0] PeerGrant_B = Owned_A | ({R{CanIssue_A}} & (Waiting_A | StealOffer_A));
+
 MC_Port #(.N(R), .AW(AW), .DW(DW), .EXCLUDE(XDISPATCH)) ChannelB
 	(.Clk(Clk),
 	 .Reset(Reset),
@@ -694,19 +585,18 @@ MC_Port #(.N(R), .AW(AW), .DW(DW), .EXCLUDE(XDISPATCH)) ChannelB
 	 .ReqRead(ReqRead_B),
 	 .ReqBurst(ReqBurst_B),
 	 .ReqBurstEnd(ReqBurstEnd_B),
-	 .ReqFirstWord({R{1'b0}}),
 	 .ReqReady(ReqReady_B),
 	 .ReqData(ReqData_B),
 	 .MemAddress(Address_B),
 	 .MemRead(Read_B),
 	 .MemBurst(Burst_B),
 	 .MemBurstEnd(BurstEnd_B),
-	 .MemFirstWord(FirstWord_B),
 	 .MemReady(Ready_B),
 	 .MemData(Data_B),
 	 .Deferred(),
-	 .PeerGrant((XDISPATCH != 0) ? (Grant_A | Owned_A) : {R{1'b0}}),
+	 .PeerGrant((XDISPATCH != 0) ? PeerGrant_B : {R{1'b0}}),
 	 .Grant(Grant_B),
-	 .AnswerAddress(AnswerAddress_B));
+	 .Waiting(),
+	 .CanIssue(CanIssue_B));
 
 endmodule

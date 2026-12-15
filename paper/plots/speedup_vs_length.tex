@@ -1,15 +1,11 @@
 % Speedup of MCGEMA (four cores) over GEMA vs read length; data/speedup_e*.csv (scripts/make_data.py)
-% The lengths are categories (evenly spaced): on a log axis 1024/1071 and 4096/4116 coincide.
-% Lengths that are a multiple of K = 21 (no padding in GEMA) are marked with an asterisk.
 \begin{tikzpicture}
-\begin{axis}[gemastyle, cycle list name=gemacycle,
-  symbolic x coords={21,32,42,95,250,756,1024,1071,2048,4096,4116}, xtick=data,
-  xticklabels={21$^{*}$,32,42$^{*}$,95,250,756$^{*}$,1024,1071$^{*}$,2048,4096,4116$^{*}$},
-  enlarge x limits=0.05,
+\begin{semilogxaxis}[gemastyle, cycle list name=gemacycle,
   xlabel={Read length (NT)}, ylabel={Speedup over GEMA},
-  ymin=2.4, ymax=4.0, legend columns=3, legend style={at={(0.5,1.03)}, anchor=south}]
+  xtick={21,42,95,250,756,1024}, xticklabels={21,42,95,250,756,1024},
+  ymin=3.0, ymax=4.2, legend columns=3, legend style={at={(0.5,1.03)}, anchor=south}]
 \addplot table [x=L, y=speedup] {data/speedup_e2.csv};   \addlegendentry{Error = 2\%}
 \addplot table [x=L, y=speedup] {data/speedup_e10.csv};  \addlegendentry{Error = 10\%}
 \addplot table [x=L, y=speedup] {data/speedup_e50.csv};  \addlegendentry{Error = 50\%}
-\end{axis}
+\end{semilogxaxis}
 \end{tikzpicture}

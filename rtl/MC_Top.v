@@ -11,8 +11,7 @@
 // Tool versions:  ISE 14.7
 // Description:    NC GEMA cores (LISA) sharing the layer memories. Only wires the
 //                 MC_* blocks and holds a few registers of its own (accepted
-//                 configuration, read numbering, config-error record, optional
-//                 pipeline registers).
+//                 configuration, read numbering).
 //                 Three kinds of core port, wired three ways:
 //                   gema   the core's own interface: one per core, a packed vector.
 //                   layer  the shared layer memories (L0..L2). Not per core: each
@@ -30,34 +29,41 @@
 //                 the external memories are reached through tagged ports.
 //                 Parameters: POOL 1 = both lanes of a core on one channel, cores
 //                 split over the two channels; 2 = any channel serves any core,
-//                 home channel first. POOLANSCHK 0 drops the answer address
-//                 compare, POOLREG 1 registers the pool requests, POOLLOOKAHEAD 1
-//                 grants from valid bits only. PIPEANS 1 registers the memory
-//                 answers into the cores, PIPEFEED 1 the chunk feed, PIPEFIN 1 the
-//                 result path into MC_Result (2: also the buffer release).
-//                 MCGEMA_NO_DEBUG_PORTS turns the per-core debug outputs (*_v)
-//                 into internal wires of the same names.
+//                 home channel first (default). POOLANSCHK, POOLREG, POOLLOOKAHEAD
+//                 and PIPEANS were removed on 2026-11-29 (no gain at NC=3/4/5,
+//                 L=101..4096); the feed register and the result register on
+//                 2026-12-02 (+2,147..+5,772 clocks and within 0.8 %; neither
+//                 path was critical in 160 post-PAR builds at NC=3/4/5).
+//                 POOL=2 needs 45,582 clocks at NC=4, L=1024 (POOL=1: 49,556).
+//                 Study review_fgema_done variant f (2026-12-05): Done as in GEMA,
+//                 one clock high when the NumOfReads-th result has been taken
+//                 (ResultValid & ResultReady), counted here, not in a core. The
+//                 cores get NumOfReads = all ones, so their own counters never
+//                 reach zero (a core that did would stop in its idle state).
+//                 Study review_fgema_nocc (2026-12-12): no debug ports. Only the
+//                 functional outputs are ports; the per-core signals (*_v) are
+//                 internal wires, and the cores' CorrectedChunk and Done, which
+//                 nothing reads, are left unconnected (GEMA unchanged).
+//                 Ports that GEMA (LISA) has keep GEMA's names: InputData*,
+//                 ChunkCounter, OutLow/OutHigh, True/False, Address/Read/
+//                 MemData/Ready, TIAddressReg/ReadTI/TransformedIndex/TIReady,
+//                 Burst/BurstEnd. Added: CfgValid/CfgReady/ConfigError,
+//                 BufferEnded, ResultValid/ResultReady/ResultId (2026-12-03:
+//                 the unused error record, buffer select, result core id and
 //
 // Dependencies:   LISA, MC_Buffer, MC_Scheduler, MC_Start, MC_Result, MC_LaneJoin,
 //                 MC_LayerArbiter, MC_Port, MC_PortPool, MC_Mux, layer IP cores
 //
 // Revision:
 // Revision 0.01 - File Created
-// Additional Comments: RW = width of one core's result payload, RIDW = core id
-//                      width.
+// Additional Comments: RW = width of one core's result payload.
 //
 //////////////////////////////////////////////////////////////////////////////////
 module MC_Top
 	#(parameter NC            = 4,
 	  parameter BUFDEPTH      = 200,
 	  parameter FEEDW         = 1,
-	  parameter POOL          = 1,
-	  parameter POOLANSCHK    = 1,
-	  parameter POOLREG       = 0,
-	  parameter POOLLOOKAHEAD = 1,
-	  parameter PIPEANS       = 0,
-	  parameter PIPEFEED      = 1,
-	  parameter PIPEFIN       = 0,
+	  parameter POOL          = 2,
 	  parameter Precision     = 6,
 	  parameter ADW           = 66,
 	  parameter DW            = 42,
@@ -84,103 +90,65 @@ module MC_Top
 	  parameter MW_L3         = 88,
 	  parameter BW_L3         = 74,
 	  parameter RDIW          = 16,
-	  parameter RW            = RDIW + NBNC + 2*MIW + 2,
-	  parameter RIDW          = (NC < 2) ? 1 : (NC < 4) ? 2 : (NC < 8) ? 3 : 4)
+	  parameter RW            = RDIW + NBNC + 2*MIW + 2)
 	 (input                      Clk,
 	  input                      Reset,
 	  input      [MIW-1:0]       N,
 	  input      [NBNR-1:0]      NumOfReads,
 	  input      [NBNC-1:0]      NumOfChunks,
 	  input      [NBDW-1:0]      NInvalidBits,
-`ifndef MCGEMA_NO_DEBUG_PORTS
-	  output     [NC*NBNC-1:0]   ChunkCounter_v,
-	  output     [NC*MIW-1:0]    OutLow_v,
-	  output     [NC*MIW-1:0]    OutHigh_v,
-	  output     [NC-1:0]        InputDataReceived_v,
-	  output     [NC-1:0]        Burst_L_v,
-	  output     [NC-1:0]        Burst_H_v,
-	  output     [NC-1:0]        FirstWord_L_v,
-	  output     [NC-1:0]        FirstWord_H_v,
-	  output     [NC-1:0]        BurstEnd_L_v,
-	  output     [NC-1:0]        BurstEnd_H_v,
-	  output     [NC-1:0]        CorrectedChunk_v,
-	  output     [NC-1:0]        Finish_v,
-	  output     [NC-1:0]        True_v,
-	  output     [NC-1:0]        False_v,
-	  output     [NC-1:0]        Done_v,
-	  output     [NC-1:0]        ip_end_L_L0_v,
-	  output     [NC-1:0]        ip_end_H_L0_v,
-	  output     [NC-1:0]        ip_end_L_L1_v,
-	  output     [NC-1:0]        ip_end_H_L1_v,
-	  output     [NC-1:0]        ip_end_L_L2_v,
-	  output     [NC-1:0]        ip_end_H_L2_v,
-	  output     [NC-1:0]        ip_start_L0_v,
-	  output     [NC-1:0]        ip_start_L1_v,
-	  output     [NC-1:0]        ip_start_L2_v,
-`endif
-	  input                      FillValid,
-	  input      [FEEDW*DW-1:0]  FillData,
-	  output                     FillReady,
+	  input                      InputDataReady,
+	  input      [FEEDW*DW-1:0]  InputData,
+	  output                     InputDataReceived,
 	  input      [NC-1:0]        BufferEnded,
-	  output     [NC-1:0]        BufferSelect,
 	  input                      CfgValid,
 	  output                     CfgReady,
 	  output                     ConfigError,
-	  output     [1:0]           ConfigErrorCode,
-	  output reg                 ErrorValid,
-	  input                      ErrorAck,
-	  output reg [NBNC-1:0]      ErrorChunks,
-	  output     [NBNC-1:0]      ErrorDepth,
-	  output reg [NBNR-1:0]      ErrorResultCount,
-	  output     [RIDW-1:0]      ResultCore,
-	  output     [NBNC-1:0]      ResultChunks,
-	  output     [MIW-1:0]       ResultLow,
-	  output     [MIW-1:0]       ResultHigh,
-	  output                     ResultTrue,
-	  output                     ResultFalse,
+	  output     [NBNC-1:0]      ChunkCounter,
+	  output     [MIW-1:0]       OutLow,
+	  output     [MIW-1:0]       OutHigh,
+	  output                     True,
+	  output                     False,
+	  output reg                 Done,
 	  output                     ResultValid,
 	  input                      ResultReady,
 	  output     [RDIW-1:0]      ResultId,
 	  output                     Burst_L,
 	  output                     BurstEnd_L,
-	  output                     FirstWord_L,
 	  output                     Burst_H,
 	  output                     BurstEnd_H,
-	  output                     FirstWord_H,
-	  output     [MIW:0]         GenomeAddress_L,
-	  output                     GenomeRead_L,
-	  input      [ADW-1:0]       GenomeData_L,
-	  input                      GenomeReady_L,
-	  output     [MIW:0]         GenomeAddress_H,
-	  output                     GenomeRead_H,
-	  input      [ADW-1:0]       GenomeData_H,
-	  input                      GenomeReady_H,
-	  output     [MIW-1:0]       TIAddress_L,
-	  output                     TIRead_L,
-	  input      [MIW-1:0]       TIData_L,
+	  output     [MIW:0]         Address_L,
+	  output                     Read_L,
+	  input      [ADW-1:0]       MemData_L,
+	  input                      Ready_L,
+	  output     [MIW:0]         Address_H,
+	  output                     Read_H,
+	  input      [ADW-1:0]       MemData_H,
+	  input                      Ready_H,
+	  output     [MIW-1:0]       TIAddressReg_L,
+	  output                     ReadTI_L,
+	  input      [MIW-1:0]       TransformedIndex_L,
 	  input                      TIReady_L,
-	  output     [MIW-1:0]       TIAddress_H,
-	  output                     TIRead_H,
-	  input      [MIW-1:0]       TIData_H,
+	  output     [MIW-1:0]       TIAddressReg_H,
+	  output                     ReadTI_H,
+	  input      [MIW-1:0]       TransformedIndex_H,
 	  input                      TIReady_H
     );
 
-`ifdef MCGEMA_NO_DEBUG_PORTS
-wire [NC*NBNC-1:0]   ChunkCounter_v;
-wire [NC*MIW-1:0]    OutLow_v;
-wire [NC*MIW-1:0]    OutHigh_v;
-wire [NC-1:0]        InputDataReceived_v;
-wire [NC-1:0]        Burst_L_v;
-wire [NC-1:0]        Burst_H_v;
-wire [NC-1:0]        FirstWord_L_v;
-wire [NC-1:0]        FirstWord_H_v;
-wire [NC-1:0]        BurstEnd_L_v;
-wire [NC-1:0]        BurstEnd_H_v;
-wire [NC-1:0]        CorrectedChunk_v;
-wire [NC-1:0]        Finish_v;
-wire [NC-1:0]        True_v;
-wire [NC-1:0]        False_v;
-wire [NC-1:0]        Done_v;
+// per-core signals, internal only (review_fgema_nocc): read by MC_Result, the
+// buffers and the memory side; not ports
+wire [NC*NBNC-1:0]    ChunkCounter_v;
+wire [NC*MIW-1:0]     OutLow_v;
+wire [NC*MIW-1:0]     OutHigh_v;
+wire [NC-1:0]         InputDataReceived_v;
+wire [NC-1:0]         Burst_L_v;
+wire [NC-1:0]         Burst_H_v;
+wire [NC-1:0]         BurstEnd_L_v;
+wire [NC-1:0]         BurstEnd_H_v;
+wire [NC-1:0]         Finish_v;
+wire [NC-1:0]         True_v;
+wire [NC-1:0]         False_v;
+// FGEMA-only per-core signals: internal wires (review_fgema_nocc)
 wire [NC-1:0]        ip_end_L_L0_v;
 wire [NC-1:0]        ip_end_H_L0_v;
 wire [NC-1:0]        ip_end_L_L1_v;
@@ -190,7 +158,6 @@ wire [NC-1:0]        ip_end_H_L2_v;
 wire [NC-1:0]        ip_start_L0_v;
 wire [NC-1:0]        ip_start_L1_v;
 wire [NC-1:0]        ip_start_L2_v;
-`endif
 
 // the shared layer buses: one set for all cores
 wire [ADW-1:0]        ArrayData_L_L0;
@@ -288,7 +255,7 @@ wire [NC-1:0]         ReadTI_H_v;
 wire [NC*MIW-1:0]     TransformedIndex_H_v;
 wire [NC-1:0]         TIReady_H_v;
 
-// the answers as the cores see them (PIPEANS)
+// the answers as the cores see them
 wire [NC-1:0]         Ready_L_In;
 wire [NC-1:0]         Ready_H_In;
 wire [NC-1:0]         TIReady_L_In;
@@ -300,7 +267,7 @@ wire [NC*MIW-1:0]     TransformedIndex_H_In;
 
 // buffers, scheduler and result path
 wire [NC-1:0]         ResultQueued;
-wire [NC-1:0]         FinishInFlight;
+wire [NC-1:0]         ResultTaken;
 wire [NC-1:0]         BufferWriteReady;
 wire [NC-1:0]         BufferWriteLast;
 wire [NC*RDIW-1:0]    BufferReadId;
@@ -309,13 +276,11 @@ wire [NC*DW-1:0]      BufferData;
 wire [NC-1:0]         BufferValid;
 wire [NC-1:0]         FeedValid;
 wire                  SchedulerValid;
+wire [NC-1:0]         BufferSelect;
 wire [NC-1:0]         BufferRelease;
 wire [NC-1:0]         BufferCfgError;
-wire [2*NC-1:0]       BufferCfgCode;
 wire [NC-1:0]         BufferCfgReady;
-wire [2*NC+1:0]       CfgCodeChain;
 wire                  CfgAccept;
-wire                  CfgBadLength;
 wire [NC*RW-1:0]      CorePayload;
 wire [NC*RW-1:0]      ResultPayload;
 wire [NC-1:0]         ResultFinish;
@@ -331,7 +296,8 @@ wire [NC-1:0]         LaneRelease_L2;
 
 // read numbering, completed-result count and the ACCEPTED configuration
 reg  [RDIW-1:0]       ReadSeq;
-reg  [NBNR-1:0]       ReadsDone;
+reg  [NBNR-1:0]       ResultCount;
+wire                  ResultTransfer;
 reg  [MIW-1:0]        N_Q;
 reg  [NBNR-1:0]       NumOfReads_Q;
 reg  [NBNC-1:0]       NumOfChunks_Q;
@@ -350,6 +316,35 @@ else if(|BufferWriteLast)
 	ReadSeq <= ReadSeq + {{(RDIW-1){1'b0}},{1'b1}};
 else
 	ReadSeq <= ReadSeq;
+
+end
+
+// Done (GEMA's name and timing: one clock, after the last result): results are
+// counted as they are TAKEN, so Done never comes while a result still waits in
+// MC_Result. A new configuration starts the count again.
+assign ResultTransfer = ResultValid & ResultReady;
+
+always @ (posedge Clk, posedge Reset) begin
+
+if(Reset)
+	ResultCount <= {NBNR{1'b0}};
+else if(CfgAccept)
+	ResultCount <= {NBNR{1'b0}};
+else if(ResultTransfer)
+	ResultCount <= ResultCount + {{(NBNR-1){1'b0}},{1'b1}};
+else
+	ResultCount <= ResultCount;
+
+end
+
+always @ (posedge Clk, posedge Reset) begin
+
+if(Reset)
+	Done <= 1'b0;
+else if(ResultTransfer && (ResultCount == NumOfReads_Q - {{(NBNR-1){1'b0}},{1'b1}}))
+	Done <= 1'b1;
+else
+	Done <= 1'b0;
 
 end
 
@@ -404,123 +399,26 @@ end
 
 // FND-RSP4-08: acceptance is atomic across the array: every buffer takes the new
 // length on the same clock or none does. CfgReady is high only while every buffer
-// is quiescent, no rejected configuration waits for ErrorAck and no result is in
-// flight (ResultValid is MC_Result's not-empty flag).
-assign CfgReady  = (&BufferCfgReady) & ~ErrorValid & ~ResultValid;
+// is quiescent and no result is in flight (ResultValid is MC_Result's not-empty
+// flag).
+assign CfgReady  = (&BufferCfgReady) & ~ResultValid;
 assign CfgAccept = CfgValid & CfgReady;
 
-// IMP-BUFERR-01: the verdict recomputed from the bounds the buffers enforce
-// (0 chunks, more than BUFDEPTH); the testbench checks both copies agree.
-assign CfgBadLength = (NumOfChunks == {NBNC{1'b0}}) | (NumOfChunks > BUFDEPTH[NBNC-1:0]);
-assign ErrorDepth   = BUFDEPTH[NBNC-1:0];
-
-// count TRANSFERS, not cycles of ResultValid: the head is held until taken
-always @ (posedge Clk, posedge Reset) begin
-
-if(Reset)
-	ReadsDone <= {NBNR{1'b0}};
-else if(ResultValid & ResultReady)
-	ReadsDone <= ReadsDone + {{(NBNR-1){1'b0}},{1'b1}};
-else
-	ReadsDone <= ReadsDone;
-
-end
-
-// The terminal config-error record, held until ErrorAck. A rejected length ends
-// the batch. ErrorResultCount is a SNAPSHOT of the completed-result count (since
-// Reset) when the bad length was accepted, not a read id (Q-RID-SCOPE-01). It is
-// exact: CfgReady contains ~ResultValid, so no result completes on that edge.
-// CfgReady is low while the record stands, so ErrorAck never races a new one.
-always @ (posedge Clk, posedge Reset) begin
-
-if(Reset)
-	ErrorValid <= 1'b0;
-else if(CfgAccept & CfgBadLength)
-	ErrorValid <= 1'b1;
-else if(ErrorAck)
-	ErrorValid <= 1'b0;
-else
-	ErrorValid <= ErrorValid;
-
-end
-
-always @ (posedge Clk, posedge Reset) begin
-
-if(Reset)
-	ErrorChunks <= {NBNC{1'b0}};
-else if(CfgAccept & CfgBadLength)
-	ErrorChunks <= NumOfChunks;
-else
-	ErrorChunks <= ErrorChunks;
-
-end
-
-always @ (posedge Clk, posedge Reset) begin
-
-if(Reset)
-	ErrorResultCount <= {NBNR{1'b0}};
-else if(CfgAccept & CfgBadLength)
-	ErrorResultCount <= ReadsDone;
-else
-	ErrorResultCount <= ErrorResultCount;
-
-end
-
-// ConfigErrorCode: the code of the lowest-numbered buffer that rejected its
-// length, zero when none did
+// IMP-BUFERR-01: a buffer rejects a length of 0 chunks or more than BUFDEPTH and
+// holds the verdict until the next accepted configuration
 assign ConfigError = |BufferCfgError;
-assign CfgCodeChain[2*NC+1:2*NC] = 2'b00;
-generate
-	for (gi = 0; gi < NC; gi = gi + 1) begin : CfgCodes
-		assign CfgCodeChain[2*gi+1:2*gi] = BufferCfgError[gi] ? BufferCfgCode[2*gi+1:2*gi] : CfgCodeChain[2*gi+3:2*gi+2];
-	end
-endgenerate
-assign ConfigErrorCode = CfgCodeChain[1:0];
 
-// WORK-FLOORPIPE-01 (PIPEFEED): the chunk and its valid reach the core one clock
-// later. The registered valid is CLEARED on the core's InputDataReceived pulse:
-// without that the core re-took the stale chunk just acknowledged (the first gate
-// run failed at L=1024 NC=8). With the clear the core sees 0 for one clock.
-generate
-	if (PIPEFEED) begin : FeedPipe
-		reg [NC*DW-1:0] BufferData_Q;
-		reg [NC-1:0]    BufferValid_Q;
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			BufferData_Q <= {(NC*DW){1'b0}};
-		else
-			BufferData_Q <= BufferData;
-
-		end
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			BufferValid_Q <= {NC{1'b0}};
-		else
-			BufferValid_Q <= BufferValid & ~InputDataReceived_v;
-
-		end
-
-		assign InputData_v = BufferData_Q;
-		assign FeedValid   = BufferValid_Q;
-	end
-	else begin : FeedDirect
-		assign InputData_v = BufferData;
-		assign FeedValid   = BufferValid;
-	end
-endgenerate
+assign InputData_v = BufferData;
+assign FeedValid   = BufferValid;
 
 // IMP-OUT-01: MC_Result holds ONE place per core, so the feed to a core is withheld
 // while its previous result still waits there: it cannot begin, so it cannot
-// finish twice. With PIPEFIN the result reaches the queue one clock later;
-// FinishInFlight covers that clock (zero when PIPEFIN = 0).
-assign InputDataReady_v = FeedValid & ~(ResultQueued | FinishInFlight);
-// WORK-PIPEFIN-02: the buffer release, raw or registered
-assign BufferRelease    = (PIPEFIN >= 2) ? FinishInFlight : Finish_v;
-assign FillReady        = SchedulerValid;
+// finish twice. Study review_fgema_finish variant e: a result that leaves on this
+// clock (ResultTaken) no longer blocks; a stalled consumer (ResultReady low) still
+// blocks, because then nothing is taken.
+assign InputDataReady_v = FeedValid & ~(ResultQueued & ~ResultTaken);
+assign BufferRelease    = Finish_v;
+assign InputDataReceived        = SchedulerValid;
 
 // the scheduler deals whole reads to the cores in turn: only the selected buffer
 // is written, so the OR of the WriteLast pulses is "a whole read is in"
@@ -555,8 +453,8 @@ generate
 			 (.Clk          (Clk),
 			  .Reset        (Reset),
 			  .Chunks       (NumOfChunks),
-			  .WriteEnable  (FillValid & BufferSelect[gi]),
-			  .WriteData    (FillData),
+			  .WriteEnable  (InputDataReady & BufferSelect[gi]),
+			  .WriteData    (InputData),
 			  .WriteId      (ReadSeq),
 			  .WriteReady   (BufferWriteReady[gi]),
 			  .WriteLast    (BufferWriteLast[gi]),
@@ -569,8 +467,7 @@ generate
 			  .Ready        (BufferReady[gi]),
 			  .CfgValid     (CfgAccept),
 			  .CfgReady     (BufferCfgReady[gi]),
-			  .CfgError     (BufferCfgError[gi]),
-			  .CfgErrorCode (BufferCfgCode[gi*2 +: 2])
+			  .CfgError     (BufferCfgError[gi])
 		    );
 	end
 endgenerate
@@ -582,8 +479,7 @@ MC_Start
 	  Starter
 	 (.Clk        (Clk),
 	  .Reset      (Reset),
-	  .InputReady (BufferReady[0]),
-	  .Start_L1   (ip_start_L1_v),
+	  .InputReady (BufferReady),
 	  .Start      (Start_v)
     );
 
@@ -598,42 +494,8 @@ generate
 	end
 endgenerate
 
-// WORK-PIPEFIN-01: optional register between the cores and the queue. The payload
-// is captured on the same edge as Finish, so the read id is the one the buffer held
-// when the core finished (ReleaseRead moves the buffer on only after that edge).
-generate
-	if (PIPEFIN) begin : FinishPipe
-		reg [NC*RW-1:0] CorePayload_Q;
-		reg [NC-1:0]    Finish_Q;
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			CorePayload_Q <= {(NC*RW){1'b0}};
-		else
-			CorePayload_Q <= CorePayload;
-
-		end
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			Finish_Q <= {NC{1'b0}};
-		else
-			Finish_Q <= Finish_v;
-
-		end
-
-		assign ResultPayload  = CorePayload_Q;
-		assign ResultFinish   = Finish_Q;
-		assign FinishInFlight = Finish_Q;
-	end
-	else begin : FinishDirect
-		assign ResultPayload  = CorePayload;
-		assign ResultFinish   = Finish_v;
-		assign FinishInFlight = {NC{1'b0}};
-	end
-endgenerate
+assign ResultPayload = CorePayload;
+assign ResultFinish  = Finish_v;
 
 MC_Result
 	#(.N  (NC),
@@ -643,14 +505,14 @@ MC_Result
 	  .Reset   (Reset),
 	  .Finish  (ResultFinish),
 	  .Payload (ResultPayload),
-	  .CoreId  (ResultCore),
 	  .Result  (ResultWord),
 	  .Valid   (ResultValid),
 	  .Ready   (ResultReady),
-	  .Queued  (ResultQueued)
+	  .Queued  (ResultQueued),
+	  .Taken   (ResultTaken)
     );
 
-assign {ResultId, ResultChunks, ResultLow, ResultHigh, ResultTrue, ResultFalse} = ResultWord;
+assign {ResultId, ChunkCounter, OutLow, OutHigh, True, False} = ResultWord;
 
 // Layers 0..2 are shared. Both lanes must end a layer before it is free; they end
 // on different clocks, so the pair is joined before the arbiter sees a release.
@@ -1066,20 +928,17 @@ MC_Port
 	  .ReqRead       (ReadTI_L_v),
 	  .ReqBurst      ({NC{1'b0}}),
 	  .ReqBurstEnd   ({NC{1'b1}}),
-	  .ReqFirstWord  ({NC{1'b0}}),
 	  .ReqReady      (TIReady_L_v),
 	  .ReqData       (TransformedIndex_L_v),
-	  .MemAddress    (TIAddress_L),
-	  .MemRead       (TIRead_L),
+	  .MemAddress    (TIAddressReg_L),
+	  .MemRead       (ReadTI_L),
 	  .MemBurst      (),
 	  .MemBurstEnd   (),
-	  .MemFirstWord  (),
 	  .MemReady      (TIReady_L),
-	  .MemData       (TIData_L),
+	  .MemData       (TransformedIndex_L),
 	  .Deferred      (),
 	  .PeerGrant     ({NC{1'b0}}),
-	  .Grant         (),
-	  .AnswerAddress ()
+	  .Grant         ()
     );
 
 MC_Port
@@ -1093,20 +952,17 @@ MC_Port
 	  .ReqRead       (ReadTI_H_v),
 	  .ReqBurst      ({NC{1'b0}}),
 	  .ReqBurstEnd   ({NC{1'b1}}),
-	  .ReqFirstWord  ({NC{1'b0}}),
 	  .ReqReady      (TIReady_H_v),
 	  .ReqData       (TransformedIndex_H_v),
-	  .MemAddress    (TIAddress_H),
-	  .MemRead       (TIRead_H),
+	  .MemAddress    (TIAddressReg_H),
+	  .MemRead       (ReadTI_H),
 	  .MemBurst      (),
 	  .MemBurstEnd   (),
-	  .MemFirstWord  (),
 	  .MemReady      (TIReady_H),
-	  .MemData       (TIData_H),
+	  .MemData       (TransformedIndex_H),
 	  .Deferred      (),
 	  .PeerGrant     ({NC{1'b0}}),
-	  .Grant         (),
-	  .AnswerAddress ()
+	  .Grant         ()
     );
 
 // The genome streams (WORK-POOL-01). POOL=1: cores 0 .. (NC+1)/2-1 use channel A,
@@ -1119,10 +975,7 @@ MC_PortPool
 	#(.N         (NC),
 	  .AW        (MIW+1),
 	  .DW        (ADW),
-	  .ANSCHK    (POOLANSCHK),
-	  .REQREG    (POOLREG),
-	  .XDISPATCH (POOL - 1),
-	  .LOOKAHEAD (POOLLOOKAHEAD))
+	  .XDISPATCH (POOL - 1))
 	  Pool
 	 (.Clk         (Clk),
 	  .Reset       (Reset),
@@ -1138,128 +991,29 @@ MC_PortPool
 	  .BurstEnd_H  (BurstEnd_H_v),
 	  .Ready_H     (Ready_H_v),
 	  .Data_H      (MemData_H_v),
-	  .Address_A   (GenomeAddress_L),
-	  .Read_A      (GenomeRead_L),
+	  .Address_A   (Address_L),
+	  .Read_A      (Read_L),
 	  .Burst_A     (Burst_L),
 	  .BurstEnd_A  (BurstEnd_L),
-	  .FirstWord_A (FirstWord_L),
-	  .Ready_A     (GenomeReady_L),
-	  .Data_A      (GenomeData_L),
-	  .Address_B   (GenomeAddress_H),
-	  .Read_B      (GenomeRead_H),
+	  .Ready_A     (Ready_L),
+	  .Data_A      (MemData_L),
+	  .Address_B   (Address_H),
+	  .Read_B      (Read_H),
 	  .Burst_B     (Burst_H),
 	  .BurstEnd_B  (BurstEnd_H),
-	  .FirstWord_B (FirstWord_H),
-	  .Ready_B     (GenomeReady_H),
-	  .Data_B      (GenomeData_H),
+	  .Ready_B     (Ready_H),
+	  .Data_B      (MemData_H),
 	  .Merged      ()
     );
 
-// WORK-FLOORPIPE-01 (PIPEANS): the cores see every memory answer one clock later;
-// the ports and the memories see nothing different.
-generate
-	if (PIPEANS) begin : AnswerPipe
-		reg [NC-1:0] Ready_L_Q;
-		reg [NC-1:0] Ready_H_Q;
-		reg [NC-1:0] TIReady_L_Q;
-		reg [NC-1:0] TIReady_H_Q;
-		reg [NC*ADW-1:0] MemData_L_Q;
-		reg [NC*ADW-1:0] MemData_H_Q;
-		reg [NC*MIW-1:0] TransformedIndex_L_Q;
-		reg [NC*MIW-1:0] TransformedIndex_H_Q;
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			Ready_L_Q <= {(NC){1'b0}};
-		else
-			Ready_L_Q <= Ready_L_v;
-
-		end
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			Ready_H_Q <= {(NC){1'b0}};
-		else
-			Ready_H_Q <= Ready_H_v;
-
-		end
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			TIReady_L_Q <= {(NC){1'b0}};
-		else
-			TIReady_L_Q <= TIReady_L_v;
-
-		end
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			TIReady_H_Q <= {(NC){1'b0}};
-		else
-			TIReady_H_Q <= TIReady_H_v;
-
-		end
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			MemData_L_Q <= {(NC*ADW){1'b0}};
-		else
-			MemData_L_Q <= MemData_L_v;
-
-		end
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			MemData_H_Q <= {(NC*ADW){1'b0}};
-		else
-			MemData_H_Q <= MemData_H_v;
-
-		end
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			TransformedIndex_L_Q <= {(NC*MIW){1'b0}};
-		else
-			TransformedIndex_L_Q <= TransformedIndex_L_v;
-
-		end
-
-		always @ (posedge Clk, posedge Reset) begin
-
-		if(Reset)
-			TransformedIndex_H_Q <= {(NC*MIW){1'b0}};
-		else
-			TransformedIndex_H_Q <= TransformedIndex_H_v;
-
-		end
-
-		assign Ready_L_In = Ready_L_Q;
-		assign Ready_H_In = Ready_H_Q;
-		assign TIReady_L_In = TIReady_L_Q;
-		assign TIReady_H_In = TIReady_H_Q;
-		assign MemData_L_In = MemData_L_Q;
-		assign MemData_H_In = MemData_H_Q;
-		assign TransformedIndex_L_In = TransformedIndex_L_Q;
-		assign TransformedIndex_H_In = TransformedIndex_H_Q;
-	end
-	else begin : AnswerDirect
-		assign Ready_L_In = Ready_L_v;
-		assign Ready_H_In = Ready_H_v;
-		assign TIReady_L_In = TIReady_L_v;
-		assign TIReady_H_In = TIReady_H_v;
-		assign MemData_L_In = MemData_L_v;
-		assign MemData_H_In = MemData_H_v;
-		assign TransformedIndex_L_In = TransformedIndex_L_v;
-		assign TransformedIndex_H_In = TransformedIndex_H_v;
-	end
-endgenerate
+assign Ready_L_In            = Ready_L_v;
+assign Ready_H_In            = Ready_H_v;
+assign TIReady_L_In          = TIReady_L_v;
+assign TIReady_H_In          = TIReady_H_v;
+assign MemData_L_In          = MemData_L_v;
+assign MemData_H_In          = MemData_H_v;
+assign TransformedIndex_L_In = TransformedIndex_L_v;
+assign TransformedIndex_H_In = TransformedIndex_H_v;
 
 // the GEMA cores (unchanged LISA); scripts refer to them as cores[i].core
 generate
@@ -1304,7 +1058,7 @@ generate
 			  .TIReady_H          (TIReady_H_In[gi]),
 			  .InputData          (InputData_v[gi*DW +: DW]),
 			  .N                  (N_Q),
-			  .NumOfReads         (NumOfReads_Q),
+			  .NumOfReads         ({NBNR{1'b1}}),
 			  .NumOfChunks        (NumOfChunks_Q),
 			  .NInvalidBits       (NInvalidBits_Q),
 			  .MemData_L          (MemData_L_In[gi*ADW +: ADW]),
@@ -1365,17 +1119,15 @@ generate
 			  .Read_H             (Read_H_v[gi]),
 			  .Burst_L            (Burst_L_v[gi]),
 			  .Burst_H            (Burst_H_v[gi]),
-			  .FirstWord_L        (FirstWord_L_v[gi]),
-			  .FirstWord_H        (FirstWord_H_v[gi]),
 			  .BurstEnd_L         (BurstEnd_L_v[gi]),
 			  .BurstEnd_H         (BurstEnd_H_v[gi]),
 			  .ReadTI_L           (ReadTI_L_v[gi]),
 			  .ReadTI_H           (ReadTI_H_v[gi]),
-			  .CorrectedChunk     (CorrectedChunk_v[gi]),
+			  .CorrectedChunk     (),
 			  .Finish             (Finish_v[gi]),
 			  .True               (True_v[gi]),
 			  .False              (False_v[gi]),
-			  .Done               (Done_v[gi]),
+			  .Done               (),
 			  .ip_end_L_L0        (ip_end_L_L0_v[gi]),
 			  .ip_end_H_L0        (ip_end_H_L0_v[gi]),
 			  .ip_end_L_L1        (ip_end_L_L1_v[gi]),

@@ -12,14 +12,12 @@ set -euo pipefail
 L=$1; E=$2
 NC=${NC:-4}          # number of cores (tb_fgema parameter NC; 4 = the published build)
 MON=${MON:-0}        # 1 = add an observe-only channel-occupancy monitor to the TB copy
-RS=${RS:-}           # V2 = use the alternative read set InexactReads_L_500_SRAM_E_V2.txt (the set GEMA's paper used for L=100 and L=756)
 HERE=$(cd "$(dirname "$0")" && pwd)
 PKG=$HERE/fgema-gh
 READS=/home/benyamin/Desktop/MCGEMMA/data/reads
 ISE=/opt/Xilinx/14.7/ISE_DS/settings64.sh
 [ "$(git -C "$PKG" rev-parse --short HEAD)" = "6e4cdfc" ] || { echo "package clone is not at 6e4cdfc" >&2; exit 2; }
-RSN=InexactReads_${L}_500_SRAM_${E}${RS:+_$RS}.txt
-RSET=$READS/$RSN
+RSET=$READS/InexactReads_${L}_500_SRAM_${E}.txt
 [ -f "$RSET" ] || { echo "missing read set $RSET" >&2; exit 2; }
 
 NOC=$(( (L + 20) / 21 ))
@@ -27,18 +25,18 @@ NINV=$(( NOC * 21 - L ))
 RRNB=$(( 2 * L ))
 bin() { local v=$1 w=$2 s=""; for ((k=w-1;k>=0;k--)); do s+=$(( (v>>k)&1 )); done; echo "$s"; }
 
-SUF="${RS:+_$RS}"; [ "$NC" != 4 ] && SUF="${SUF}_nc$NC"; [ "$MON" = 1 ] && SUF="${SUF}_mon"
+SUF=""; [ "$NC" != 4 ] && SUF="${SUF}_nc$NC"; [ "$MON" = 1 ] && SUF="${SUF}_mon"
 RUN=$HERE/runs/L${L}_e${E}${SUF}
 rm -rf "$RUN" && mkdir -p "$RUN" && cd "$RUN"
-python3 - "$PKG/sim/tb_fgema.v" tb_fgema.v "$L" "$E" "$RRNB" "$NINV" "$NOC" "$(bin $NOC 8)" "$(bin $NINV 5)" "$MON" "$RSN" <<'EOF'
+python3 - "$PKG/sim/tb_fgema.v" tb_fgema.v "$L" "$E" "$RRNB" "$NINV" "$NOC" "$(bin $NOC 8)" "$(bin $NINV 5)" "$MON" <<'EOF'
 import sys
-src, dst, L, E, rrnb, ninv, noc, nocb, ninvb, mon, rsn = sys.argv[1:]
+src, dst, L, E, rrnb, ninv, noc, nocb, ninvb, mon = sys.argv[1:]
 s = open(src).read()
 rep = [
  ("localparam RRNB       = 2048;      // 1024 nt x 2 bits", "localparam RRNB       = %s;      // %s nt x 2 bits" % (rrnb, L)),
  ("localparam NInvalid   = 5;         // 49*21 - 1024 = 5 invalid nt in the first chunk", "localparam NInvalid   = %s;" % ninv),
  ("localparam NoC        = 49;        // ceil(1024/21) chunks per read", "localparam NoC        = %s;" % noc),
- ('$readmemb("InexactReads_1024_500_SRAM_2.txt", Reads);', '$readmemb("%s", Reads);' % rsn),
+ ('$readmemb("InexactReads_1024_500_SRAM_2.txt", Reads);', '$readmemb("InexactReads_%s_500_SRAM_%s.txt", Reads);' % (L, E)),
  ("NumOfChunks  = 8'b00110001;       //  49", "NumOfChunks  = 8'b%s;       //  %s" % (nocb, noc)),
  ("NInvalidBits = 5'b00101;          //   5", "NInvalidBits = 5'b%s;          //   %s" % (ninvb, ninv)),
  ('"GenomePosition_Results_1024_500_LISA_2.txt"', '"GenomePosition_Results_%s_500_LISA_%s.txt"' % (L, E)),
