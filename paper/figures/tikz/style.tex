@@ -1,0 +1,45 @@
+%% style.tex -- shared TikZ style of every figure in the paper (all figures are drawn
+%% here, in the paper's own font, at their final size: never scale a figure).
+%% Text: \footnotesize (8 pt) by default, \scriptsize (7 pt) only for small annotations.
+\usetikzlibrary{positioning,calc,arrows.meta,fit,backgrounds,shapes.geometric,shapes.misc,decorations.pathreplacing}
+\definecolor{fgcore}{RGB}{31,94,168}      % GEMA core (computation unchanged)
+\definecolor{fgcorebg}{RGB}{222,234,248}
+\definecolor{fgmgmt}{RGB}{106,27,154}     % management layer / changed interface (dark purple: readable as text)
+\definecolor{fgmgmtbg}{RGB}{241,231,248}
+\definecolor{fgmem}{RGB}{40,130,70}       % memories (BRAM / ROM)
+\definecolor{fgmembg}{RGB}{224,242,228}
+\definecolor{fgext}{RGB}{110,110,110}     % external memories, I/O
+\definecolor{fgextbg}{RGB}{238,238,238}
+\definecolor{fgdec}{RGB}{176,130,0}       % decisions in flow charts
+\definecolor{fgdecbg}{RGB}{255,246,204}
+\definecolor{fgsig}{RGB}{180,30,60}       % highlighted signals / critical path
+\tikzset{
+  fg/.style={font=\footnotesize, >={Stealth[length=4pt,width=3pt]}, line width=0.6pt},
+  blk/.style={draw=black, rounded corners=1.5pt, align=center, inner sep=3pt, minimum height=6mm},
+  core/.style={blk, draw=fgcore, fill=fgcorebg},
+  mgmt/.style={blk, draw=fgmgmt, fill=fgmgmtbg},
+  mgmtd/.style={blk, draw=fgmgmt, fill=fgmgmtbg, dashed},
+  mem/.style={blk, draw=fgmem, fill=fgmembg},
+  ext/.style={blk, draw=fgext, fill=fgextbg},
+  dec/.style={diamond, aspect=2, draw=fgdec, fill=fgdecbg, align=center, inner sep=1pt},
+  term/.style={rounded rectangle, draw=black, fill=white, align=center, inner sep=3pt, minimum height=5mm},
+  region/.style={draw=#1, dashed, rounded corners=3pt, inner sep=5pt},
+  rlabel/.style={font=\footnotesize\bfseries, text=#1, inner sep=1pt},
+  sig/.style={->},
+  bus/.style={->, line width=1.2pt},
+  lbl/.style={font=\scriptsize, inner sep=1pt},
+}
+%% GEMA-style multiplexer (as in Figs. 14 and 16 of the GEMA paper): magenta trapezium,
+%% "Mux" written vertically. gmux = inputs on the left; gmuxl = inputs on the right.
+\definecolor{gmuxc}{RGB}{204,0,102}
+\tikzset{
+  gmux/.style={trapezium, trapezium angle=65, trapezium stretches=true, shape border rotate=270, draw=gmuxc, fill=gmuxc!8,
+    line width=0.8pt, minimum height=5mm, inner sep=0pt},
+  gmuxl/.style={gmux, shape border rotate=90},
+  gmuxtext/.style={rotate=90, font=\scriptsize\bfseries, text=gmuxc, inner sep=0pt},
+}
+\newcommand{\gmuxlabel}{{\color{gmuxc}\scriptsize\bfseries\rotatebox{90}{Mux}}}
+%% numbered markers: a number in a figure, explained in the text with \cnum{n}
+\definecolor{fgnum}{RGB}{30,30,30}
+\tikzset{num/.style={circle, fill=fgnum, text=white, font=\scriptsize\bfseries, inner sep=0pt, minimum size=3.6mm}}
+\newcommand{\cnum}[1]{\tikz[baseline=(n.base)]\node[num] (n) {#1};}

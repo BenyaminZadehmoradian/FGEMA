@@ -1,0 +1,100 @@
+%% fgema_architecture_c.tex -- compact layout of fgema_architecture_num.tex (same blocks, arrows
+%% and numbered markers 1-8, explained in fgema_architecture_num_text.tex). Facts from rtl/mc_top.v
+%% and docs/modules/*.md: (1) mc_sched + 4 mc_buffer, (2) mc_start, (3) mc_result with mc_queue,
+%% (4) 4 LISA cores, each with its own Mux per lane, (5) mc_portpool (cores 0-1 -> DRAM channel 1,
+%% cores 2-3 -> channel 2, mc_portpool.v:72), (6) tagged mc_port port_ti_l / port_ti_h, (7) GEMA's
+%% two memory channels, each with a DRAM port and an IIT port, (8) one shared copy of the layer
+%% memories behind mc_layer_arb / mc_lane_join / mc_mux, drawn directly below the cores.
+\begin{tikzpicture}[fg,
+  mb/.style={mgmtd, text width=21mm, minimum height=6mm, inner sep=2pt},
+  pb/.style={mgmtd, text width=14mm, inner sep=2pt},
+  ib/.style={blk, draw=fgcore, fill=white, font=\scriptsize, text width=11.5mm, inner sep=1.5pt, minimum height=7mm},
+  smb/.style={mem, text width=7mm, minimum height=6mm, inner sep=1.5pt},
+  chan/.style={ext, fill=fgsig!8, draw=fgsig, minimum width=27mm},
+  cport/.style={draw=fgsig, fill=white, rounded corners=1.5pt, text width=19mm, minimum height=6mm, font=\scriptsize, align=center, inner sep=1.5pt},
+  ctitle/.style={font=\footnotesize\bfseries, text=fgsig},
+  io/.style={lbl, anchor=south west},
+  bi/.style={<->},
+]
+  % ---------------- outer frame ----------------
+  \draw[draw=fgcore, rounded corners=3pt, line width=0.8pt] (1.6,0.45) rectangle (9.9,-5.85);
+  \node[anchor=north west, font=\footnotesize\bfseries] at (1.65,0.42) {MCGEMA accelerator};
+
+  % ---------------- management layer: read side ----------------
+  \node[mb] (sch) at (2.85,-0.55) {Write scheduler};
+  \foreach \o in {0.16,0.08}
+    \draw[draw=fgmgmt, fill=fgmgmtbg, dashed, rounded corners=1.5pt] ($(1.73,-1.35)+(\o,\o)$) rectangle ($(3.97,-2.15)+(\o,\o)$);
+  \node[mb, minimum height=8mm] (buf) at (2.85,-1.75) {Read buffers\\[-1pt]$\times$4};
+  \node[mb] (sta) at (2.85,-2.8) {Staggered start};
+  \node[mb] (res) at (2.85,-3.75) {Result collector};
+  \draw[sig] (sch) -- (buf.north -| sch);
+  \draw[sig] (buf.south) -- (sta);
+  \node[num] at (sch.north east) {1};
+  \node[num] at (sta.north east) {2};
+  \node[num] at (res.north east) {3};
+
+  % ---------------- host side ----------------
+  \draw[sig] (sch.west) -- (0,0 |- sch.west) node[io, pos=1] {ready};
+  \draw[sig] (0,-1.6) -- node[io, pos=0] {read chunks} (buf.west |- 0,-1.6);
+  \draw[sig] (0,-1.95) -- node[io, pos=0] {configuration} (buf.west |- 0,-1.95);
+  \draw[sig] (res.west) -- (0,0 |- res.west) node[io, pos=1] {results};
+
+  % ---------------- GEMA cores (x4, stacked) ----------------
+  \foreach \o in {0.24,0.16,0.08}
+    \draw[draw=fgcore, fill=fgcorebg, rounded corners=1.5pt] (4.75+\o,-0.4+\o) rectangle (6.95+\o,-4.15+\o);
+  \node[core, minimum width=22mm, minimum height=37.5mm, anchor=north west, inner sep=0pt] (cor) at (4.75,-0.4) {};
+  \coordinate (ce) at (7.19,0); % right edge of the stack
+  \node[font=\footnotesize\bfseries, text=fgcore] at (5.85,-0.75) {GEMA core $\times$4};
+  \node[ib] (rmi) at (5.4,-1.45) {E-RMI};
+  \node[ib] (pf) at (5.4,-2.6) {Prefetching\\[-1pt]block};
+  \node[gmux, minimum width=8mm] (cmx) at (6.6,-2.025) {\gmuxlabel};
+  \draw[sig] (rmi.east) -| (6.17,-1.875) -- ($(cmx.west)+(0,0.15)$);
+  \draw[sig] (pf.east) -| (6.17,-2.175) -- ($(cmx.west)+(0,-0.15)$);
+  \node[num] at (cor.north east) {4};
+  % read side <-> cores
+  \draw[sig] (4.13,-1.75) -- (cor.west |- 0,-1.75);
+  \draw[sig] (sta.east |- 0,-2.65) -- (cor.west |- 0,-2.65);
+  \draw[sig] (cor.west |- 0,-2.95) -- (sta.east |- 0,-2.95);
+  \draw[sig] (cor.west |- res.east) -- (res.east);
+
+  % ---------------- memory side (management layer) ----------------
+  \node[pb, minimum height=6mm] (til) at (8.9,-0.45) {IIT port L};
+  \node[pb, minimum height=20mm] (pool) at (8.9,-2.15) {Channel\\pool};
+  \node[pb, minimum height=6mm] (tih) at (8.9,-3.8) {IIT port H};
+  \node[num] at (pool.north east) {5};
+  \node[num] at (til.north east) {6};
+  \node[num] at (tih.north east) {6};
+  \draw[sig] (cmx.east) -- (pool.west |- cmx.east);
+  \draw[sig] (pool.west |- 0,-2.6) -- (ce |- 0,-2.6);
+  \draw[bi] (ce |- til) -- (til);
+  \draw[bi] (ce |- tih) -- (tih);
+
+  % ---------------- GEMA's two memory channels (unchanged) ----------------
+  \node[chan, minimum height=21mm, anchor=north] (C1) at (11.7,0.25) {};
+  \node[ctitle, anchor=north] at (C1.north) {Memory channel 1};
+  \node[cport] (c1i) at (11.7,-0.45) {IIT port};
+  \node[cport] (c1d) at (11.7,-1.42) {DRAM port\\[-1pt]IP-BWT, CPO};
+  \node[chan, minimum height=21mm, anchor=south] (C2) at (11.7,-4.25) {};
+  \node[ctitle, anchor=north] at (C2.north) {Memory channel 2};
+  \node[cport] (c2d) at (11.7,-2.9) {DRAM port\\[-1pt]IP-BWT, CPO};
+  \node[cport] (c2i) at (11.7,-3.8) {IIT port};
+  \node[num] at (C1.north east) {7};
+  \node[num] at (C2.north east) {7};
+  \draw[bi] (pool.east |- c1d) -- (c1d);
+  \draw[bi] (pool.east |- c2d) -- (c2d);
+  \draw[bi] (til) -- (c1i);
+  \draw[bi] (tih) -- (c2i);
+
+  % ---------------- shared layer memories (one copy), below the cores ----------------
+  \draw[draw=fgmem, dashed, rounded corners=3pt] (4.0,-4.35) rectangle (9.75,-5.7);
+  \node[mgmtd, minimum height=6mm, inner sep=2pt] (arb) at (5.35,-4.95) {Layer arbiters};
+  \node[smb] (m0) at (7.15,-4.95) {L0};
+  \node[smb] (m1) at (8.1,-4.95) {L1};
+  \node[smb] (m2) at (9.05,-4.95) {L2};
+  \node[anchor=west, rlabel=fgmem] (sl) at (4.1,-5.45) {Shared layer memories (one copy)};
+  \node[num, anchor=west] at ([xshift=1pt]sl.east) {8};
+  \draw[sig] (arb) -- (m0);
+  \draw[sig] (5.0,0 |- cor.south) -- (5.0,0 |- arb.north);
+  \draw (m0.north) -- ++(0,0.13) coordinate (dt) (m2.north) -- (m2.north |- dt) -- (6.8,0 |- dt) (m1.north) -- (m1.north |- dt);
+  \draw[sig] (6.8,0 |- dt) -- (6.8,0 |- cor.south);
+\end{tikzpicture}

@@ -1,0 +1,61 @@
+\begin{tikzpicture}[fg,
+    chk/.style={ext, rounded corners=0pt, minimum width=11mm, minimum height=5mm, inner sep=1pt},
+    lab/.style={lbl},
+    ds/.style={mem, minimum width=24mm, text width=22mm},
+    flow/.style={->}]
+  % ---------------- read split into chunks ----------------
+  \node[term] (start) at (0,0) {Start};
+  \node[chk, right=6mm of start] (c1) {Chunk 1};
+  \node[chk, right=0pt of c1] (c2) {Chunk 2};
+  \node[chk, right=0pt of c2] (c3) {Chunk 3};
+  \node[chk, right=0pt of c3, minimum width=7mm] (cd) {$\cdots$};
+  \node[chk, right=0pt of cd] (cn) {Chunk $N$};
+  \node[lab, right=2pt of cn] {read};
+  \draw[flow] (start) -- node[lab, above] {$i{=}1$} (c1);
+
+  % ---------------- main flow (top to bottom) ----------------
+  \node[core, minimum width=30mm, minimum height=8mm] (rmi) at (3.6,-1.35) {E-RMI model};
+  \draw[flow] (rmi.north |- c1.south) -- node[lab, right] {chunk $i$} (rmi.north);
+
+  \node[dec] (d1) at (3.6,-2.85) {High $\ge$ Low?};
+  \draw[flow] (rmi) -- node[lab, right] {Low, High} (d1);
+
+  \node[dec] (d2) at (3.6,-4.55) {(High$-$Low) $\le 1$\\ and $i<N$?};
+  \draw[flow] (d1) -- node[lab, right] {Yes} (d2);
+
+  \node[dec] (d3) at (3.6,-6.15) {$i<N$?};
+  \draw[flow] (d2) -- node[lab, right] {No} (d3);
+
+  % loop: next chunk
+  \draw[flow] (d3.west) -- ++(-1.35,0) node[lab, above, pos=0.5] {Yes}
+     |- node[lab, pos=0.25, left, align=right] {next chunk\\$i \leftarrow i{+}1$} (rmi.west);
+
+  % ends
+  \node[term] (e3) at (3.6,-7.3) {Possible end};
+  \draw[flow] (d3) -- node[lab, right] {No} (e3);
+
+  % ---------------- prefetching ----------------
+  \node[core, minimum width=21mm, minimum height=19mm] (pf) at (7.95,-4.85) {Prefetching\\block};
+  \node[term] (e1) at (pf.north |- d1) {Possible end};
+  \draw[flow] (d1) -- node[lab, above] {No} (e1);
+  \draw[flow] (d2.east) -- node[lab, above] {Yes} node[lab, below] {Low, High} (d2.east -| pf.west);
+  \node[term] (e2) at (7.95,-6.75) {Possible end};
+  \draw[flow] (pf) -- node[lab, right] {Final Low, Final High} (e2);
+
+  % ---------------- data structures (memories) ----------------
+  \node[ds] (bwt) at (11.65,-1.35) {IP-BWT};
+  \node[ds] (iit) at (11.65,-4.25) {IIT\\[-1pt]{\scriptsize Index-to-Index\\[-2pt] Transfer}};
+  \node[ds] (cpo) at (11.65,-5.55) {CPO\\[-1pt]{\scriptsize Chunks Placement\\[-2pt] Order}};
+  \begin{scope}[on background layer]
+    \node[region=fgmem, fit=(bwt)(iit)(cpo), inner sep=3pt,
+          label={[lab, text=fgmem]above:data structures (memory)}] {};
+  \end{scope}
+
+  % RMI <-> IP-BWT
+  \draw[<->] (rmi.east) -- node[lab, above, pos=0.6] {access} (bwt.west);
+  % prefetching <-> IIT
+  \draw[flow] ([yshift=1.6mm]iit.west -| pf.east) -- node[lab, above] {High/Low} ([yshift=1.6mm]iit.west);
+  \draw[flow] ([yshift=-1.6mm]iit.west) -- node[lab, below] {CPO index} ([yshift=-1.6mm]iit.west -| pf.east);
+  % prefetching <-> CPO
+  \draw[<->] (cpo.west -| pf.east) -- node[lab, above] {read / write} (cpo.west);
+\end{tikzpicture}

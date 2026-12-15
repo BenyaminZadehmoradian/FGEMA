@@ -1,0 +1,10 @@
+%% layer0_handover_num_text.tex -- explanation of the numbered markers of
+%% layer0_handover_num.tex (Figure "Hand-over of layer 0 from core 0 to core 1").
+%% Source: "Contested request" table of docs/modules/mc_layer_arb.md and
+%% docs/modules/fig35_layer0_handover.svg (package simulation, NC = 4, L = 1024).
+In cycle $n$, the testbench clock count \texttt{ccc} equals $n$. Initially core 0 owns layer 0 (\texttt{own\_L0}, the one-hot \texttt{own} output of arbiter \texttt{arb\_L0}, is \texttt{0001}).
+\cnum{1}~In cycle 443, core 1's \texttt{Layer0.v} state machine (state \texttt{001}) requests the layer with \texttt{ip\_start\_L0[1]}.
+\cnum{2}~Core 1 is queued second; from cycle 444 the arbiter's \texttt{stall} output drives \texttt{Interrupt\_L0} = \texttt{0010}, holding core 1 in state \texttt{010} in cycles 444--445.
+\cnum{3}~Core 0's high lane ends in cycle 443, its low lane in 445; the lane join \texttt{join\_L0} (\texttt{mc\_lane\_join}) then pulses its \texttt{both} output \texttt{rel\_L0[0]} in cycle 445, releasing the layer, and core 0 returns to state \texttt{000} in 446.
+\cnum{4}~Core 0 leaves the queue at the end of cycle 445, so core 1 owns the layer from 446 and \texttt{Interrupt\_L0} returns to \texttt{0000}; core 1 leaves state \texttt{010} at the end of 446.
+\cnum{5}~In cycle 447 (state \texttt{011}) core 1 reads both ports of \texttt{L0\_DS} at address 309, which the owner multiplexers \texttt{mx\_ArrayAddress\_L/H\_L0} (output \texttt{dout}) now take from core 1. Core 0's last read was in cycle 443 (port A, address 246), so the memory is idle for three cycles (444--446): one for core 0's lanes to finish, one for the queue register, and one for core 1 to leave state \texttt{010}.
